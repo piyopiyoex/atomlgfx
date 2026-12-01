@@ -37,7 +37,7 @@ just monitor
 | モード | 確認すること |
 | --- | --- |
 | `nif` | `AtomLGFX.LGFX` の基本描画、RGB565、バッチ、不正引数、初期化と終了 |
-| `all` | `AtomLGFX` の図形・文字、画像・JPEG、切り抜き、パレット、スプライト、タッチ取得 |
+| `all` | `AtomLGFX` の図形・文字、RGB565 画像、JPEG の直接描画と拡大縮小描画、切り抜き、パレット、スプライト、対応時のタッチ取得 |
 | `dma` | PSRAM の転送元を再描画・色深度変更・破棄・再作成し、`dma_smoke ok` と正常終了を確認 |
 | `moving_icons` | Elixir 版の継続描画と `moving_icons stats` の出力 |
 | `moving_icons_native` | 50個のアイコンの継続描画と `moving_icons_native stats` の出力 |
@@ -45,6 +45,7 @@ just monitor
 
 `dma` / `moving_icons` は PSRAM 有効構成で実行します。
 `nif` はファームウェアの構築時設定、他のモードは主に `SampleApp` の実行時設定を使います。
+タッチ較正を確認する場合は `just flash-app touch_calibrate` を使い、画面の指示に従って操作します。
 追加モードは [例示アプリ](../examples/elixir/README.md) を参照してください。
 ログの成功に加えて、画面の欠け・ちらつきと物理タッチの応答も確認します。
 
@@ -56,6 +57,8 @@ just monitor
 `nif` と `perf` は、符号化・個別呼び出し・バッチ送信を別々に計測します。
 `nif_perf speedup_x100=269` は、バッチ送信が個別呼び出しの約2.69倍の速度だったことを示します。
 符号化時間は送信時間に含まれません。再利用するバッチは描画ループの外で符号化してください。
+`perf` のログでは、符号化時間は `PERF label=build_fill_rect_binary_batch` と
+`PERF label=build_draw_line_binary_batch` の行で確認できます。
 
 測定値はパネル・SPI 周波数・PSRAM・描画内容で変わります。比較時は条件をそろえ、次を記録します。
 
