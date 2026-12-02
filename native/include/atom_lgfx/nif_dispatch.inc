@@ -477,7 +477,8 @@ static term lgfx_nif_call_4(Context *ctx, int argc, term argv[])
         return lgfx_nif_dispatch_bad_args(ctx, opcode, target, flags);
     }
 
-    if (meta->state_policy == LGFX_OP_STATE_REQUIRES_INIT && !lgfx_nif_initialized) {
+    if (meta->state_policy == LGFX_OP_STATE_REQUIRES_INIT
+        && !lgfx_device_is_ready_for_owner(&lgfx_nif_owner_token)) {
         return lgfx_nif_dispatch_error(
             ctx,
             opcode,
@@ -522,10 +523,7 @@ static term lgfx_nif_call_4(Context *ctx, int argc, term argv[])
             break;
         case LGFX_OP_close:
             LGFX_NIF_REQUIRE_COUNT(0);
-            err = lgfx_moving_icons_stop();
-            if (err == ESP_OK) {
-                err = lgfx_device_close_for_owner((const void *) &lgfx_nif_owner_token);
-            }
+            err = lgfx_device_close_for_owner(&lgfx_nif_owner_token);
             break;
         case LGFX_OP_startWrite:
             LGFX_NIF_REQUIRE_COUNT(0);
@@ -818,14 +816,6 @@ static term lgfx_nif_call_4(Context *ctx, int argc, term argv[])
             return lgfx_nif_dispatch_bad_args(ctx, opcode, target, flags);
     }
 
-    if (err == ESP_OK) {
-        if (opcode == (uint32_t) LGFX_OP_init) {
-            lgfx_nif_initialized = true;
-        } else if (opcode == (uint32_t) LGFX_OP_close) {
-            lgfx_nif_initialized = false;
-        }
-    }
-
     return lgfx_nif_dispatch_esp_result(ctx, opcode, target, flags, err);
 }
 
@@ -842,10 +832,6 @@ static term lgfx_nif_init_1(Context *ctx, int argc, term argv[])
     }
     esp_err_t err =
         lgfx_device_init_with_open_config(&config, (const void *) &lgfx_nif_owner_token);
-
-    if (err == ESP_OK) {
-        lgfx_nif_initialized = true;
-    }
 
     return lgfx_nif_esp_result(ctx, err);
 }

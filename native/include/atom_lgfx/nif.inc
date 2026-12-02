@@ -120,7 +120,6 @@ static bool lgfx_term_to_color565(term value, uint16_t *out)
 }
 
 static uint8_t lgfx_nif_owner_token;
-static bool lgfx_nif_initialized = false;
 static const lgfx_open_config_overrides_t lgfx_nif_default_open_config = { 0 };
 
 static term lgfx_nif_error(Context *ctx, term reason)
@@ -227,10 +226,6 @@ static term lgfx_nif_init_0(Context *ctx, int argc, term argv[])
         &lgfx_nif_default_open_config,
         (const void *) &lgfx_nif_owner_token);
 
-    if (err == ESP_OK) {
-        lgfx_nif_initialized = true;
-    }
-
     return lgfx_nif_esp_result(ctx, err);
 }
 
@@ -242,15 +237,18 @@ static term lgfx_nif_close_0(Context *ctx, int argc, term argv[])
         return lgfx_nif_badarg(ctx);
     }
 
-    esp_err_t err = lgfx_moving_icons_stop();
-    if (err != ESP_OK) return lgfx_nif_esp_result(ctx, err);
-    err = lgfx_device_close_for_owner((const void *) &lgfx_nif_owner_token);
+    return lgfx_nif_esp_result(ctx, lgfx_device_close_for_owner(&lgfx_nif_owner_token));
+}
 
-    if (err == ESP_OK) {
-        lgfx_nif_initialized = false;
+static term lgfx_nif_reinit_bus_0(Context *ctx, int argc, term argv[])
+{
+    (void) argv;
+
+    if (argc != 0) {
+        return lgfx_nif_badarg(ctx);
     }
 
-    return lgfx_nif_esp_result(ctx, err);
+    return lgfx_nif_esp_result(ctx, lgfx_device_reinit_bus_for_owner(&lgfx_nif_owner_token));
 }
 
 static term lgfx_nif_width_0(Context *ctx, int argc, term argv[])
@@ -1047,6 +1045,7 @@ LGFX_NIF_ENTRY(lgfx_nif_init_0_entry, lgfx_nif_init_0);
 LGFX_NIF_ENTRY(lgfx_nif_init_1_entry, lgfx_nif_init_1);
 LGFX_NIF_ENTRY(lgfx_nif_call_4_entry, lgfx_nif_call_4);
 LGFX_NIF_ENTRY(lgfx_nif_close_0_entry, lgfx_nif_close_0);
+LGFX_NIF_ENTRY(lgfx_nif_reinit_bus_0_entry, lgfx_nif_reinit_bus_0);
 LGFX_NIF_ENTRY(lgfx_nif_width_0_entry, lgfx_nif_width_0);
 LGFX_NIF_ENTRY(lgfx_nif_height_0_entry, lgfx_nif_height_0);
 LGFX_NIF_ENTRY(lgfx_nif_start_write_0_entry, lgfx_nif_start_write_0);
@@ -1099,6 +1098,7 @@ const struct Nif *atom_lgfx_native_get_nif(const char *nifname)
     LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:init/1", lgfx_nif_init_1_entry);
     LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:call/4", lgfx_nif_call_4_entry);
     LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:close/0", lgfx_nif_close_0_entry);
+    LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:reinit_bus/0", lgfx_nif_reinit_bus_0_entry);
     LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:width/0", lgfx_nif_width_0_entry);
     LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:height/0", lgfx_nif_height_0_entry);
     LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:start_write/0", lgfx_nif_start_write_0_entry);

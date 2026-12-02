@@ -32,6 +32,7 @@ defmodule SampleApp do
     :japanese_text,
     :moving_icons,
     :moving_icons_native,
+    :spi_handoff,
     :sprites,
     :sprite_protocol,
     :touch_calibrate,
@@ -158,6 +159,12 @@ defmodule SampleApp do
   defp run_mode(handle, :moving_icons_native) do
     with_boot_dims(handle, fn w, h ->
       step("moving_icons_native", NativeMovingIcons.run(handle, w, h))
+    end)
+  end
+
+  defp run_mode(handle, :spi_handoff) do
+    with_boot(handle, fn ->
+      step("spi_handoff", NativeMovingIcons.run_handoff(handle))
     end)
   end
 
