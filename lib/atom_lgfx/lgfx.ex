@@ -64,6 +64,13 @@ defmodule AtomLGFX.LGFX do
   @doc "LCD とスプライトを終了します。"
   def close, do: Native.close()
 
+  @doc """
+  初期化済みの LCD の SPI バスに、現在の設定を適用し直します。
+
+  共有機器との排他、書き込み区間、停止完了の条件は `AtomLGFX.reinit_bus/1` と同じです。
+  """
+  def reinit_bus, do: Native.reinit_bus()
+
   @doc "現在の回転での画面の幅を返します。"
   def width, do: Native.width()
 

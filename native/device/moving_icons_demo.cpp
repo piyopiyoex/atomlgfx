@@ -57,12 +57,13 @@ struct Object {
     }
 };
 
-static std::atomic<bool> active{false};
-static std::atomic<bool> stopping{false};
+static std::atomic_flag control_lock = ATOMIC_FLAG_INIT;
+// 起動・停止・終了・バス再初期化の呼び出し元だけが操作する。
+static bool active = false;
 static std::atomic<bool> stop_requested{false};
 static std::atomic<uint32_t> frame_counter{0};
 static std::atomic<uint32_t> last_frame_time_us{0};
-static std::atomic<uint32_t> start_time_ms{0};
+static uint32_t start_time_ms = 0;
 static SemaphoreHandle_t stopped_sem = nullptr;
 static lgfx::LGFX_Sprite strips[2];
 static lgfx::LGFX_Sprite icons[3];
@@ -132,6 +133,34 @@ static bool setup_sprites(const uint8_t *data[3]) {
     return false;
 }
 
+static void render_frame(lgfx::LGFX_Device *lcd, uint8_t &flip) {
+    for (unsigned i = 0; i < object_count; ++i) {
+        objects[i].advance(lcd_width, lcd_height);
+    }
+
+    lcd->startWrite();
+    for (int y = 0; y < lcd_height; y += strip_height) {
+        flip = !flip;
+        auto &strip = strips[flip];
+        strip.clear();
+        for (unsigned i = 0; i < object_count; ++i) {
+            const auto &obj = objects[i];
+            icons[obj.image].pushRotateZoom(&strip, obj.x, obj.y - y,
+                obj.angle, obj.zoom, obj.zoom, 0);
+        }
+        if (y == 0) {
+            strip.setCursor(0, 0);
+            strip.setTextColor(0xffff);
+            strip.printf("obj:%u fps:%lu", (unsigned)object_count, (unsigned long)last_fps);
+        }
+        strip.pushSprite(lcd, 0, y);
+        // 書き込み区間の途中でも、短冊を再利用する前に転送完了を待つ。
+        lcd->waitDMA();
+    }
+    lcd->endWrite();
+    lcd->display();
+}
+
 static void task_main(void *) {
     uint32_t interval_frames = 0;
     int64_t previous_log_us = esp_timer_get_time();
@@ -139,44 +168,27 @@ static void task_main(void *) {
 
     while (!stop_requested.load()) {
         const int64_t frame_started_us = esp_timer_get_time();
+        bool rendered = false;
         {
             lgfx_dev::ScopedLcdLock lock;
-            lock.lock();
-            auto *lcd = lock.is_locked() ? lgfx_dev::lcd_device_locked() : nullptr;
-            if (!lcd || lcd->width() != lcd_width || lcd->height() != lcd_height) {
+            if (lgfx_dev::lock_ready(lock) != ESP_OK || stop_requested.load()) {
                 break;
             }
-            for (unsigned i = 0; i < object_count; ++i) {
-                objects[i].advance(lcd_width, lcd_height);
+            auto *lcd = lgfx_dev::lcd_device_locked();
+            if (lcd->width() != lcd_width || lcd->height() != lcd_height) {
+                break;
             }
-
-            lcd->startWrite();
-            for (int y = 0; y < lcd_height; y += strip_height) {
-                flip = !flip;
-                auto &strip = strips[flip];
-                strip.clear();
-                for (unsigned i = 0; i < object_count; ++i) {
-                    const auto &obj = objects[i];
-                    icons[obj.image].pushRotateZoom(&strip, obj.x, obj.y - y,
-                        obj.angle, obj.zoom, obj.zoom, 0);
-                }
-                if (y == 0) {
-                    strip.setCursor(0, 0);
-                    strip.setTextColor(0xffff);
-                    strip.printf("obj:%u fps:%lu", (unsigned)object_count,
-                                 (unsigned long)last_fps);
-                }
-                strip.pushSprite(lcd, 0, y);
-                // LovyanGFX 1.3 may DMA from PSRAM asynchronously while
-                // startWrite is open. Do not overwrite the source strip yet.
-                lcd->waitDMA();
+            // 通常描画の書き込み区間に、別タスクのフレームを差し込まない。
+            if (lcd->getStartCount() == 0u) {
+                render_frame(lcd, flip);
+                rendered = true;
             }
-            lcd->endWrite();
-            lcd->display();
         }
-        last_frame_time_us.store(static_cast<uint32_t>(esp_timer_get_time() - frame_started_us));
-        frame_counter.fetch_add(1);
-        interval_frames++;
+        if (rendered) {
+            last_frame_time_us.store(static_cast<uint32_t>(esp_timer_get_time() - frame_started_us));
+            frame_counter.fetch_add(1);
+            interval_frames++;
+        }
         const int64_t now_us = esp_timer_get_time();
         if (now_us - previous_log_us >= 1000000) {
             last_fps = static_cast<uint32_t>(interval_frames * 1000000LL / (now_us - previous_log_us));
@@ -187,16 +199,43 @@ static void task_main(void *) {
         vTaskDelay(1);
     }
 
-    {
-        lgfx_dev::ScopedLcdLock lock;
-        lock.lock();
-        release_sprites();
-    }
-    // Release the waiter only after all display buffers have been destroyed.
+    // 各転送はフレーム内で完了している。解放後は LCD とスプライトに触れない。
+    release_sprites();
     xSemaphoreGive(stopped_sem);
     vTaskDelete(nullptr);
 }
 } // namespace
+
+lgfx_dev::ScopedMovingIconsControl::ScopedMovingIconsControl()
+    : locked_(!control_lock.test_and_set(std::memory_order_acquire))
+{
+}
+
+lgfx_dev::ScopedMovingIconsControl::~ScopedMovingIconsControl()
+{
+    if (locked_) control_lock.clear(std::memory_order_release);
+}
+
+bool lgfx_dev::ScopedMovingIconsControl::is_active() const
+{
+    return active;
+}
+
+esp_err_t lgfx_dev::ScopedMovingIconsControl::stop()
+{
+    if (!locked_) return ESP_ERR_INVALID_STATE;
+    if (!active) return ESP_OK;
+
+    stop_requested.store(true);
+    if (xSemaphoreTake(stopped_sem, pdMS_TO_TICKS(kStopTimeoutMs)) != pdTRUE) {
+        return ESP_ERR_TIMEOUT;
+    }
+
+    vSemaphoreDelete(stopped_sem);
+    stopped_sem = nullptr;
+    active = false;
+    return ESP_OK;
+}
 
 extern "C" esp_err_t lgfx_moving_icons_start(const uint8_t *info, size_t info_len,
                                                 const uint8_t *alert, size_t alert_len,
@@ -207,88 +246,58 @@ extern "C" esp_err_t lgfx_moving_icons_start(const uint8_t *info, size_t info_le
         return ESP_ERR_INVALID_ARG;
     }
 
-    bool expected = false;
-    if (!active.compare_exchange_strong(expected, true)) return ESP_ERR_INVALID_STATE;
-    stopping.store(false);
-    stop_requested.store(false);
-    frame_counter.store(0);
-    last_frame_time_us.store(0);
-    start_time_ms.store(0);
-    last_fps = 0;
-    object_count = count;
+    lgfx_dev::ScopedMovingIconsControl control;
+    if (!control.is_locked() || control.is_active()) return ESP_ERR_INVALID_STATE;
+
+    lgfx_dev::ScopedLcdLock lock;
+    esp_err_t err = lgfx_dev::lock_ready(lock);
+    if (err != ESP_OK) return err;
+    auto *lcd = lgfx_dev::lcd_device_locked();
+    if (lcd->getStartCount() != 0u) return ESP_ERR_INVALID_STATE;
+
+    lcd_width = lcd->width();
+    lcd_height = lcd->height();
+    if (lcd_width <= 0 || lcd_height <= 0 || lcd_width > INT16_MAX || lcd_height > INT16_MAX) {
+        return ESP_ERR_INVALID_ARG;
+    }
 
     stopped_sem = xSemaphoreCreateBinary();
-    if (!stopped_sem) {
-        active.store(false);
-        return ESP_ERR_NO_MEM;
-    }
+    if (!stopped_sem) return ESP_ERR_NO_MEM;
 
-    esp_err_t err = ESP_OK;
-    bool sprites_ready = false;
-    {
-        lgfx_dev::ScopedLcdLock lock;
-        err = lgfx_dev::lock_ready(lock);
-        auto *lcd = err == ESP_OK ? lgfx_dev::lcd_device_locked() : nullptr;
-        if (!lcd || err != ESP_OK) err = ESP_ERR_INVALID_STATE;
-        if (err == ESP_OK) {
-            lcd_width = lcd->width();
-            lcd_height = lcd->height();
-            if (lcd_width <= 0 || lcd_height <= 0 || lcd_width > INT16_MAX || lcd_height > INT16_MAX) {
-                err = ESP_ERR_INVALID_ARG;
-            }
-        }
-        if (err == ESP_OK) {
-            const uint8_t *data[3] = {info, alert, close_icon};
-            if (!setup_sprites(data)) err = ESP_ERR_NO_MEM;
-            else {
-                initialize_objects();
-                sprites_ready = true;
-            }
-        }
-        if (err != ESP_OK) release_sprites();
-    }
-
-    if (err == ESP_OK) {
-        start_time_ms.store(static_cast<uint32_t>(esp_timer_get_time() / 1000));
+    const uint8_t *data[3] = {info, alert, close_icon};
+    if (setup_sprites(data)) {
+        stop_requested.store(false);
+        frame_counter.store(0);
+        last_frame_time_us.store(0);
+        last_fps = 0;
+        object_count = count;
+        initialize_objects();
+        start_time_ms = static_cast<uint32_t>(esp_timer_get_time() / 1000);
         if (xTaskCreate(task_main, "lgfx_moving_icons", 8192, nullptr,
-                        tskIDLE_PRIORITY + 1, nullptr) != pdPASS) {
-            err = ESP_ERR_NO_MEM;
+                        tskIDLE_PRIORITY + 1, nullptr) == pdPASS) {
+            active = true;
+            return ESP_OK;
         }
     }
-    if (err != ESP_OK) {
-        if (sprites_ready) {
-            lgfx_dev::ScopedLcdLock lock;
-            lock.lock();
-            release_sprites();
-        }
-        vSemaphoreDelete(stopped_sem);
-        stopped_sem = nullptr;
-        active.store(false);
-    }
-    return err;
+
+    release_sprites();
+    vSemaphoreDelete(stopped_sem);
+    stopped_sem = nullptr;
+    return ESP_ERR_NO_MEM;
 }
 
 extern "C" esp_err_t lgfx_moving_icons_stop(void) {
-    if (!active.load()) return ESP_OK;
-    if (stopping.exchange(true)) return ESP_ERR_INVALID_STATE;
-    stop_requested.store(true);
-    if (xSemaphoreTake(stopped_sem, pdMS_TO_TICKS(kStopTimeoutMs)) != pdTRUE) {
-        stopping.store(false);
-        return ESP_ERR_TIMEOUT;
-    }
-    vSemaphoreDelete(stopped_sem);
-    stopped_sem = nullptr;
-    active.store(false);
-    stopping.store(false);
-    return ESP_OK;
+    lgfx_dev::ScopedMovingIconsControl control;
+    return control.stop();
 }
 
 extern "C" esp_err_t lgfx_moving_icons_stats(uint32_t *frames, uint32_t *elapsed_ms,
                                                 uint32_t *last_frame_us) {
     if (!frames || !elapsed_ms || !last_frame_us) return ESP_ERR_INVALID_ARG;
-    if (!active.load()) return ESP_ERR_INVALID_STATE;
+    lgfx_dev::ScopedMovingIconsControl control;
+    if (!control.is_locked() || !control.is_active()) return ESP_ERR_INVALID_STATE;
     *frames = frame_counter.load();
-    *elapsed_ms = static_cast<uint32_t>(esp_timer_get_time() / 1000) - start_time_ms.load();
+    *elapsed_ms = static_cast<uint32_t>(esp_timer_get_time() / 1000) - start_time_ms;
     *last_frame_us = last_frame_time_us.load();
     return ESP_OK;
 }

@@ -21,6 +21,12 @@ defmodule AtomLGFX.Device do
 
   def close(_handle), do: Native.close()
 
+  def reinit_bus(handle) do
+    with {:ok, _config} <- Cache.get_open_config(handle) do
+      Native.reinit_bus()
+    end
+  end
+
   @doc """
   LCD 機器上で LovyanGFX の書き込み区間を開始します。
   """

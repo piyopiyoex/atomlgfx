@@ -104,6 +104,42 @@ PC の BEAM で NIF へ到達すると `:nif_not_loaded` になります。詳�
 別プロセスや不明なハンドルでの `init/1` は `{:error, :invalid_handle}` を返します。
 `handle` ごとに物理 LCD が作られるわけではありません。ネイティブの LCD は単一実体なので、両 API で独立した LCD を同時に所有することはできません。
 
+## 共有 SPI バスを使う
+
+共有機器を使った後に LCD 側の SPI 設定を適用し直す場合は、`AtomLGFX.reinit_bus(handle)` または
+`AtomLGFX.LGFX.reinit_bus()` を呼びます。画面内容、回転、スプライト、タッチの設定は引き継がれます。
+この API に対応する NIF を組み込んだファームウェアを使用してください。
+
+- SPI ホストと共有ピンの設定を各ドライバーでそろえ、物理 CS を機器ごとに割り当てます。
+  同じ ESP-IDF SPI ホストを使う場合は `lcd_use_lock: true` を指定します。
+  LCD と SPI タッチを共有する場合は `lcd_bus_shared: true` と `touch_bus_shared: true` を指定します。
+- アプリケーション側で外部機器との排他を確保します。再初期化前に外部機器の DMA やキュー済み転送を完了させ、
+  CS を解除し、割り込みやバックグラウンドタスクによる次の転送も止めます。外部機器を操作している間は LCD 描画とタッチ取得も止めます。
+- 同じホストで LCD を使用している間は、他のドライバーからそのホストを解放したり共有 GPIO を再割り当てしたりしないでください。
+  LCD の `close` は LovyanGFX のバス解放を伴うため、外部機器へのアクセスを先に止め、SPI ドライバーから登録を解除します。
+- `start_write` した場合は対応する `end_write` をすべて呼びます。初期化前、書き込み区間中、
+  ネイティブアニメーションの停止完了前は `{:error, 259}` (`ESP_ERR_INVALID_STATE`) が返ります。
+
+ネイティブ MovingIcons デモから通常描画に切り替え、同じバスで別の機器を使う例です。
+`transfer` は、アプリケーションが排他を確保した状態で共有機器の操作を完了し、`:ok` を返す関数です。
+
+```elixir
+def resume_lcd(handle, transfer) do
+  with :ok <- AtomLGFX.Native.moving_icons_stop(),
+       :ok <- transfer.(),
+       :ok <- AtomLGFX.reinit_bus(handle) do
+    AtomLGFX.fill_screen(handle, AtomLGFX.Color.black())
+  end
+end
+```
+
+`moving_icons_stop/0` は、タスクが LCD の使用を終え、描画バッファを解放してから `:ok` を返します。
+実行中のタスクがいなければ `:ok`、5 秒以内に停止を確認できなければ `{:error, 263}` (`ESP_ERR_TIMEOUT`) を返します。
+起動・停止・再初期化・終了の呼び出しはアプリケーション側でも順番に実行してください。
+タイムアウトした場合は停止を再試行し、成功後に描画やバス操作を再開してください。
+LCD とアニメーションだけを切り替える場合は、停止成功後にそのまま描画できます。
+切り替えを試すには、更新したファームウェアで例示アプリの `just flash-app spi_handoff` を実行します。
+
 ## 描画をまとめる
 
 一度だけ使う命令列は `AtomLGFX.LGFX.batch/2` または `AtomLGFX.render/3` へ渡します。

@@ -95,6 +95,23 @@ private:
     bool locked_ = false;
 };
 
+// 描画タスク自身はこのロックを取らない。停止完了を待つ間は LCD ロックを保持しない。
+class ScopedMovingIconsControl
+{
+public:
+    ScopedMovingIconsControl();
+    ScopedMovingIconsControl(const ScopedMovingIconsControl &) = delete;
+    ScopedMovingIconsControl &operator=(const ScopedMovingIconsControl &) = delete;
+    ~ScopedMovingIconsControl();
+
+    bool is_locked() const { return locked_; }
+    bool is_active() const;
+    esp_err_t stop();
+
+private:
+    bool locked_;
+};
+
 // Acquires the LCD mutex and requires the singleton to be both published and
 // ready (`begin()` completed).
 esp_err_t lock_ready(ScopedLcdLock &lock);

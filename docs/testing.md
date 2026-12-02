@@ -41,6 +41,7 @@ just monitor
 | `dma` | PSRAM の転送元を再描画・色深度変更・破棄・再作成し、`dma_smoke ok` と正常終了を確認 |
 | `moving_icons` | Elixir 版の継続描画と `moving_icons stats` の出力 |
 | `moving_icons_native` | 50個のアイコンの継続描画と `moving_icons_native stats` の出力 |
+| `spi_handoff` | SPI バス再初期化、通常描画とネイティブアニメーションの切り替え |
 | `face` | 顔の描画と `face stats` の出力 |
 
 `dma` / `moving_icons` は PSRAM 有効構成で実行します。
@@ -51,6 +52,22 @@ just monitor
 
 `moving_icons_native` は `just flash-app moving_icons_native` で実行します。NIF を追加・変更した場合は、ファームウェアも更新してください。
 実機結果は [作業記録](worklog/20261123-native-moving-icons-validation.md) を参照してください。
+
+### 共有 SPI バスと描画タスクを確認する
+
+更新したファームウェアで `just flash-app spi_handoff` を実行します。
+piyopiyo-pcb は配線に合わせて、例示アプリの `@sample_open_options` に LCD の CS と書き込み周波数を指定します。
+今回目視で確認した基板は `lcd_cs_gpio: 43`、`lcd_freq_write_hz: 10_000_000`、`touch_cs_gpio: 44` です。
+`rmenu_link` の piyopiyo-pcb v1.6 の配線では LCD の CS に GPIO4 を使用します。
+XPT2046 を同じ SPI ホストに接続した構成では、画面に触れたまま再起動し、
+各切り替えの再初期化前後で `spi_handoff touch={:ok, {x, y, size}}` が出ることを確認します。
+青・緑の通常描画に切り替わるたびに左上の白いスプライトが表示され、アニメーションのフレームが後から重ならないことを確認します。
+最後に実行中のアニメーションを `close` で止め、LCD の初期化とバス再初期化をもう一度行います。
+`spi_handoff ok` が出ればモードの検査は完了です。
+
+外部 SPI 機器を共有する構成では、[共有 SPI の利用条件](elixir-package.md#共有-spi-バスを使う) に従って、
+外部機器の転送完了、LCD バスの再初期化、通常描画の順で切り替えを繰り返します。
+LCD の表示とタッチ応答に加え、LCD 使用後に外部機器の送受信を再開できることも確認します。
 
 ## 性能と結果を記録する
 

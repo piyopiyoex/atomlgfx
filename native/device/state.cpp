@@ -693,17 +693,20 @@ static uint16_t sprite_count = 0;
 // Mutex helpers
 // ----------------------------------------------------------------------------
 
-static inline void ensure_lcd_mutex_created()
+static SemaphoreHandle_t lcd_mutex()
 {
-    if (g_lcd_mutex) {
-        return;
+    portENTER_CRITICAL(&g_publication_mux);
+    SemaphoreHandle_t mutex = g_lcd_mutex;
+    portEXIT_CRITICAL(&g_publication_mux);
+    if (mutex) {
+        return mutex;
     }
 
-    // Create outside the critical section because xSemaphoreCreateMutex may allocate.
+    // LCD を終了しても、ロックを待っている別タスクのために同じミューテックスを使い続ける。
     SemaphoreHandle_t created = xSemaphoreCreateMutex();
     if (!created) {
         ESP_LOGE(TAG, "failed to create mutex");
-        return;
+        return nullptr;
     }
 
     portENTER_CRITICAL(&g_publication_mux);
@@ -711,33 +714,24 @@ static inline void ensure_lcd_mutex_created()
         g_lcd_mutex = created;
         created = nullptr;
     }
+    mutex = g_lcd_mutex;
     portEXIT_CRITICAL(&g_publication_mux);
 
-#if defined(INCLUDE_vSemaphoreDelete) && (INCLUDE_vSemaphoreDelete == 1)
-    // If we lost the race, delete the extra mutex.
     if (created) {
         vSemaphoreDelete(created);
     }
-#else
-    (void) created; // Best-effort leak only on a rare init race when delete is unavailable.
-#endif
+    return mutex;
 }
 
 static bool acquire_lcd_mutex()
 {
-    ensure_lcd_mutex_created();
-    if (!g_lcd_mutex) {
-        return false;
-    }
-
-    return xSemaphoreTake(g_lcd_mutex, portMAX_DELAY) == pdTRUE;
+    SemaphoreHandle_t mutex = lcd_mutex();
+    return mutex && xSemaphoreTake(mutex, portMAX_DELAY) == pdTRUE;
 }
 
 static void release_lcd_mutex()
 {
-    if (g_lcd_mutex) {
-        xSemaphoreGive(g_lcd_mutex);
-    }
+    xSemaphoreGive(g_lcd_mutex);
 }
 
 static inline lgfx::LGFXBase *resolve_target(uint8_t target)
@@ -764,30 +758,13 @@ static inline void force_end_write_all(lgfx::LGFX_Device *lcd)
     }
 }
 
-static esp_err_t ensure_published_device_for_owner(
-    const lgfx_open_config_overrides_t *overrides,
+static esp_err_t ensure_published_device_for_owner_locked(
+    const lgfx_dev::LgfxRuntimeConfig &config,
     const void *owner_token)
 {
-    if (overrides == nullptr || owner_token == nullptr) {
-        return ESP_ERR_INVALID_ARG;
+    if (g_lcd_device != nullptr) {
+        return g_device_owner_token == owner_token ? ESP_OK : ESP_ERR_INVALID_STATE;
     }
-
-    ensure_lcd_mutex_created();
-    if (!g_lcd_mutex) {
-        return ESP_ERR_NO_MEM;
-    }
-
-    const DevicePublicationSnapshot snapshot = snapshot_device_publication();
-
-    if (snapshot.lcd != nullptr) {
-        return snapshot.owner_token == owner_token ? ESP_OK : ESP_ERR_INVALID_STATE;
-    }
-
-    if (snapshot.owner_token != nullptr && snapshot.owner_token != owner_token) {
-        return ESP_ERR_INVALID_STATE;
-    }
-
-    lgfx_dev::LgfxRuntimeConfig config = lgfx_dev::runtime_config_with_overrides(overrides);
 
     const char *validation_error = nullptr;
     if (!lgfx_dev::validate_runtime_config(config, &validation_error)) {
@@ -804,24 +781,11 @@ static esp_err_t ensure_published_device_for_owner(
         return ESP_ERR_NO_MEM;
     }
 
-    esp_err_t publish_err = ESP_OK;
-
     portENTER_CRITICAL(&g_publication_mux);
-    if (g_lcd_device == nullptr && (g_device_owner_token == nullptr || g_device_owner_token == owner_token)) {
-        g_lcd_device = created;
-        g_device_owner_token = owner_token;
-        created = nullptr;
-    } else if (g_device_owner_token != owner_token) {
-        publish_err = ESP_ERR_INVALID_STATE;
-    }
+    g_lcd_device = created;
+    g_device_owner_token = owner_token;
     portEXIT_CRITICAL(&g_publication_mux);
-
-    // If we lost the race, destroy the extra instance.
-    if (created) {
-        lgfx_dev::destroy_lcd_device(created);
-    }
-
-    return publish_err;
+    return ESP_OK;
 }
 
 } // namespace
@@ -904,7 +868,8 @@ uint16_t max_sprites_const()
 
 esp_err_t ensure_published()
 {
-    return (g_lcd_device != nullptr) ? ESP_OK : ESP_ERR_INVALID_STATE;
+    return snapshot_has_published_device(snapshot_device_publication())
+        ? ESP_OK : ESP_ERR_INVALID_STATE;
 }
 
 bool lock_lcd()
@@ -1416,60 +1381,94 @@ extern "C" esp_err_t lgfx_device_init_with_open_config(
     const lgfx_open_config_overrides_t *overrides,
     const void *owner_token)
 {
-    const lgfx_dev::LgfxRuntimeConfig config = lgfx_dev::runtime_config_with_overrides(overrides);
+    if (overrides == nullptr || owner_token == nullptr) {
+        return ESP_ERR_INVALID_ARG;
+    }
 
-    esp_err_t err = ensure_published_device_for_owner(overrides, owner_token);
+    lgfx_dev::ScopedMovingIconsControl control;
+    if (!control.is_locked()) {
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    lgfx_dev::ScopedLcdLock lock;
+    lock.lock();
+    if (!lock.is_locked()) {
+        return ESP_ERR_NO_MEM;
+    }
+
+    const auto config = lgfx_dev::runtime_config_with_overrides(overrides);
+    esp_err_t err = ensure_published_device_for_owner_locked(config, owner_token);
     if (err != ESP_OK) {
         return err;
     }
 
-    if (!acquire_lcd_mutex()) {
-        return ESP_ERR_NO_MEM;
-    }
-
-    const DevicePublicationSnapshot snapshot = snapshot_device_publication();
-
-    // Defensive: close() may have raced before the mutex was acquired.
-    if (!snapshot_is_owned_live_device(snapshot, owner_token)) {
-        release_lcd_mutex();
-        return ESP_ERR_INVALID_STATE;
-    }
-
+    auto *lcd = g_lcd_device;
     if (!g_device_ready) {
         err = lgfx_dev::board_preset_prepare_for_begin(config);
         if (err != ESP_OK) {
-            release_lcd_mutex();
             return err;
         }
 
         ESP_LOGI(TAG, "init/begin");
-        snapshot.lcd->begin();
-        g_device_ready = true;
+        if (!lcd->begin()) {
+            return ESP_FAIL;
+        }
 
         err = lgfx_dev::board_preset_apply_default_brightness_for_begin(config);
         if (err != ESP_OK) {
-            release_lcd_mutex();
             return err;
         }
 
         // Default text state after begin().
-        snapshot.lcd->setTextSize(1);
-        snapshot.lcd->setTextDatum(textdatum_t::top_left);
+        lcd->setTextSize(1);
+        lcd->setTextDatum(textdatum_t::top_left);
+
+        portENTER_CRITICAL(&g_publication_mux);
+        g_device_ready = true;
+        portEXIT_CRITICAL(&g_publication_mux);
     }
 
     // Tear down any previously allocated native presentation buffers before
     // reseeding presentation state for this init call.
     (void) lgfx_dev::presentation_destroy_buffers_locked();
     (void) lgfx_dev::presentation_configure_locked(
-        static_cast<uint16_t>(snapshot.lcd->width()),
-        static_cast<uint16_t>(snapshot.lcd->height()),
+        static_cast<uint16_t>(lcd->width()),
+        static_cast<uint16_t>(lcd->height()),
         160);
 
     // Do not allocate native strip buffers during init. Keep presentation
     // buffers lazy so smoke-only applications do not pay the memory cost.
 
-    release_lcd_mutex();
     return ESP_OK;
+}
+
+extern "C" bool lgfx_device_is_ready_for_owner(const void *owner_token)
+{
+    const DevicePublicationSnapshot snapshot = snapshot_device_publication();
+    return snapshot.ready && snapshot_is_owned_live_device(snapshot, owner_token);
+}
+
+extern "C" esp_err_t lgfx_device_reinit_bus_for_owner(const void *owner_token)
+{
+    lgfx_dev::ScopedMovingIconsControl control;
+    if (!control.is_locked() || control.is_active()) {
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    lgfx_dev::ScopedLcdLock lock;
+    esp_err_t err = lgfx_dev::lock_ready(lock);
+    if (err != ESP_OK) {
+        return err;
+    }
+
+    auto *lcd = g_lcd_device;
+    if (owner_token == nullptr || g_device_owner_token != owner_token || lcd->getStartCount() != 0u) {
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    // initBus() と同じバス初期化を行い、IBus::init() の結果を呼び出し元へ返す。
+    lcd->waitDMA();
+    return lcd->panel()->getBus()->init() ? ESP_OK : ESP_FAIL;
 }
 
 extern "C" esp_err_t lgfx_device_presentation_get_strip_height(uint16_t *out_strip_height)
@@ -1520,81 +1519,49 @@ extern "C" esp_err_t lgfx_device_presentation_present_strip(void)
     return lgfx_dev::presentation_present_strip_locked();
 }
 
-static esp_err_t lgfx_device_deinit_for_owner(const void *owner_token)
+extern "C" esp_err_t lgfx_device_close_for_owner(const void *owner_token)
 {
     if (owner_token == nullptr) {
         return ESP_ERR_INVALID_ARG;
     }
 
-    const DevicePublicationSnapshot snapshot = snapshot_device_publication();
+    lgfx_dev::ScopedMovingIconsControl control;
+    if (!control.is_locked()) {
+        return ESP_ERR_INVALID_STATE;
+    }
 
-    if (!snapshot_is_owned_by(snapshot, owner_token)) {
+    const DevicePublicationSnapshot snapshot = snapshot_device_publication();
+    if (!snapshot_is_owned_live_device(snapshot, owner_token)) {
         return snapshot_is_fully_unpublished(snapshot) ? ESP_OK : ESP_ERR_INVALID_STATE;
     }
 
-    // Idempotent teardown for the owning port. Allow close even if begin() never ran.
-    ensure_lcd_mutex_created();
-    if (!g_lcd_mutex) {
+    esp_err_t err = control.stop();
+    if (err != ESP_OK) {
+        return err;
+    }
+
+    lgfx_dev::ScopedLcdLock lock;
+    lock.lock();
+    if (!lock.is_locked()) {
         return ESP_ERR_NO_MEM;
     }
 
-    if (!acquire_lcd_mutex()) {
-        return ESP_ERR_NO_MEM;
+    if (snapshot.ready) {
+        snapshot.lcd->waitDMA();
+        force_end_write_all(snapshot.lcd);
     }
-
-    const DevicePublicationSnapshot locked_snapshot = snapshot_device_publication();
-    if (!snapshot_is_owned_live_device(locked_snapshot, owner_token)) {
-        release_lcd_mutex();
-        return snapshot_is_fully_unpublished(locked_snapshot) ? ESP_OK : ESP_ERR_INVALID_STATE;
-    }
-
-    // Keep the held mutex handle so it can be deleted at the end.
-    SemaphoreHandle_t mutex_to_delete = g_lcd_mutex;
 
     (void) lgfx_dev::presentation_destroy_buffers_locked();
     lgfx_dev::destroy_all_sprites_locked();
 
-    // Swap publication state under mux to avoid publish/depublish races.
-    lgfx::LGFX_Device *to_delete = nullptr;
-
     portENTER_CRITICAL(&g_publication_mux);
-    if (g_device_owner_token != owner_token) {
-        portEXIT_CRITICAL(&g_publication_mux);
-        release_lcd_mutex();
-        return ESP_ERR_INVALID_STATE;
-    }
-
-    to_delete = g_lcd_device;
     g_lcd_device = nullptr;
     g_device_ready = false;
     g_device_owner_token = nullptr;
-#if defined(INCLUDE_vSemaphoreDelete) && (INCLUDE_vSemaphoreDelete == 1)
-    g_lcd_mutex = nullptr;
-#endif
     portEXIT_CRITICAL(&g_publication_mux);
 
-    if (to_delete) {
-        (void) lgfx_dev::board_preset_set_brightness_if_needed(0);
-        lgfx_dev::board_preset_reset_runtime_state();
-
-        // Force-unwind any open LovyanGFX write nesting before teardown.
-        force_end_write_all(to_delete);
-        lgfx_dev::destroy_lcd_device(to_delete);
-    }
-
-#if defined(INCLUDE_vSemaphoreDelete) && (INCLUDE_vSemaphoreDelete == 1)
-    // Do not call release_lcd_mutex() after deleting the mutex.
-    vSemaphoreDelete(mutex_to_delete);
-#else
-    // Fallback: keep the mutex alive if delete is unavailable.
-    xSemaphoreGive(mutex_to_delete);
-#endif
-
+    (void) lgfx_dev::board_preset_set_brightness_if_needed(0);
+    lgfx_dev::board_preset_reset_runtime_state();
+    lgfx_dev::destroy_lcd_device(snapshot.lcd);
     return ESP_OK;
-}
-
-extern "C" esp_err_t lgfx_device_close_for_owner(const void *owner_token)
-{
-    // Protocol-level close maps to full teardown for the current owner.
-    return lgfx_device_deinit_for_owner(owner_token);
 }

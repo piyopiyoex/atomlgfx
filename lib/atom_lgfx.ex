@@ -18,7 +18,7 @@ defmodule AtomLGFX do
         )
 
       :ok = AtomLGFX.init(handle)
-      :ok = AtomLGFX.fill_screen(handle, :black)
+      :ok = AtomLGFX.fill_screen(handle, AtomLGFX.Color.black())
       {:ok, touch} = AtomLGFX.get_touch(handle)
 
   `open/1` は BEAM Port を開きません。開始時設定と Elixir 側キャッシュを識別する
@@ -311,6 +311,19 @@ defmodule AtomLGFX do
   このハンドルに保存された開始時設定を使用してネイティブ機器を初期化します。
   """
   def init(handle), do: Device.init(handle)
+
+  @doc """
+  初期化済みの LCD の SPI バスに、現在の設定を適用し直します。
+
+  共有 SPI 機器の転送と割り込み経由のアクセスを止め、バスを排他的に使用できる状態で呼び出してください。
+  LCD の書き込み区間を終了し、ネイティブアニメーションの停止完了を待つ必要があります。
+  画面内容、回転、スプライト、タッチの設定は保持されます。
+
+  成功時は `:ok`、別プロセスのハンドルや不明なハンドルには `{:error, :invalid_handle}`、
+  LCD の状態により実行できない場合は `{:error, 259}` (`ESP_ERR_INVALID_STATE`) を返します。
+  ホストの BEAM では `:nif_not_loaded` を返します。
+  """
+  def reinit_bus(handle), do: Device.reinit_bus(handle)
 
   @doc """
   LovyanGFX の動作に従って LCD 表示を反映します。

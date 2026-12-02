@@ -15,6 +15,7 @@ defmodule AtomLGFX.Native do
   def init, do: @nif_not_loaded
   def init(_config), do: @nif_not_loaded
   def close, do: @nif_not_loaded
+  def reinit_bus, do: @nif_not_loaded
 
   def moving_icons_start(_info, _alert, _close, _object_count),
     do: :erlang.apply(__MODULE__, :nif_not_loaded, [])
