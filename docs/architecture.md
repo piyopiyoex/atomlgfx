@@ -39,7 +39,8 @@ flowchart TD
 - `AtomLGFX.open/1` は設定ハンドルを作ります。機器の初期化は `init/1` が行います。
 - ハンドルの設定と実行時キャッシュはプロセス辞書にあり、作成したプロセスから使います。
   不明または別プロセスのハンドルでの `init/1` は `{:error, :invalid_handle}` を返します。
-- `close` はネイティブ機器とスプライトを終了します。
+- `AtomLGFX.LGFX.close/0` と `AtomLGFX.close/1` は、共有の LCD 装置を終了し、スプライトを解放します。
+  初期化済みの装置でパネルやバスの設定を変えるには、終了してから新しい設定で初期化します。
 - 文字列、JPEG、RGB565、バッチのバイナリーは NIF 呼び出し中だけ借用します。
   ネイティブ側は呼び出し終了後にそのポインターを保持しません。
 - スプライト転送は、外側の書き込み区間が続いていても転送先の `waitDMA()` を待って戻ります。
@@ -51,7 +52,7 @@ flowchart TD
 ```text
 CMake の LGFX_PORT_* 設定
   → native/cmake/lgfx_port_config.h.in
-  → <build>/generated/atom_lgfx/lgfx_port_config.h
+  → <component-build>/generated/atom_lgfx/lgfx_port_config.h
   → 初期化の既定値
 ```
 
