@@ -77,6 +77,15 @@ jobs:
         working-directory: examples/elixir
         run: mix compile --warnings-as-errors
 
+      - name: Build Hello World AVM
+        working-directory: examples/hello_world
+        run: |
+          mix deps.get
+          mix format --check-formatted "mix.exs" "lib/*.ex"
+          mix compile --warnings-as-errors
+          mix atomvm.packbeam
+          test -s hello_world.avm
+
   native-source-check:
     name: Native source and pinned LovyanGFX
     runs-on: ubuntu-latest

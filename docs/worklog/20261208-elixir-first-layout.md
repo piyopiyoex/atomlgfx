@@ -24,8 +24,11 @@
 
 元のスナップショットには Git メタデータがないため、移動用パッチの gitlink は文書に記載されていた LovyanGFX 1.3.0 の固定コミット `dd228d15a03900ce658fd62e120dc7cc489915dd` を使用した。実リポジトリの gitlink と一致することを適用前に確認する。
 
+## パッチ適用後の確認
+
+上の表は移動パッチの作成時点の結果です。実リポジトリでは LovyanGFX の gitlink がモード `160000`、固定コミットが `dd228d15a03900ce658fd62e120dc7cc489915dd` であることを確認しました。コンポーネントリンク回帰検査と `just check` が成功し、ExUnit は 110 件で失敗 0 件でした。HexDocs と Hex パッケージも生成できました。
+
 ## 次の作業
 
-- 実リポジトリでパッチ適用後に `git submodule status --recursive`、CI、`just check`、Hex パッケージの内容を確認する。
 - 既存の AtomVM checkout では [移行手順](../firmware-build.md#既存の-atomvm-checkout-の移行) に従って再構築し、既存 `nif` サンプルを実機で確認する。
-- Phase 2 で文書の学習順序とビルド工程の図解を改善し、Phase 3 で最小サンプルを追加する。
+- 文書、最小サンプル、実機検証の進捗は [ロードマップ](../roadmap.md) を参照する。

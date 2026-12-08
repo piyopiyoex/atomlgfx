@@ -3,6 +3,21 @@
 内部を変更する開発者向けの文書です。使い始める場合は [Getting Started](getting-started.md)、
 API の選択と使用例は [Elixir パッケージ](elixir-package.md) を参照してください。
 
+ESP32 は物理的なマイクロコントローラーです。ESP-IDF はそのファームウェアを構築する開発基盤で、FreeRTOS は実行基盤を提供します。AtomVM はその上で BEAM バイトコードを実行し、AtomLGFX NIF は Elixir の呼び出しを LCD ドライバーの LovyanGFX へ橋渡しします。
+
+## ビルドと書き込み
+
+```mermaid
+flowchart LR
+  A[AtomVM + native + LovyanGFX] -->|ESP-IDF / CMake| F[ファームウェア]
+  B[アプリ + Elixir API] -->|Mix / ExAtomVM| V[アプリ AVM]
+  F --> ESP[ESP32]
+  V --> ESP
+  ESP --> LCD[LCD]
+```
+
+`native/` は AtomVM 本体を含まない ESP-IDF コンポーネントです。`lib/` は Elixir API、`examples/` は独立したアプリ、`test/` はホスト側テストを収めます。ファームウェアとアプリは別に構築し、別々に書き込みます。起動用 AVM と利用者のアプリ AVM も別の成果物です。詳しくは [ファームウェアの構築](firmware-build.md) を参照してください。
+
 ## 実行経路
 
 ```mermaid

@@ -93,6 +93,8 @@ LovyanGFX のソースは Git submodule として管理しています。取得�
 
 この処理では、AtomLGFX の NIF と LovyanGFX の実装が**カスタム AtomVM ファームウェアへリンク**されます。PC 用の `.so` ファイルを後から読み込む方式ではありません。
 
+既定の成果物は `$ATOMVM_DIR/src/platforms/esp32/build/` にあります。ファームウェア本体の `atomvm-esp32.bin`、ブートローダー、パーティションテーブルと、書き込み先を記録した `flasher_args.json` を確認できます。
+
 ### 5. ファームウェアを書き込む
 
 ビルド成功後、`idf.py flash` が ESP32 にファームウェアを書き込みます。

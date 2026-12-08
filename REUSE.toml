@@ -12,6 +12,7 @@ path = [
   "REUSE.toml",
   "examples/elixir/.gitignore",
   "examples/elixir/mix.lock",
+  "examples/hello_world/mix.lock",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "NONE"

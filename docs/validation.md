@@ -5,6 +5,25 @@
 2026-11-23 の開発ブランチでの追加検証は別節に記録します。
 再現手順は [検証手順](testing.md) を参照してください。
 
+## 2026-12-08: Elixir-first 構成と Hello World
+
+LMDE 7、Elixir 1.19.5 / OTP 28、ESP-IDF v5.5.4 で、AtomVM `e2cacc998f455ad66b1aa9e6391f7b32928cc38d` と LovyanGFX `dd228d15a03900ce658fd62e120dc7cc489915dd` を使用しました。XIAO ESP32S3（8 MB flash / 8 MB octal PSRAM）と ILI9488 の配線は [Getting Started](getting-started.md) の構成です。
+
+カスタムファームウェアと Hello World の AVM を別々に書き込み、両方でフラッシュのハッシュ検証に成功しました。起動ログでファームウェアの ELF SHA256 接頭辞 `8e9b7d95e`、`SPI SRAM memory test OK`、アプリ領域 `0x250000`、ILI9488 の初期化、`hello_world: draw complete` と `Return value: ok` を確認しました。接続先の LCD に「Hello World!」が表示されたことも目視で確認しました。
+
+別の新規 clone で LovyanGFX と Hello World の依存関係を取得し、AVM を生成しました。専用 AtomVM checkout に旧配置のコンポーネントリンクを再現し、`native/` への移行と `--clean-platform` での再構築を確認しました。移行検証では生成済みの起動用 AVM を再利用しました。
+
+ファームウェアを書き換えず、同じアプリ領域に既存デモの AVM を順に書き込みました。いずれも起動ログの ELF SHA256 接頭辞は同じで、次の正常終了を確認しました。
+
+| モード | シリアルログで確認した内容 |
+| --- | --- |
+| `nif` | API とエラー経路のスモークテスト、480x320、正常終了 |
+| `all` | 文字・図形、画像・JPEG、スプライト、描画バッチ、タッチ取得 |
+| `dma` | 38,400 bytes の転送元を40回再利用し、直接描画とバッチで確認 |
+| `spi_handoff` | ネイティブアニメーションの停止、SPI 再初期化、描画再開、LCD の再初期化 |
+
+デモはログで確認しました。タッチは未接触時の結果を確認しており、タッチ座標の精度と各デモの表示内容は今回の目視確認の対象外です。
+
 ## 構成
 
 - LovyanGFX 1.3.0、AtomVM `e2cacc998f455ad66b1aa9e6391f7b32928cc38d`、ESP-IDF v5.5

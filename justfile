@@ -45,6 +45,14 @@ port := env_var_or_default("ATOMLGFX_PORT", "/dev/ttyACM0")
 @app-deps:
     cd examples/elixir && mix deps.get
 
+# 既存デモの AVM を生成する。ESP32 には書き込まない。
+@build-app mode="nif":
+    cd examples/elixir && mix deps.get && mix clean && SAMPLE_APP_MODE={{ mode }} mix atomvm.packbeam && test -s sample_app.avm
+
+# カスタムファームウェアが入った ESP32 に Hello World を書き込む。
+@hello:
+    cd examples/hello_world && mix deps.get && mix atomvm.esp32.flash --port {{ port }}
+
 # Flash only the Elixir application (.avm); requires custom firmware first.
 # Cleaning is intentional: SAMPLE_APP_MODE is a compile-time choice.
 @flash-app mode="nif":

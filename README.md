@@ -11,6 +11,14 @@ ESP32 上の AtomVM から [LovyanGFX](https://github.com/lovyan03/LovyanGFX) �
 
 必要なのは、次の2つです。Elixir の依存を追加するだけでは NIF は入りません。
 
+```mermaid
+flowchart LR
+  App[Elixir アプリ + AtomLGFX API] -->|NIF 呼び出し| VM[AtomVM + AtomLGFX NIF]
+  VM --> LGFX[LovyanGFX] --> LCD[LCD / タッチ]
+```
+
+AtomVM と NIF は ESP32 上のファームウェアに入り、アプリは別の AVM として書き込みます。
+
 | 書き込むもの                   | このリポジトリのコード                                | 役割             |
 | ------------------------------ | ----------------------------------------------------- | ---------------- |
 | カスタム AtomVM ファームウェア | `native/`（CMake・NIF・LovyanGFX） | LCD を動かす NIF |
@@ -67,6 +75,8 @@ Hex は Elixir API を配布します。カスタムファームウェアは、�
 
 - [Getting Started](docs/getting-started.md): ツール、配線、構築、書き込み、成功ログ
 - [Elixir パッケージ](docs/elixir-package.md): 自分のアプリへの組み込みと API の使い分け
+- [構成](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/architecture.md): 実行時の各層とビルドの関係
+- [ファームウェアの構築](docs/firmware-build.md): AtomVM とネイティブコンポーネントの構築工程
 - [ESP-IDF 部品](docs/esp-idf-component.md): ファームウェアの設定と再構築
 - [互換性表](docs/compatibility.md): 動作環境と実機で確認済みの構成
 - [文書案内](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/README.md): 基板別設定、内部仕様、検証記録
