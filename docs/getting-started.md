@@ -4,7 +4,7 @@ ESP32-S3 + ILI9488 で、カスタム AtomVM ファームウェアを構築し�
 **ファームウェア → アプリの順に、別々に書き込みます。**
 `mix deps.get` だけでは LCD を動かす NIF は入りません。
 
-LovyanGFX 1.3.0、AtomVM release-0.7 の固定コミット、ESP-IDF v5.5.x を使います。
+LovyanGFX 1.3.1、AtomVM release-0.7 の固定コミット、ESP-IDF v5.5.x を使います。
 **Hex `atomlgfx` 0.2.0 を使う場合、ネイティブ NIF のソースも Git tag `v0.2.0` に合わせてください。**
 この文書のコマンドは新しい `native/` 配置に対応しています。旧配置の Git タグを使う場合は、そのタグに含まれる Getting Started に従ってください。
 依存版の詳細と更新時の再構築方法は [ESP-IDF 部品](esp-idf-component.md) を参照してください。
