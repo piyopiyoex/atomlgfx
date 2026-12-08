@@ -12,6 +12,7 @@ path = [
   "REUSE.toml",
   "examples/elixir/.gitignore",
   "examples/elixir/mix.lock",
+  "examples/hello_world/mix.lock",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "NONE"
@@ -20,12 +21,17 @@ SPDX-License-Identifier = "CC0-1.0"
 [[annotations]]
 path = [
   ".github/workflows/*.yml",
-  "CMakeLists.txt",
   "*.md",
   "examples/**/*.md",
   "docs/**",
   "include/**",
-  "native/**",
+  "native/README.md",
+  "native/CMakeLists.txt",
+  "native/sdkconfig.defaults",
+  "native/cmake/**",
+  "native/include/**",
+  "native/src/**",
+  "native/test/**",
   "lib/**",
   "mix.exs",
   "scripts/*.exs",
@@ -40,7 +46,7 @@ SPDX-FileCopyrightText = "2026 Masatoshi Nishiguchi"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
-path = "native/device/moving_icons_demo.cpp"
+path = "native/src/device/moving_icons_demo.cpp"
 precedence = "override"
 SPDX-FileCopyrightText = [
   "2020 lovyan03 (https://github.com/lovyan03)",
@@ -65,7 +71,7 @@ SPDX-FileCopyrightText = "piyopiyo.ex contributors (https://github.com/piyopiyoe
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
-path = "native/device/fonts/generated/ui_font_ja_16_min.cpp"
+path = "native/src/device/fonts/generated/ui_font_ja_16_min.cpp"
 precedence = "override"
 SPDX-FileCopyrightText = [
   "2026 Masatoshi Nishiguchi",

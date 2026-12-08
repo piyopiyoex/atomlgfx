@@ -53,6 +53,7 @@ defmodule AtomLGFX.MixProject do
         "docs/firmware-build.md",
         "docs/elixir-package.md",
         "docs/esp-idf-component.md",
+        "docs/troubleshooting.md",
         "docs/compatibility.md",
         "LICENSES"
       ],
@@ -74,6 +75,7 @@ defmodule AtomLGFX.MixProject do
         "docs/firmware-build.md",
         "docs/elixir-package.md",
         "docs/esp-idf-component.md",
+        "docs/troubleshooting.md",
         "docs/compatibility.md"
       ]
     ]

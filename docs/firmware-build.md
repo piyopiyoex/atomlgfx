@@ -35,7 +35,7 @@ Elixir の描画処理だけを変更した場合は、通常、アプリを再�
 次のコマンドを例に説明します。
 
 ```sh
-./scripts/atomvm_esp32.exs install --target esp32s3 --component . --port /dev/ttyACM0
+./scripts/atomvm_esp32.exs install --target esp32s3 --component ./native --port /dev/ttyACM0
 ```
 
 `install` は `build` と `flash` を順に実行します。
@@ -49,15 +49,15 @@ AtomVM は AtomLGFX と別のディレクトリで構築します。保存先は
 
 ### 2. AtomLGFX を ESP-IDF コンポーネントに登録する
 
-`--component .` の `.` は AtomLGFX のリポジトリルートです。
+`--component ./native` は、AtomLGFX リポジトリのルートから見た ESP-IDF コンポーネントの場所です。
 
-`ensure_component_link!/2` はコンポーネントのディレクトリ名を使い、次の位置にシンボリックリンクを作ります（ディレクトリ名が `atomlgfx` の場合）。
+`ensure_component_link!/2` は、この checkout の `native/` を固定名 `atomlgfx` で登録します。他のコンポーネントは従来どおりディレクトリ名を使います。
 
 ```text
 AtomVM/
 └── src/platforms/esp32/
     └── components/
-        └── atomlgfx -> /path/to/atomlgfx
+        └── atomlgfx -> /path/to/atomlgfx/native
 ```
 
 ESP-IDF はこのディレクトリをコンポーネントとして扱います。**AtomLGFX のソースを AtomVM 側へコピーするわけではありません。**
@@ -78,20 +78,22 @@ eim run → idf.py set-target esp32s3
         → idf.py build
 ```
 
-`CMakeLists.txt` の `idf_component_register` が AtomLGFX のソースと AtomVM などの依存を登録し、`native/cmake/lovyangfx.cmake` が選んだ LovyanGFX のソースを同じコンポーネントに追加します。`WHOLE_ARCHIVE` により NIF の登録コードもリンク対象に含めます。
+`native/CMakeLists.txt` の `idf_component_register` が AtomLGFX のソースと AtomVM などの依存を登録し、`native/cmake/lovyangfx.cmake` が選んだ LovyanGFX のソースを同じコンポーネントに追加します。`WHOLE_ARCHIVE` により NIF の登録コードもリンク対象に含めます。
 
 | ソース | 役割 |
 | --- | --- |
-| `native/nif.c`、`native/include/atom_lgfx/nif.inc` | AtomVM に公開する NIF を登録する |
-| `native/device/` | LCD、タッチ、スプライトなどの操作を実装する |
-| `native/render_batch.cpp` | 複数の描画命令をまとめて実行する |
-| `third_party/LovyanGFX/` | LCD・タッチの C/C++ ドライバー |
+| `native/src/nif.c`、`native/include/atom_lgfx/nif.inc` | AtomVM に公開する NIF を登録する |
+| `native/src/device/` | LCD、タッチ、スプライトなどの操作を実装する |
+| `native/src/render_batch.cpp` | 複数の描画命令をまとめて実行する |
+| `native/third_party/LovyanGFX/` | LCD・タッチの C/C++ ドライバー |
 
 LovyanGFX のソースは Git submodule として管理しています。取得には `git submodule update --init --recursive` を使います。
 
 パネルや GPIO などの構築時設定は、`native/cmake/lgfx_port_config.h.in` から `lgfx_port_config.h` に生成されます。
 
 この処理では、AtomLGFX の NIF と LovyanGFX の実装が**カスタム AtomVM ファームウェアへリンク**されます。PC 用の `.so` ファイルを後から読み込む方式ではありません。
+
+既定の成果物は `$ATOMVM_DIR/src/platforms/esp32/build/` にあります。ファームウェア本体の `atomvm-esp32.bin`、ブートローダー、パーティションテーブルと、書き込み先を記録した `flasher_args.json` を確認できます。
 
 ### 5. ファームウェアを書き込む
 
@@ -117,26 +119,40 @@ SAMPLE_APP_MODE=nif mix atomvm.esp32.flash --port /dev/ttyACM0
 
 ```sh
 # LovyanGFX の固定コミットを確認
-git submodule status third_party/LovyanGFX
+git submodule status native/third_party/LovyanGFX
 
 # AtomVM、ESP-IDF、ターゲット、ビルド先を表示
-./scripts/atomvm_esp32.exs info --target esp32s3 --component .
+./scripts/atomvm_esp32.exs info --target esp32s3 --component ./native
 
 # AtomVM 側にあるコンポーネントへのリンクを表示
-./scripts/atomvm_esp32.exs component-status --component .
+./scripts/atomvm_esp32.exs component-status --component ./native
 
 # ESP32 に書き込まず、ファームウェアだけを構築
-./scripts/atomvm_esp32.exs build --target esp32s3 --component .
+./scripts/atomvm_esp32.exs build --target esp32s3 --component ./native
 ```
 
 ビルドログの `+ eim run idf.py ...` が、実際に実行される ESP-IDF のコマンドです。まずログを見てから、`scripts/atomvm_esp32.exs` の `build_cmd/1`、`build_platform_tree!/3`、`run_idf!/3` を読むと、スクリプトの処理を追いやすくなります。
+
+## 既存の AtomVM checkout の移行
+
+旧配置ではリポジトリルートをコンポーネントとして登録していました。新配置では `native/` へリンクします。既存の `components/atomlgfx` が同じ checkout の旧ルートを指す場合に限り、構築補助スクリプトがリンクを更新します。別 checkout へのリンク、実ディレクトリ、解決できないリンク、同じソースへの別名リンクは自動削除しません。
+
+CMake キャッシュに旧ソースパスが残るため、専用 AtomVM checkout と対象のポートを確認し、移行後の初回は `--clean-platform` を指定して再構築します。
+
+```sh
+./scripts/atomvm_esp32.exs component-status --component ./native
+./scripts/atomvm_esp32.exs build --target esp32s3 --component ./native --clean-platform
+just flash-firmware
+```
+
+`--clean-platform` は AtomVM の ESP32 用ビルドディレクトリを削除します。既存の独自設定がある場合は先に控えてください。旧コマンドの `--component .` は同じ checkout のルートから実行した場合に限り互換用に受け付けます。新しい手順では `--component ./native` を使います。
 
 ## よく使うオプション
 
 | オプション | 役割 |
 | --- | --- |
 | `--target esp32s3` | 対象チップを選ぶ |
-| `--component .` | AtomLGFX をビルドに組み込む |
+| `--component ./native` | AtomLGFX をビルドに組み込む |
 | `--port /dev/ttyACM0` | 書き込み先を指定する |
 | `--atomvm-dir PATH` | AtomVM のソースとビルド先を指定する |
 | `--sdkconfig PATH` | PSRAM などの ESP-IDF 設定を追加する |

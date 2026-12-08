@@ -3,6 +3,21 @@
 内部を変更する開発者向けの文書です。使い始める場合は [Getting Started](getting-started.md)、
 API の選択と使用例は [Elixir パッケージ](elixir-package.md) を参照してください。
 
+ESP32 は物理的なマイクロコントローラーです。ESP-IDF はそのファームウェアを構築する開発基盤で、FreeRTOS は実行基盤を提供します。AtomVM はその上で BEAM バイトコードを実行し、AtomLGFX NIF は Elixir の呼び出しを LCD ドライバーの LovyanGFX へ橋渡しします。
+
+## ビルドと書き込み
+
+```mermaid
+flowchart LR
+  A[AtomVM + native + LovyanGFX] -->|ESP-IDF / CMake| F[ファームウェア]
+  B[アプリ + Elixir API] -->|Mix / ExAtomVM| V[アプリ AVM]
+  F --> ESP[ESP32]
+  V --> ESP
+  ESP --> LCD[LCD]
+```
+
+`native/` は AtomVM 本体を含まない ESP-IDF コンポーネントです。`lib/` は Elixir API、`examples/` は独立したアプリ、`test/` はホスト側テストを収めます。ファームウェアとアプリは別に構築し、別々に書き込みます。起動用 AVM と利用者のアプリ AVM も別の成果物です。詳しくは [ファームウェアの構築](firmware-build.md) を参照してください。
+
 ## 実行経路
 
 ```mermaid
@@ -25,9 +40,9 @@ flowchart TD
 | 層 | 担当 | 担当しないこと |
 | --- | --- | --- |
 | `lib/` | 公開 API、入力の正規化、色表現、バッチ符号化 | LovyanGFX の呼び出し |
-| `native/nif.c` と NIF 実装 | AtomVM 項の変換、引数・対象・状態の再検証、戻り値生成 | 描画ロジック |
-| `native/render_batch.cpp` | バッチの解析と装置操作への振り分け | 別系統の描画実装 |
-| `native/device/` | 初期化、対象解決、図形・文字・画像・スプライト・タッチ | AtomVM 項の解析 |
+| `native/src/nif.c` と NIF 実装 | AtomVM 項の変換、引数・対象・状態の再検証、戻り値生成 | 描画ロジック |
+| `native/src/render_batch.cpp` | バッチの解析と装置操作への振り分け | 別系統の描画実装 |
+| `native/src/device/` | 初期化、対象解決、図形・文字・画像・スプライト・タッチ | AtomVM 項の解析 |
 
 `AtomLGFX.LGFX` の頻出操作は専用 NIF、`AtomLGFX` は主に操作番号・対象・フラグ・引数を渡す共通 NIF を使います。
 操作番号と検証情報の定義元は `native/include/atom_lgfx/ops.def` です。
@@ -78,4 +93,4 @@ ESP-IDF の PSRAM・フラッシュ設定や組み込む機能はファームウ
 
 - [ESP-IDF 部品](esp-idf-component.md): 構築と設定
 - [操作契約](protocol.md) / [生成された操作参照](protocol-reference.md): 内部形式と検証規則
-- [ネイティブ実装](../native/README.md) / [装置層](../native/device/README.md): ファイルごとの担当
+- [ネイティブ実装](../native/README.md) / [装置層](../native/src/device/README.md): ファイルごとの担当

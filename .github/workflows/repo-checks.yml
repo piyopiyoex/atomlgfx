@@ -77,6 +77,15 @@ jobs:
         working-directory: examples/elixir
         run: mix compile --warnings-as-errors
 
+      - name: Build Hello World AVM
+        working-directory: examples/hello_world
+        run: |
+          mix deps.get
+          mix format --check-formatted "mix.exs" "lib/*.ex"
+          mix compile --warnings-as-errors
+          mix atomvm.packbeam
+          test -s hello_world.avm
+
   native-source-check:
     name: Native source and pinned LovyanGFX
     runs-on: ubuntu-latest
@@ -93,12 +102,17 @@ jobs:
       - name: Verify pinned LovyanGFX source
         run: |
           git submodule status --recursive
-          test -f third_party/LovyanGFX/src/LovyanGFX.hpp
+          test -f native/third_party/LovyanGFX/src/LovyanGFX.hpp
 
       - name: Smoke-test native build helper
-        run: elixir scripts/atomvm_esp32.exs --help
+        run: |
+          elixir scripts/atomvm_esp32.exs --help
+          sh native/test/component_links.sh
+
+      - name: Check relocated component configuration (host configure only)
+        run: cmake -S native/test/component_config -B /tmp/lgfx-component
 
       - name: Check LovyanGFX source selection and I2C overlay
         run: |
-          cmake -S test/native/lovyangfx_build -B /tmp/lgfx-legacy -DLGFX_PORT_FORCE_LEGACY_I2C=ON -DLGFX_PORT_ENABLE_TOUCH=ON
-          cmake -S test/native/lovyangfx_build -B /tmp/lgfx-native -DLGFX_PORT_FORCE_LEGACY_I2C=OFF -DLGFX_PORT_ENABLE_TOUCH=OFF -DLGFX_PORT_DISABLE_SPI_SCT=ON
+          cmake -S native/test/lovyangfx_build -B /tmp/lgfx-legacy -DLGFX_PORT_FORCE_LEGACY_I2C=ON -DLGFX_PORT_ENABLE_TOUCH=ON
+          cmake -S native/test/lovyangfx_build -B /tmp/lgfx-native -DLGFX_PORT_FORCE_LEGACY_I2C=OFF -DLGFX_PORT_ENABLE_TOUCH=OFF -DLGFX_PORT_DISABLE_SPI_SCT=ON

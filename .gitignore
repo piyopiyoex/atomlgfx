@@ -16,3 +16,6 @@ eim_config.toml
 /examples/elixir/deps/
 /examples/elixir/.expert/
 /examples/elixir/*.avm
+/examples/hello_world/_build/
+/examples/hello_world/deps/
+/examples/hello_world/*.avm

@@ -4,6 +4,8 @@ Hex の Elixir API と、ファームウェアへ組み込む NIF は同じ Git 
 
 ## 未リリース
 
+- Mix プロジェクトをルートに維持し、ESP-IDF コンポーネントと LovyanGFX を `native/` に集約。コンポーネント名 `atomlgfx` と Elixir API は維持する
+
 ## 0.2.0
 
 - MovingIcons を C++ / FreeRTOS で実装し、Elixir から NIF 経由で起動できるようにした

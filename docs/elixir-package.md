@@ -58,10 +58,13 @@ end
 
 ```bash
 mix deps.get
+mix atomvm.packbeam
+ls -l my_lcd.avm
 mix atomvm.esp32.flash --port /dev/ttyACM0
 ```
 
 ファームウェアが同じ操作契約の NIF を含む限り、描画処理の変更はアプリの書き込みだけで試せます。
+`mix atomvm.packbeam` は ExAtomVM が提供する構築専用のタスクです。`mix atomvm.esp32.flash` は AVM を構築して書き込むため、内容を事前に確認する必要がなければ書き込みコマンドだけで更新できます。
 実行時に配線などを変える場合は `AtomLGFX.LGFX.init/1` へ設定を渡します。
 
 ## API を選ぶ

@@ -7,7 +7,9 @@
 defmodule Main do
   @script_file Path.expand(__ENV__.file)
   @script_name Path.basename(@script_file)
-  @component_root Path.expand("..", Path.dirname(@script_file))
+  @repo_root Path.expand("..", Path.dirname(@script_file))
+  @component_root Path.join(@repo_root, "native")
+  @component_name "atomlgfx"
 
   @default_target "esp32s3"
   @recommended_idf_version "v5.5"
@@ -104,9 +106,16 @@ defmodule Main do
     fullclean = Keyword.get(options, :fullclean, false)
     clean_host = Keyword.get(options, :clean_host, false)
     clean_platform = Keyword.get(options, :clean_platform, false)
-    requested_components = Keyword.get_values(options, :component) |> Enum.map(&Path.expand/1)
+
+    requested_components =
+      options
+      |> Keyword.get_values(:component)
+      |> Enum.map(&normalize_component_path/1)
+      |> uniq_paths()
+
     sdkconfig_components =
       uniq_paths([@component_root | requested_components ++ linked_components(esp32_dir)])
+
     explicit_sdkconfigs = Keyword.get_values(options, :sdkconfig) |> Enum.map(&Path.expand/1)
 
     sdkconfigs =
@@ -277,7 +286,8 @@ defmodule Main do
       - Elixir support is enabled by default. Use --no-elixir-support to opt out.
       - The default AtomVM ref is an exact release-0.7 commit for reproducible builds.
       - ESP32/ESP32-S3 builds keep SMP enabled using ESP-IDF's stdatomic implementation.
-      - The bundled scheduler-stack sdkconfig default is included from the component root.
+      - The bundled scheduler-stack sdkconfig default is included from native/.
+      - --component ./native registers this checkout as atomlgfx.
 
     Examples:
       eim install -i #{@recommended_idf_version}
@@ -287,7 +297,7 @@ defmodule Main do
       #{@script_name} build --target esp32s3
       #{@script_name} install --target esp32s3 --port /dev/ttyACM0
       #{@script_name} install --target esp32s3 --port /dev/ttyACM0 --no-elixir-support
-      #{@script_name} build --component . --sdkconfig ./sdkconfig.defaults.extra
+      #{@script_name} build --component ./native --sdkconfig ./sdkconfig.defaults.extra
       #{@script_name} build --cmake-define AVM_MINIMAL_OPCODES=ON
       #{@script_name} flash --target esp32s3 --port /dev/ttyACM0
       #{@script_name} monitor --port /dev/ttyACM0
@@ -295,9 +305,9 @@ defmodule Main do
       #{@script_name} mkimage --target esp32s3 --out-dir ./build/atomvm-images
       #{@script_name} mkimage --clean-host --clean-platform --target esp32c3 --out-dir ~/Desktop
       #{@script_name} mkimage -- --main build/my_app.avm
-      #{@script_name} component-status --component .
-      #{@script_name} component-link --component .
-      #{@script_name} component-unlink --component .
+      #{@script_name} component-status --component ./native
+      #{@script_name} component-link --component ./native
+      #{@script_name} component-unlink --component ./native
       #{@script_name} clean
       #{@script_name} clean-host
 
@@ -553,7 +563,7 @@ defmodule Main do
 
   defp component_command_components(shared) do
     case shared.components do
-      [] -> [File.cwd!()]
+      [] -> [normalize_component_path(File.cwd!())]
       components -> components
     end
   end
@@ -873,13 +883,81 @@ defmodule Main do
     if not File.dir?(esp32_dir), do: die("AtomVM ESP32 platform dir not found: #{esp32_dir}")
   end
 
+  # Keep the registered component name stable even when the checkout is renamed.
+  # Accept the old root argument for this checkout only; other components retain
+  # their directory-derived names.
+  defp normalize_component_path(path) do
+    expanded = Path.expand(path)
+    repo_real = canonical_path(@repo_root)
+
+    if expanded == @repo_root or (present?(repo_real) and canonical_path(expanded) == repo_real) do
+      @component_root
+    else
+      expanded
+    end
+  end
+
+  defp atomlgfx_component?(component_dir) do
+    component_real = canonical_path(component_dir)
+
+    component_dir == @component_root or
+      (present?(component_real) and component_real == canonical_path(@component_root))
+  end
+
+  defp component_name(component_dir) do
+    if atomlgfx_component?(component_dir), do: @component_name, else: Path.basename(component_dir)
+  end
+
+  defp legacy_atomlgfx_link?(component_dir, target_real) do
+    atomlgfx_component?(component_dir) and present?(target_real) and
+      target_real == canonical_path(@repo_root) and
+      not File.exists?(Path.join(@repo_root, "CMakeLists.txt"))
+  end
+
+  defp ensure_no_duplicate_atomlgfx_link!(component_dir, esp32_dir, want) do
+    if atomlgfx_component?(component_dir) do
+      components_dir = Path.join(esp32_dir, @components_dirname)
+      component_real = canonical_path(component_dir)
+      repo_real = canonical_path(@repo_root)
+
+      for entry <- File.ls!(components_dir),
+          path = Path.join(components_dir, entry),
+          path != want and symlink?(path) do
+        target = canonical_path(path)
+
+        if present?(target) and target in [component_real, repo_real] do
+          die(
+            "Duplicate AtomLGFX component symlink: #{path}. Inspect and remove it before rebuilding."
+          )
+        end
+      end
+    end
+  end
+
+  defp migrate_atomlgfx_link!(component_dir, want) do
+    # Replace only a symlink pointing to this repository's former component root.
+    # Never remove a real directory or a link to another checkout.
+    temp = want <> ".migration-#{System.unique_integer([:positive])}"
+    File.ln_s!(component_dir, temp)
+
+    try do
+      File.rename!(temp, want)
+    after
+      if symlink?(temp), do: File.rm!(temp)
+    end
+
+    say("Migrated AtomLGFX component symlink: #{want} -> #{component_dir}")
+    say("Rebuild with --clean-platform to discard cached paths from the old layout.")
+  end
+
   defp ensure_component_link!(component_dir, esp32_dir) do
     if not File.dir?(component_dir), do: die("Component directory not found: #{component_dir}")
 
-    name = Path.basename(component_dir)
+    name = component_name(component_dir)
     want = Path.join([esp32_dir, @components_dirname, name])
 
     File.mkdir_p!(Path.join(esp32_dir, @components_dirname))
+    ensure_no_duplicate_atomlgfx_link!(component_dir, esp32_dir, want)
 
     cond do
       symlink?(want) ->
@@ -890,11 +968,14 @@ defmodule Main do
           present?(want_real) and present?(component_real) and want_real == component_real ->
             say("✔ component symlink ok: #{want}")
 
+          legacy_atomlgfx_link?(component_dir, want_real) ->
+            migrate_atomlgfx_link!(component_dir, want)
+
           present?(want_real) and present?(component_real) ->
             die("Component symlink exists but points elsewhere: #{want} -> #{want_real}")
 
           true ->
-            say("✔ component symlink present: #{want}")
+            die("Component symlink target could not be resolved: #{want}")
         end
 
       File.exists?(want) ->
@@ -913,7 +994,7 @@ defmodule Main do
   defp remove_component_link!(component_dir, esp32_dir) do
     if not File.dir?(component_dir), do: die("Component directory not found: #{component_dir}")
 
-    name = Path.basename(component_dir)
+    name = component_name(component_dir)
     want = Path.join([esp32_dir, @components_dirname, name])
 
     cond do
@@ -946,7 +1027,7 @@ defmodule Main do
   end
 
   defp show_component_status!(component_dir, esp32_dir) do
-    name = Path.basename(component_dir)
+    name = component_name(component_dir)
     want = Path.join([esp32_dir, @components_dirname, name])
 
     say("")
@@ -965,6 +1046,10 @@ defmodule Main do
         cond do
           present?(want_real) and present?(component_real) and want_real == component_real ->
             say("- status:        linked to this component")
+            say("- target:        #{want_real}")
+
+          legacy_atomlgfx_link?(component_dir, want_real) ->
+            say("- status:        legacy AtomLGFX root link (rebuild with --clean-platform)")
             say("- target:        #{want_real}")
 
           present?(want_real) ->
@@ -1379,6 +1464,9 @@ defmodule Main do
 
   defp canonical_path(path) do
     cond do
+      not File.exists?(path) ->
+        ""
+
       System.find_executable("realpath") ->
         case System.cmd("realpath", [path], stderr_to_stdout: true) do
           {output, 0} -> String.trim(output)

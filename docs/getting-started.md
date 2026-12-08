@@ -6,6 +6,7 @@ ESP32-S3 + ILI9488 で、カスタム AtomVM ファームウェアを構築し�
 
 LovyanGFX 1.3.0、AtomVM release-0.7 の固定コミット、ESP-IDF v5.5.x を使います。
 **Hex `atomlgfx` 0.2.0 を使う場合、ネイティブ NIF のソースも Git tag `v0.2.0` に合わせてください。**
+この文書のコマンドは新しい `native/` 配置に対応しています。旧配置の Git タグを使う場合は、そのタグに含まれる Getting Started に従ってください。
 依存版の詳細と更新時の再構築方法は [ESP-IDF 部品](esp-idf-component.md) を参照してください。
 
 ## 1. 用意するもの
@@ -20,31 +21,35 @@ LovyanGFX 1.3.0、AtomVM release-0.7 の固定コミット、ESP-IDF v5.5.x を�
 ホスト側の AtomVM も構築するため、ESP-IDF 以外の開発ライブラリが必要です。
 詳細は [AtomVM の構築要件](https://github.com/atomvm/AtomVM/blob/release-0.7/doc/src/build-instructions.md#generic-unix-build-requirements) を参照してください。
 この手順で使う ExAtomVM は `examples/elixir/mix.exs` に依存登録済みです。
+Elixir のホストテストだけを実行する場合は、ESP-IDF と実機の準備を省けます。
+
+Linux x86_64 では、Espressif の [EIM 配布ページ](https://dl.espressif.com/dl/eim/) にある CLI 版を利用できます。
+Debian 系でポータブル版を使う場合は、展開した `eim` に実行権限を付け、そのディレクトリを `PATH` に追加します。
+`eim --version`、`python3 -m pip --version` を確認し、Python が `venv` を作成できる状態で次に進みます。
+LMDE 7 での検証では Python 3.12 と Debian の `gperf`、`zlib1g-dev`、`libmbedtls-dev` を使用しました。Debian 系では Python の pip や venv が不足していれば、ディストリビューションの `python3-pip`、`python3-venv` を導入できます。
 
 ## 2. ソースとツールを準備する
 
 ```bash
 git clone --recursive https://github.com/piyopiyoex/atomlgfx.git
 cd atomlgfx
-# リリース版で構築する場合（タグ公開後）:
-git checkout v0.2.0
 git submodule update --init --recursive
 mix local.hex --force
 mix local.rebar --force
-eim install -i v5.5
-eim select v5.5
+eim install -i v5.5.4 -t esp32s3
+eim select v5.5.4
 ```
 
-開発中の `main` を試す場合は `git checkout v0.2.0` を省きます。
-clone 済みの場合は、ルートで対象の Git tag / commit に切り替えてから `git submodule update --init --recursive` を実行してください。
-LovyanGFX は `third_party/LovyanGFX/` に入ります。
+上記は現在の checkout のコードを試す手順です。リリース版は対象の Git tag に切り替え、そのタグの文書に従ってください。
+clone 済みの場合は、ルートで対象の Git tag / commit に切り替えてから `git submodule sync --recursive` と `git submodule update --init --recursive` を実行してください。
+LovyanGFX は `native/third_party/LovyanGFX/` に入ります。
 
 既存の AtomVM 開発ツリーを変更しないよう、専用ディレクトリを指定します。
 **以下は同じシェルで続けてください。**
 
 ```bash
 export ATOMVM_DIR="$HOME/atomvm/AtomVM-atomlgfx"
-./scripts/atomvm_esp32.exs info --target esp32s3 --component .
+./scripts/atomvm_esp32.exs info --target esp32s3 --component ./native
 ```
 
 `info` で ESP-IDF v5.5.x が選ばれていることを確認します。
@@ -76,20 +81,38 @@ USB 接続後にポートを確認します。Linux では `ls /dev/serial/by-id
 ## 4. カスタム AtomVM を構築・書き込む
 
 リポジトリのルートで実行します。既存のファームウェアが上書きされるため、対象ポートを確認してください。
+XIAO ESP32S3 の 8 MB flash と 8 MB octal PSRAM を使う検証構成は、[PSRAM の設定例](#psram-を使う場合)を参照してください。
 
 ```bash
-./scripts/atomvm_esp32.exs install --target esp32s3 --component . --port /dev/ttyACM0
+./scripts/atomvm_esp32.exs build --target esp32s3 --component ./native
+./scripts/atomvm_esp32.exs flash --target esp32s3 --port /dev/ttyACM0
 ```
 
-**`--component .` が AtomLGFX NIF の組み込み指定です。**
+**`--component ./native` が AtomLGFX NIF の組み込み指定です。**
+旧配置から移行する場合は [既存の AtomVM checkout の移行](firmware-build.md#既存の-atomvm-checkout-の移行) を先に確認してください。
 初回は AtomVM の取得、ホストツール、Elixir 用 boot AVM、ESP32-S3 ファームウェアを構築します。
-`install complete` が出れば次へ進めます。まだ Elixir の例示アプリは書き込まれていません。
+`build complete` と `flash complete` をそれぞれ確認します。次に Elixir アプリを別途書き込みます。
 
-構築だけなら `install` の代わりに `build` を使い、`--port` を省きます。
-`component-status --component .` で部品のリンクも確認できます。
+`install` は構築と書き込みを続けて実行します。
+`component-status --component ./native` で部品のリンクも確認できます。
 内部の処理とファームウェア・アプリの関係は [ファームウェアの構築](firmware-build.md) を参照してください。
 
 ## 5. Elixir アプリを書き込む
+
+まず文字の表示だけを試す場合は、開発中の checkout のルートから次を実行します。
+
+```bash
+cd examples/hello_world
+mix deps.get
+mix atomvm.packbeam
+ls -l hello_world.avm
+mix atomvm.esp32.flash --port /dev/ttyACM0
+tio -b 115200 /dev/ttyACM0
+```
+
+`packbeam` で AVM が生成されたことを確認できます。書き込み後、モニターを接続して基板をリセットし、`hello_world: draw complete` と LCD 上の白い「Hello World!」を確認します。文字だけを変える場合はアプリの書き込みを繰り返します。
+
+以下は既存の NIF スモークテストです。モニターを終了し、リポジトリのルートに戻って実行します。
 
 ```bash
 cd examples/elixir
@@ -99,6 +122,7 @@ SAMPLE_APP_MODE=nif mix atomvm.esp32.flash --port /dev/ttyACM0
 ```
 
 このコマンドは `sample_app.avm` を作り、アプリ用領域（`0x250000`）へ書き込みます。
+このアドレスは本手順の AtomVM パーティション構成に依存します。
 ファームウェアを再構築する操作ではありません。
 `Hash of data verified` を確認してから、シリアルログを見ます。
 
@@ -140,6 +164,9 @@ tio -b 115200 /dev/ttyACM0
 
 ```bash
 just install-firmware
+just hello
+just monitor
+# モニターを終了してから次のアプリを書き込む
 just flash-app nif
 just monitor
 # モニターを終了してから次のアプリを書き込む
@@ -147,6 +174,7 @@ just flash-app face
 ```
 
 `just flash-app` は依存取得・clean も行います。
+`just build-app nif` は書き込みを行わず、`examples/elixir/sample_app.avm` を生成します。
 ポートを変える例: `ATOMLGFX_PORT=/dev/ttyUSB0 just flash-app nif`。
 対象チップは `ATOMLGFX_TARGET` で指定できます。`just --list` で全コマンドを確認できます。
 `just setup` は submodule の取得だけで、EIM や Elixir はインストールしません。
@@ -175,7 +203,7 @@ CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_SPEED_80M=y
 EOF
 
-./scripts/atomvm_esp32.exs install --target esp32s3 --component . \
+./scripts/atomvm_esp32.exs install --target esp32s3 --component ./native \
   --sdkconfig /tmp/atomlgfx-esp32s3.defaults --port /dev/ttyACM0
 ```
 
@@ -184,17 +212,6 @@ SDK 設定の変更にはファームウェアの再構築が必要です。
 
 ## 困ったとき
 
-| 症状 | 確認すること |
-| --- | --- |
-| `:nif_not_loaded` | 手順4を `--component .` 付きで実行したか。標準 AtomVM ではなくカスタム版が必要 |
-| LovyanGFX のソースがない | ルートで `git submodule update --init --recursive` |
-| EIM / ESP-IDF エラー | `eim list` と `eim select v5.5`。構築エラーは最初のエラー行を確認 |
-| CMake がホストライブラリを見つけない | 手順1の開発ライブラリと AtomVM の構築要件を確認 |
-| 書き込めない | ポート、OS のアクセス権、`esptool.py` が PATH にあるか、モニターを終了したか |
-| ログがない | ポートと115200 baudを確認し、モニター接続後にリセット |
-| 画面が黒い | 成功ログの有無、LCD 電源・バックライト・パネル種別・GPIO を確認 |
-| モード変更が反映されない | `mix clean` 後、同じコマンドに `SAMPLE_APP_MODE` を付けて再書き込み |
-| スプライト確保に失敗する | 基板の PSRAM と起動ログを確認。上記 SDK 設定で有効化 |
-| `monitor` が TTY エラー | スクリプト経由の EIM monitor は失敗する場合がある。`tio` または `just monitor` を使う |
+[トラブルシューティング](troubleshooting.md) で、構築、書き込み、起動、LCD 表示を順に確認してください。
 
 実機で確認した範囲と制約は [実機の確認結果](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/validation.md) にあります。

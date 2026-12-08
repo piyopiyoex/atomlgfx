@@ -11,13 +11,33 @@ ESP32 上の AtomVM から [LovyanGFX](https://github.com/lovyan03/LovyanGFX) �
 
 必要なのは、次の2つです。Elixir の依存を追加するだけでは NIF は入りません。
 
+```mermaid
+flowchart LR
+  App[Elixir アプリ + AtomLGFX API] -->|NIF 呼び出し| VM[AtomVM + AtomLGFX NIF]
+  VM --> LGFX[LovyanGFX] --> LCD[LCD / タッチ]
+```
+
+AtomVM と NIF は ESP32 上のファームウェアに入り、アプリは別の AVM として書き込みます。
+
 | 書き込むもの                   | このリポジトリのコード                                | 役割             |
 | ------------------------------ | ----------------------------------------------------- | ---------------- |
-| カスタム AtomVM ファームウェア | `CMakeLists.txt`、`native/`、`third_party/LovyanGFX/` | LCD を動かす NIF |
+| カスタム AtomVM ファームウェア | `native/`（CMake・NIF・LovyanGFX） | LCD を動かす NIF |
 | Elixir アプリ（`.avm`）        | `lib/`、自分のアプリまたは `examples/elixir/`         | 描画する内容     |
 
 動作確認済みの入口は **ESP32-S3 + ILI9488、横向き480x320** です。
 配線、必要なツール、初回の書き込みは Getting Started にまとめています。
+
+## リポジトリ構成
+
+ルートは Hex で公開する通常の Mix プロジェクトです。ESP-IDF コンポーネントは `native/` に集約し、AtomVM 本体は別の checkout で構築します。
+
+| ディレクトリ | 役割 |
+| --- | --- |
+| `lib/`、`test/` | Elixir API とホストで実行する ExUnit テスト |
+| `native/` | ESP-IDF コンポーネント（CMake、C/C++、SDK 設定、LovyanGFX、ネイティブ検査） |
+| `examples/elixir/` | AtomVM 上で実行するサンプルアプリ |
+| `scripts/` | 構築・操作契約の生成・リリースの補助 |
+| `docs/` | 利用・開発手順 |
 
 ## インストール
 
@@ -55,6 +75,8 @@ Hex は Elixir API を配布します。カスタムファームウェアは、�
 
 - [Getting Started](docs/getting-started.md): ツール、配線、構築、書き込み、成功ログ
 - [Elixir パッケージ](docs/elixir-package.md): 自分のアプリへの組み込みと API の使い分け
+- [構成](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/architecture.md): 実行時の各層とビルドの関係
+- [ファームウェアの構築](docs/firmware-build.md): AtomVM とネイティブコンポーネントの構築工程
 - [ESP-IDF 部品](docs/esp-idf-component.md): ファームウェアの設定と再構築
 - [互換性表](docs/compatibility.md): 動作環境と実機で確認済みの構成
 - [文書案内](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/README.md): 基板別設定、内部仕様、検証記録

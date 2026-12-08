@@ -16,7 +16,7 @@ set(LGFX_ROOT
 set(LGFX_SRC_ROOT "${LGFX_ROOT}/src")
 
 set(LGFX_PORT_CONFIG_TEMPLATE
-    "${CMAKE_CURRENT_LIST_DIR}/native/cmake/lgfx_port_config.h.in"
+    "${CMAKE_CURRENT_LIST_DIR}/cmake/lgfx_port_config.h.in"
 )
 
 set(LGFX_PORT_ENABLE_JP_FONTS
@@ -390,7 +390,7 @@ set(LGFX_PORT_TOUCH_BUS_SHARED ON CACHE BOOL "Touch bus_shared")
 # Wiring defaults
 # -----------------------------------------------------------------------------
 #
-# Keep these aligned with native/device/state_runtime.cpp:
+# Keep these aligned with src/device/state_runtime.cpp:
 # - SPI:   SCLK=7 MOSI=9 MISO=8
 # - LCD:   CS=43 DC=3 RST=2
 # - Touch: CS=44 IRQ=-1
@@ -437,7 +437,7 @@ lgfx_port_apply_tracked_default(
     LGFX_PORT_JP_FONT_CPP
     STRING
     "Path to custom Japanese font subset .cpp (compiled when LGFX_PORT_ENABLE_JP_FONTS=ON)"
-    "${CMAKE_CURRENT_LIST_DIR}/native/device/fonts/generated/ui_font_ja_16_min.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/src/device/fonts/generated/ui_font_ja_16_min.cpp"
 )
 
 # -----------------------------------------------------------------------------
@@ -445,19 +445,19 @@ lgfx_port_apply_tracked_default(
 # -----------------------------------------------------------------------------
 set(LGFX_PORT_COMPONENT_SRCS
     # Direct NIF entrypoint and shared batch executor
-    "native/nif.c"
-    "native/open_config.c"
-    "native/render_batch.cpp"
+    "src/nif.c"
+    "src/open_config.c"
+    "src/render_batch.cpp"
     # Device adapter
-    "native/device/state.cpp"
-    "native/device/state_runtime.cpp"
-    "native/device/control.cpp"
-    "native/device/primitives.cpp"
-    "native/device/text.cpp"
-    "native/device/images.cpp"
-    "native/device/clip.cpp"
-    "native/device/sprites.cpp"
-    "native/device/moving_icons_demo.cpp"
+    "src/device/state.cpp"
+    "src/device/state_runtime.cpp"
+    "src/device/control.cpp"
+    "src/device/primitives.cpp"
+    "src/device/text.cpp"
+    "src/device/images.cpp"
+    "src/device/clip.cpp"
+    "src/device/sprites.cpp"
+    "src/device/moving_icons_demo.cpp"
 )
 
 message(STATUS "AtomLGFX native API: direct NIF")
@@ -466,8 +466,8 @@ idf_component_register(
     SRCS
         ${LGFX_PORT_COMPONENT_SRCS}
     PRIV_INCLUDE_DIRS
-        "native/include"
-        "native/device"
+        "include"
+        "src/device"
         "${LGFX_SRC_ROOT}"
     REQUIRES
         efuse
@@ -598,7 +598,7 @@ if(NOT EXISTS "${LGFX_SRC_ROOT}/LovyanGFX.hpp")
     )
 endif()
 
-include("${CMAKE_CURRENT_LIST_DIR}/native/cmake/lovyangfx.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/cmake/lovyangfx.cmake")
 
 list(REMOVE_DUPLICATES LGFX_SRCS)
 list(SORT LGFX_SRCS)
@@ -615,7 +615,7 @@ if(LGFX_PORT_ENABLE_JP_FONTS)
             FATAL_ERROR
             "Custom Japanese font subset .cpp not found:\n  ${LGFX_PORT_JP_FONT_CPP}\n\n"
             "Set LGFX_PORT_JP_FONT_CPP to the path of your generated subset, e.g.:\n"
-            "  -DLGFX_PORT_JP_FONT_CPP=${CMAKE_CURRENT_LIST_DIR}/native/device/fonts/generated/ui_font_ja_16_min.cpp\n"
+            "  -DLGFX_PORT_JP_FONT_CPP=${CMAKE_CURRENT_LIST_DIR}/src/device/fonts/generated/ui_font_ja_16_min.cpp\n"
         )
     endif()
 

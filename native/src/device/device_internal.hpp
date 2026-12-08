@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// native/device/device_internal.hpp
+// native/src/device/device_internal.hpp
 //
 // Internal-only shared contract for split lgfx_device implementation files.
 // Mutable singleton state is owned by src/lgfx_device_state.cpp.
