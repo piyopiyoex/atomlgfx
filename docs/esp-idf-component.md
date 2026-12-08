@@ -7,13 +7,13 @@
 
 | 依存 | 版・コミット |
 | --- | --- |
-| LovyanGFX | 1.3.0、`dd228d15a03900ce658fd62e120dc7cc489915dd` |
+| LovyanGFX | 1.3.1、`6b09d5c3bec906ad1b4b736ef5bb0060f097cdf9` |
 | AtomVM | release-0.7、`e2cacc998f455ad66b1aa9e6391f7b32928cc38d` |
 | ESP-IDF | EIM の v5.5.x |
 
 LovyanGFX の更新時は C++ のオブジェクト構造も変わるため、古いオブジェクトを混在させず、
 `build --fullclean` などで全ソースを再構築してください。
-1.3.0 の hub と旧 I2C の生成 overlay は `native/cmake/lovyangfx.cmake` で管理します。
+LovyanGFX の hub と旧 I2C の生成 overlay は `native/cmake/lovyangfx.cmake` で管理します。
 submodule のソースは直接編集しません。
 
 ## 構築と書き込み
