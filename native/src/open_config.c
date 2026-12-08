@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// native/open_config.c
+// native/src/open_config.c
 
 #include <limits.h>
 #include <stdbool.h>

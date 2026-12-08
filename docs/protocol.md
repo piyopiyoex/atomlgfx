@@ -21,7 +21,7 @@ AtomLGFX のネイティブ実行経路は AtomVM NIF のみです。
   - 色、機能、バイナリーバッチの定数と制限
 - `native/include/atom_lgfx/nif_dispatch.inc`
   - 内部 NIF 呼び出しの term 検証と操作実行
-- `native/render_batch.cpp`
+- `native/src/render_batch.cpp`
   - バイナリーバッチの解析と実行
 
 生成された操作一覧は [操作参照](protocol-reference.md) を参照してください。
@@ -46,7 +46,7 @@ NIF 境界では次を検証します。
 検証後は対応する `lgfx_device_*` 関数を直接呼び出します。
 
 `AtomLGFX.LGFX` の頻出操作は、さらに薄い専用 NIF を利用できます。どちらの経路も同じ
-`native/device/` の LovyanGFX 装置層へ到達します。
+`native/src/device/` の LovyanGFX 装置層へ到達します。
 
 ## 対象
 

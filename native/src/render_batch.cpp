@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// native/render_batch.cpp
+// native/src/render_batch.cpp
 
 #include <limits.h>
 #include <math.h>

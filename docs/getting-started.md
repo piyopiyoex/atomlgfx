@@ -6,6 +6,7 @@ ESP32-S3 + ILI9488 で、カスタム AtomVM ファームウェアを構築し�
 
 LovyanGFX 1.3.0、AtomVM release-0.7 の固定コミット、ESP-IDF v5.5.x を使います。
 **Hex `atomlgfx` 0.2.0 を使う場合、ネイティブ NIF のソースも Git tag `v0.2.0` に合わせてください。**
+この文書のコマンドは新しい `native/` 配置に対応しています。旧配置の Git タグを使う場合は、そのタグに含まれる Getting Started に従ってください。
 依存版の詳細と更新時の再構築方法は [ESP-IDF 部品](esp-idf-component.md) を参照してください。
 
 ## 1. 用意するもの
@@ -26,8 +27,6 @@ LovyanGFX 1.3.0、AtomVM release-0.7 の固定コミット、ESP-IDF v5.5.x を�
 ```bash
 git clone --recursive https://github.com/piyopiyoex/atomlgfx.git
 cd atomlgfx
-# リリース版で構築する場合（タグ公開後）:
-git checkout v0.2.0
 git submodule update --init --recursive
 mix local.hex --force
 mix local.rebar --force
@@ -35,16 +34,16 @@ eim install -i v5.5
 eim select v5.5
 ```
 
-開発中の `main` を試す場合は `git checkout v0.2.0` を省きます。
-clone 済みの場合は、ルートで対象の Git tag / commit に切り替えてから `git submodule update --init --recursive` を実行してください。
-LovyanGFX は `third_party/LovyanGFX/` に入ります。
+上記は現在の checkout のコードを試す手順です。リリース版は対象の Git tag に切り替え、そのタグの文書に従ってください。
+clone 済みの場合は、ルートで対象の Git tag / commit に切り替えてから `git submodule sync --recursive` と `git submodule update --init --recursive` を実行してください。
+LovyanGFX は `native/third_party/LovyanGFX/` に入ります。
 
 既存の AtomVM 開発ツリーを変更しないよう、専用ディレクトリを指定します。
 **以下は同じシェルで続けてください。**
 
 ```bash
 export ATOMVM_DIR="$HOME/atomvm/AtomVM-atomlgfx"
-./scripts/atomvm_esp32.exs info --target esp32s3 --component .
+./scripts/atomvm_esp32.exs info --target esp32s3 --component ./native
 ```
 
 `info` で ESP-IDF v5.5.x が選ばれていることを確認します。
@@ -78,15 +77,16 @@ USB 接続後にポートを確認します。Linux では `ls /dev/serial/by-id
 リポジトリのルートで実行します。既存のファームウェアが上書きされるため、対象ポートを確認してください。
 
 ```bash
-./scripts/atomvm_esp32.exs install --target esp32s3 --component . --port /dev/ttyACM0
+./scripts/atomvm_esp32.exs install --target esp32s3 --component ./native --port /dev/ttyACM0
 ```
 
-**`--component .` が AtomLGFX NIF の組み込み指定です。**
+**`--component ./native` が AtomLGFX NIF の組み込み指定です。**
+旧配置から移行する場合は [既存の AtomVM checkout の移行](firmware-build.md#既存の-atomvm-checkout-の移行) を先に確認してください。
 初回は AtomVM の取得、ホストツール、Elixir 用 boot AVM、ESP32-S3 ファームウェアを構築します。
 `install complete` が出れば次へ進めます。まだ Elixir の例示アプリは書き込まれていません。
 
 構築だけなら `install` の代わりに `build` を使い、`--port` を省きます。
-`component-status --component .` で部品のリンクも確認できます。
+`component-status --component ./native` で部品のリンクも確認できます。
 内部の処理とファームウェア・アプリの関係は [ファームウェアの構築](firmware-build.md) を参照してください。
 
 ## 5. Elixir アプリを書き込む
@@ -175,7 +175,7 @@ CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_SPEED_80M=y
 EOF
 
-./scripts/atomvm_esp32.exs install --target esp32s3 --component . \
+./scripts/atomvm_esp32.exs install --target esp32s3 --component ./native \
   --sdkconfig /tmp/atomlgfx-esp32s3.defaults --port /dev/ttyACM0
 ```
 
@@ -186,7 +186,7 @@ SDK 設定の変更にはファームウェアの再構築が必要です。
 
 | 症状 | 確認すること |
 | --- | --- |
-| `:nif_not_loaded` | 手順4を `--component .` 付きで実行したか。標準 AtomVM ではなくカスタム版が必要 |
+| `:nif_not_loaded` | 手順4を `--component ./native` 付きで実行したか。標準 AtomVM ではなくカスタム版が必要 |
 | LovyanGFX のソースがない | ルートで `git submodule update --init --recursive` |
 | EIM / ESP-IDF エラー | `eim list` と `eim select v5.5`。構築エラーは最初のエラー行を確認 |
 | CMake がホストライブラリを見つけない | 手順1の開発ライブラリと AtomVM の構築要件を確認 |

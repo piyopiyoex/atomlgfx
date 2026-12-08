@@ -19,15 +19,15 @@ port := env_var_or_default("ATOMLGFX_PORT", "/dev/ttyACM0")
 
 # Inspect the ESP-IDF/EIM, AtomVM, target, and component configuration.
 @info:
-    elixir scripts/atomvm_esp32.exs info --target {{ target }} --component .
+    elixir scripts/atomvm_esp32.exs info --target {{ target }} --component ./native
 
 # Build AtomVM firmware with the native AtomLGFX NIF; do not flash.
 @build-firmware:
-    elixir scripts/atomvm_esp32.exs build --target {{ target }} --component .
+    elixir scripts/atomvm_esp32.exs build --target {{ target }} --component ./native
 
 # Build and flash custom AtomVM firmware (overwrites existing firmware).
 @install-firmware:
-    elixir scripts/atomvm_esp32.exs install --target {{ target }} --component . --port {{ port }}
+    elixir scripts/atomvm_esp32.exs install --target {{ target }} --component ./native --port {{ port }}
 
 # Flash already-built AtomVM firmware (no rebuild).
 @flash-firmware:
@@ -35,11 +35,11 @@ port := env_var_or_default("ATOMLGFX_PORT", "/dev/ttyACM0")
 
 # Create a distributable custom AtomVM image.
 @build-image:
-    elixir scripts/atomvm_esp32.exs mkimage --target {{ target }} --component . --out-dir ./build/atomvm-images
+    elixir scripts/atomvm_esp32.exs mkimage --target {{ target }} --component ./native --out-dir ./build/atomvm-images
 
 # Show the native component symlink in the AtomVM source tree.
 @component-status:
-    elixir scripts/atomvm_esp32.exs component-status --component .
+    elixir scripts/atomvm_esp32.exs component-status --component ./native
 
 # Fetch dependencies of the bundled Elixir example application.
 @app-deps:

@@ -1,7 +1,7 @@
 # LovyanGFX 装置層
 
-`native/device/` は、NIF から渡された値を使って LovyanGFX を操作する C ABI / C++ 適合層です。
-AtomVM の項解析や NIF 戻り値の作成は `native/` 側で行います。
+`native/src/device/` は、NIF から渡された値を使って LovyanGFX を操作する C ABI / C++ 適合層です。
+AtomVM の項解析や NIF 戻り値の作成は `native/src/` 側で行います。
 
 ## ファイルと担当
 
@@ -28,5 +28,5 @@ AtomVM の項解析や NIF 戻り値の作成は `native/` 側で行います。
 回転・拡大縮小の引数など、装置側の条件を検証します。
 NIF の項変換・操作番号の検証は持ち込まず、固定版 LovyanGFX への適合面を小さく保ちます。
 
-外部の動作契約が変わる場合は [操作契約](../../docs/protocol.md) と生成物を更新してください。
-全体の責務とデータの生存期間は [構成](../../docs/architecture.md) を参照してください。
+外部の動作契約が変わる場合は [操作契約](../../../docs/protocol.md) と生成物を更新してください。
+全体の責務とデータの生存期間は [構成](../../../docs/architecture.md) を参照してください。

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// native/device/state.cpp
+// native/src/device/state.cpp
 
 #include <new>
 #include <stddef.h>

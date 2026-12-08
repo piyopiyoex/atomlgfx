@@ -24,16 +24,17 @@ submodule のソースは直接編集しません。
 ```bash
 export ATOMVM_DIR="$HOME/atomvm/AtomVM-atomlgfx"
 git submodule update --init --recursive
-./scripts/atomvm_esp32.exs build --target esp32s3 --component .
+./scripts/atomvm_esp32.exs build --target esp32s3 --component ./native
 ```
 
 構築と書き込みをまとめる場合:
 
 ```bash
-./scripts/atomvm_esp32.exs install --target esp32s3 --component . --port /dev/ttyACM0
+./scripts/atomvm_esp32.exs install --target esp32s3 --component ./native --port /dev/ttyACM0
 ```
 
-`--component .` が NIF の組み込み指定です。既存のリンクに頼らず、毎回指定してください。
+`--component ./native` が NIF の組み込み指定です。既存のリンクに頼らず、毎回指定してください。
+旧配置の checkout から移行するときは [移行手順](firmware-build.md#既存の-atomvm-checkout-の移行) を参照してください。
 `just build-firmware` / `just install-firmware` も同じ操作を行います。
 
 ## 設定を変える
@@ -53,32 +54,32 @@ git submodule update --init --recursive
 構築時の LCD CS を変更する例:
 
 ```bash
-./scripts/atomvm_esp32.exs install --target esp32s3 --component . \
+./scripts/atomvm_esp32.exs install --target esp32s3 --component ./native \
   --cmake-define LGFX_PORT_LCD_CS_GPIO=10 --port /dev/ttyACM0
 ```
 
 追加の ESP-IDF 設定は `--sdkconfig /path/to/board.defaults` で渡せます。
 PSRAM の具体例は [Getting Started](getting-started.md#psram-を使う場合) を参照してください。
-設定名と既定値の定義元は `CMakeLists.txt` です。`LGFX_PORT_*` という名前は残っていますが、実行経路は NIF のみです。
+設定名と既定値の定義元は `native/CMakeLists.txt` です。`LGFX_PORT_*` という名前は残っていますが、実行経路は NIF のみです。
 
 SPI 転送の切り分けには `--cmake-define LGFX_PORT_DISABLE_SPI_SCT=ON` を指定できます。
 既定は SCT 有効です。変更後はファームウェアを再構築・書き込みします。
 
 ## 再構築が必要な変更
 
-`native/`、`CMakeLists.txt`、LovyanGFX の版や SDK 設定を変更した場合は、ファームウェアを書き直します。
+`native/`、`native/CMakeLists.txt`、LovyanGFX の版や SDK 設定を変更した場合は、ファームウェアを書き直します。
 Elixir の描画処理だけを変えた場合は、アプリの `.avm` だけを書き直せます。
 ネイティブと Elixir 側の操作契約を変更するときは、両者を同じコミットにそろえてください。
 
 配布用の単一 `.img` が必要な場合:
 
 ```bash
-./scripts/atomvm_esp32.exs mkimage --target esp32s3 --component . --out-dir ./build/atomvm-images
+./scripts/atomvm_esp32.exs mkimage --target esp32s3 --component ./native --out-dir ./build/atomvm-images
 ```
 
 ## 内部実装を変更するとき
 
-NIF の登録は `native/nif.c`、描画は `native/device/`、バッチ実行は `native/render_batch.cpp` が担当します。
+NIF の登録は `native/src/nif.c`、描画は `native/src/device/`、バッチ実行は `native/src/render_batch.cpp` が担当します。
 `native/include/atom_lgfx/ops.def` を変更したら生成物も同期します。
 
 ```bash

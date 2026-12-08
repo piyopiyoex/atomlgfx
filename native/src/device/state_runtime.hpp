@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// native/device/state_runtime.hpp
+// native/src/device/state_runtime.hpp
 //
 // Internal-only runtime config + concrete LCD construction helpers.
 // This header is C++-only and must not be exposed as public API.

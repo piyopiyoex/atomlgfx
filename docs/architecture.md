@@ -25,9 +25,9 @@ flowchart TD
 | 層 | 担当 | 担当しないこと |
 | --- | --- | --- |
 | `lib/` | 公開 API、入力の正規化、色表現、バッチ符号化 | LovyanGFX の呼び出し |
-| `native/nif.c` と NIF 実装 | AtomVM 項の変換、引数・対象・状態の再検証、戻り値生成 | 描画ロジック |
-| `native/render_batch.cpp` | バッチの解析と装置操作への振り分け | 別系統の描画実装 |
-| `native/device/` | 初期化、対象解決、図形・文字・画像・スプライト・タッチ | AtomVM 項の解析 |
+| `native/src/nif.c` と NIF 実装 | AtomVM 項の変換、引数・対象・状態の再検証、戻り値生成 | 描画ロジック |
+| `native/src/render_batch.cpp` | バッチの解析と装置操作への振り分け | 別系統の描画実装 |
+| `native/src/device/` | 初期化、対象解決、図形・文字・画像・スプライト・タッチ | AtomVM 項の解析 |
 
 `AtomLGFX.LGFX` の頻出操作は専用 NIF、`AtomLGFX` は主に操作番号・対象・フラグ・引数を渡す共通 NIF を使います。
 操作番号と検証情報の定義元は `native/include/atom_lgfx/ops.def` です。
@@ -78,4 +78,4 @@ ESP-IDF の PSRAM・フラッシュ設定や組み込む機能はファームウ
 
 - [ESP-IDF 部品](esp-idf-component.md): 構築と設定
 - [操作契約](protocol.md) / [生成された操作参照](protocol-reference.md): 内部形式と検証規則
-- [ネイティブ実装](../native/README.md) / [装置層](../native/device/README.md): ファイルごとの担当
+- [ネイティブ実装](../native/README.md) / [装置層](../native/src/device/README.md): ファイルごとの担当

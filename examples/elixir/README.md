@@ -48,4 +48,4 @@ SAMPLE_APP_MODE=nif mix atomvm.esp32.flash --port /dev/ttyACM0
 M5Stack の例は [基板別設定](../../docs/boards/m5stack.md) を参照してください。
 
 描画内容やモードの変更はアプリの再書き込みだけで試せます。
-`native/`、`CMakeLists.txt`、LovyanGFX、SDK 設定の変更には、ファームウェアの再構築・書き込みも必要です。
+`native/`、`native/CMakeLists.txt`、LovyanGFX、SDK 設定の変更には、ファームウェアの再構築・書き込みも必要です。

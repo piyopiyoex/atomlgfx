@@ -13,11 +13,23 @@ ESP32 上の AtomVM から [LovyanGFX](https://github.com/lovyan03/LovyanGFX) �
 
 | 書き込むもの                   | このリポジトリのコード                                | 役割             |
 | ------------------------------ | ----------------------------------------------------- | ---------------- |
-| カスタム AtomVM ファームウェア | `CMakeLists.txt`、`native/`、`third_party/LovyanGFX/` | LCD を動かす NIF |
+| カスタム AtomVM ファームウェア | `native/`（CMake・NIF・LovyanGFX） | LCD を動かす NIF |
 | Elixir アプリ（`.avm`）        | `lib/`、自分のアプリまたは `examples/elixir/`         | 描画する内容     |
 
 動作確認済みの入口は **ESP32-S3 + ILI9488、横向き480x320** です。
 配線、必要なツール、初回の書き込みは Getting Started にまとめています。
+
+## リポジトリ構成
+
+ルートは Hex で公開する通常の Mix プロジェクトです。ESP-IDF コンポーネントは `native/` に集約し、AtomVM 本体は別の checkout で構築します。
+
+| ディレクトリ | 役割 |
+| --- | --- |
+| `lib/`、`test/` | Elixir API とホストで実行する ExUnit テスト |
+| `native/` | ESP-IDF コンポーネント（CMake、C/C++、SDK 設定、LovyanGFX、ネイティブ検査） |
+| `examples/elixir/` | AtomVM 上で実行するサンプルアプリ |
+| `scripts/` | 構築・操作契約の生成・リリースの補助 |
+| `docs/` | 利用・開発手順 |
 
 ## インストール
 

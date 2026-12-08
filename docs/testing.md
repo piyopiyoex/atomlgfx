@@ -18,6 +18,19 @@ reuse lint --plain
 ホストの BEAM には LCD 用 NIF がないため、実機の描画は次の手順で確認します。
 操作定義を変えた場合は、先に `elixir scripts/sync_lgfx_protocol_doc.exs` で生成物を更新してください。
 
+## ネイティブ配置をホストで確認する
+
+ESP-IDF と実機なしで、コンポーネント登録先と CMake の参照パスを検査できます。
+
+```sh
+sh native/test/component_links.sh
+cmake -S native/test/component_config -B /tmp/lgfx-component
+cmake -S native/test/lovyangfx_build -B /tmp/lgfx-legacy -DLGFX_PORT_FORCE_LEGACY_I2C=ON -DLGFX_PORT_ENABLE_TOUCH=ON
+cmake -S native/test/lovyangfx_build -B /tmp/lgfx-native -DLGFX_PORT_FORCE_LEGACY_I2C=OFF -DLGFX_PORT_ENABLE_TOUCH=OFF -DLGFX_PORT_DISABLE_SPI_SCT=ON
+```
+
+CMake は configure のみです。ESP-IDF の登録 API を代替してパスを検査するため、ファームウェアのコンパイルや実機動作を保証するものではありません。
+
 ## 実機で確認する
 
 ネイティブや SDK 設定を変えた場合は、[ESP-IDF 部品](esp-idf-component.md) の手順で

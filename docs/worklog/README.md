@@ -6,3 +6,4 @@
 | 日付 | 内容 |
 | --- | --- |
 | 2026-11-23 | [ネイティブ MovingIcons の実機検証](20261123-native-moving-icons-validation.md) |
+| 2026-12-08 | [Elixir-first 構成への移行（Phase 1）](20261208-elixir-first-layout.md) |
