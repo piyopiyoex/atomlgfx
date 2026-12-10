@@ -175,5 +175,11 @@ defmodule AtomLGFX.Errors do
   def format_error({:bad_last_error_payload, value}),
     do: "bad last error payload #{inspect(value)}"
 
+  def format_error({:native_error, reason}), do: "native error: #{inspect(reason)}"
+
+  def format_error({:command_failed, index, operation, reason}) do
+    "command #{index} #{inspect(operation)} failed: #{format_error(reason)}"
+  end
+
   def format_error(other), do: inspect(other)
 end
