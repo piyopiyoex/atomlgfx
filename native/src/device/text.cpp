@@ -245,6 +245,30 @@ esp_err_t lgfx_dev::set_text_wrap_locked(uint8_t target, bool wrap_x, bool wrap_
     });
 }
 
+esp_err_t lgfx_dev::set_font_locked(uint8_t target, lgfx_font_preset_t preset)
+{
+    const lgfx::IFont *font = nullptr;
+    switch (preset) {
+        case LGFX_FONT_PRESET_ASCII:
+            font = &lgfx::fonts::Font0;
+            break;
+        case LGFX_FONT_PRESET_JP:
+#if defined(LGFX_PORT_ENABLE_JP_FONTS) && (LGFX_PORT_ENABLE_JP_FONTS == 1)
+            font = &ui_font_ja_16_min;
+            break;
+#else
+            return ESP_ERR_NOT_SUPPORTED;
+#endif
+        default:
+            return ESP_ERR_INVALID_ARG;
+    }
+
+    return lgfx_dev::with_render_target_locked(target, [&](lgfx::LGFXBase *gfx) {
+        // Upstream setFont changes font metrics, not TextStyle or cursor.
+        gfx->setFont(font);
+    });
+}
+
 esp_err_t lgfx_dev::set_text_font_preset_locked(uint8_t target, lgfx_font_preset_t preset)
 {
     switch (preset) {

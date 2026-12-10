@@ -226,6 +226,23 @@ defmodule AtomLGFX.Command do
     {:ok, {:set_clip_rect, x, y, width, height}}
   end
 
+  def normalize_one({:set_font, preset}) when preset in [:ascii, :jp],
+    do: {:ok, {:set_font, preset}}
+
+  def normalize_one({:create_sprite, id, w, h, depth})
+      when sprite_handle(id) and is_integer(w) and w in 1..32767 and
+             is_integer(h) and h in 1..32767 and depth in [1, 2, 4, 8, 16, 24],
+      do: {:ok, {:create_sprite, id, w, h, depth}}
+
+  def normalize_one({:delete_sprite, id}) when sprite_handle(id),
+    do: {:ok, {:delete_sprite, id}}
+
+  def normalize_one({:push_rgb565, x, y, w, h, pixels})
+      when i16(x) and i16(y) and is_integer(w) and w in 1..32767 and
+             is_integer(h) and h in 1..32767 and is_binary(pixels) and
+             byte_size(pixels) == w * h * 2,
+      do: {:ok, {:push_rgb565, x, y, w, h, pixels}}
+
   def normalize_one({:set_text_font_preset, preset}) when preset in [:ascii, :jp] do
     {:ok, {:set_text_font_preset, preset}}
   end

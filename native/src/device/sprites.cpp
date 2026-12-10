@@ -141,6 +141,14 @@ static int16_t read_le_i16(const uint8_t *bytes)
     return static_cast<int16_t>(read_le_u16(bytes));
 }
 
+// LovyanGFX's uint32_t overload treats colors as RGB888, not RGB565.
+static uint32_t transparent_rgb888_or_index(bool is_index, uint32_t value)
+{
+    if (is_index) return value;
+    const lgfx::rgb565_t rgb(static_cast<uint16_t>(value));
+    return (uint32_t(rgb.R8()) << 16) | (uint32_t(rgb.G8()) << 8) | uint32_t(rgb.B8());
+}
+
 static esp_err_t lgfx_push_sprite_locked_impl(
     uint8_t src_handle,
     uint8_t dst_target,
@@ -184,7 +192,7 @@ static esp_err_t lgfx_push_sprite_locked_impl(
         lgfx_dev::ScopedDmaWait transfer(render_surface);
 
         if (has_transparent) {
-            src->pushSprite(render_surface, x, y, static_cast<uint32_t>(transparent_value));
+            src->pushSprite(render_surface, x, y, transparent_rgb888_or_index(transparent_is_index, transparent_value));
         } else {
             src->pushSprite(render_surface, x, y);
         }
@@ -200,7 +208,7 @@ static esp_err_t lgfx_push_sprite_locked_impl(
     lgfx_dev::ScopedDmaWait transfer(dst_spr);
 
     if (has_transparent) {
-        src->pushSprite(dst_spr, x, y, static_cast<uint32_t>(transparent_value));
+        src->pushSprite(dst_spr, x, y, transparent_rgb888_or_index(transparent_is_index, transparent_value));
     } else {
         src->pushSprite(dst_spr, x, y);
     }
@@ -756,7 +764,7 @@ static esp_err_t lgfx_push_rotate_zoom_locked_impl(
                 angle,
                 zoom_x,
                 zoom_y,
-                static_cast<uint32_t>(transparent_value));
+                transparent_rgb888_or_index(transparent_is_index, transparent_value));
         } else {
             src->pushRotateZoom(
                 render_surface,
@@ -792,7 +800,7 @@ static esp_err_t lgfx_push_rotate_zoom_locked_impl(
             angle,
             zoom_x,
             zoom_y,
-            static_cast<uint32_t>(transparent_value));
+            transparent_rgb888_or_index(transparent_is_index, transparent_value));
     } else {
         src->pushRotateZoom(
             dst_spr,
@@ -1169,16 +1177,10 @@ esp_err_t lgfx_dev::push_rotate_zoom_frame_strips_locked(
 // Public C ABI (ordinary sync path)
 // -----------------------------------------------------------------------------
 
-extern "C" esp_err_t lgfx_device_sprite_create_at(uint8_t handle, uint16_t w, uint16_t h, uint8_t color_depth)
+esp_err_t lgfx_dev::sprite_create_locked(uint8_t handle, uint16_t w, uint16_t h, uint8_t color_depth)
 {
     if (!lgfx_device_is_sprite_target(handle) || w == 0 || h == 0) {
         return ESP_ERR_INVALID_ARG;
-    }
-
-    lgfx_dev::ScopedLcdLock lock;
-    esp_err_t err = lgfx_dev::lock_ready(lock);
-    if (err != ESP_OK) {
-        return err;
     }
 
     // Enforce advertised sprite capacity even with caller-selected handles.
@@ -1219,16 +1221,10 @@ extern "C" esp_err_t lgfx_device_sprite_create_at(uint8_t handle, uint16_t w, ui
     return ESP_OK;
 }
 
-extern "C" esp_err_t lgfx_device_sprite_delete(uint8_t handle)
+esp_err_t lgfx_dev::sprite_delete_locked(uint8_t handle)
 {
     if (!lgfx_device_is_sprite_target(handle)) {
         return ESP_ERR_INVALID_ARG;
-    }
-
-    lgfx_dev::ScopedLcdLock lock;
-    esp_err_t err = lgfx_dev::lock_ready(lock);
-    if (err != ESP_OK) {
-        return err;
     }
 
     auto *spr = lgfx_dev::resolve_sprite_locked(handle);
@@ -1244,6 +1240,28 @@ extern "C" esp_err_t lgfx_device_sprite_delete(uint8_t handle)
     lgfx_dev::decrement_sprite_count_locked();
 
     return ESP_OK;
+}
+
+extern "C" esp_err_t lgfx_device_sprite_create_at(uint8_t handle, uint16_t w, uint16_t h, uint8_t color_depth)
+{
+    lgfx_dev::ScopedLcdLock lock;
+    esp_err_t err = lgfx_dev::lock_ready(lock);
+    if (err != ESP_OK) {
+        return err;
+    }
+
+    return lgfx_dev::sprite_create_locked(handle, w, h, color_depth);
+}
+
+extern "C" esp_err_t lgfx_device_sprite_delete(uint8_t handle)
+{
+    lgfx_dev::ScopedLcdLock lock;
+    esp_err_t err = lgfx_dev::lock_ready(lock);
+    if (err != ESP_OK) {
+        return err;
+    }
+
+    return lgfx_dev::sprite_delete_locked(handle);
 }
 
 extern "C" esp_err_t lgfx_device_sprite_create_palette(uint8_t handle)

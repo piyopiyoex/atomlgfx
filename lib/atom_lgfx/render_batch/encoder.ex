@@ -120,6 +120,13 @@ defmodule AtomLGFX.RenderBatch.Encoder do
     BinaryBatch.set_clip_rect(x, y, width, height)
   end
 
+  defp encode_one({:set_font, preset}), do: AtomLGFX.BinaryBatch.Codec.set_font(preset)
+  defp encode_one({:create_sprite, id, w, h, depth}),
+    do: AtomLGFX.BinaryBatch.Codec.create_sprite(id, w, h, depth)
+  defp encode_one({:delete_sprite, id}), do: AtomLGFX.BinaryBatch.Codec.delete_sprite(id)
+  defp encode_one({:push_rgb565, x, y, w, h, pixels}),
+    do: AtomLGFX.BinaryBatch.Codec.push_rgb565(x, y, w, h, pixels)
+
   defp encode_one({:set_text_font_preset, preset}), do: BinaryBatch.set_text_font_preset(preset)
   defp encode_one({:set_text_size, scale}), do: BinaryBatch.set_text_size(scale)
 

@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: 2026 Masatoshi Nishiguchi
+#
+# SPDX-License-Identifier: Apache-2.0
+
+defmodule AtomLGFX.Compatibility.DrawingFeaturesTest do
+  use ExUnit.Case, async: true
+
+  alias AtomLGFX.{BinaryBatch, Color, Facade}
+
+  test "rejects invalid sprite lifecycle, image payloads and text scales before drawing" do
+    for id <- [:screen, 0, 255] do
+      assert AtomLGFX.render([{:create_sprite, id, 2, 2}]) ==
+               {:error, {:invalid_target, id}}
+      assert AtomLGFX.render([{:delete_sprite, id}]) == {:error, {:invalid_target, id}}
+    end
+
+    assert AtomLGFX.render([{:target, 1}, {:delete_sprite, 1}]) ==
+             {:error, {:sprite_in_use, 1}}
+
+    for command <- [
+          {:create_sprite, 1, 0, 2},
+          {:create_sprite, 1, 32768, 2},
+          {:create_sprite, 1, 2, 2, 3},
+          {:push_rgb565, 0, 0, 2, 1, <<0, 0>>},
+          {:push_rgb565, 32768, 0, 1, 1, <<0, 0>>},
+          {:set_text_size, 0},
+          {:set_text_size, 64},
+          {:set_text_size, 2, 0.0001}
+        ] do
+      assert AtomLGFX.render([command]) == {:error, {:invalid_command, command}}
+    end
+
+    assert AtomLGFX.render([{:set_font, :unknown}]) == {:error, {:invalid_font, :unknown}}
+  end
+
+  test "new commands encode and decode without changing the legacy font opcode" do
+    pixels = Color.pixels_le([0xF800, 0x07E0])
+    commands = [
+      {:create_sprite, 254, 2, 1},
+      {:target, 254},
+      {:set_text_size, 2, 3},
+      {:set_font, :ascii},
+      {:set_font, :jp},
+      {:push_rgb565, -1, 0, 2, 1, pixels},
+      {:target, :screen},
+      {:push_sprite, 254, 0, 0, :red},
+      {:delete_sprite, 254}
+    ]
+
+    assert {:ok, binary} = Facade.prepare_batch(commands, display: false)
+    assert {:ok, decoded} = BinaryBatch.decode(binary)
+    assert %{op: :create_sprite, id: 254, width: 2, height: 1, depth: 16} in decoded
+    assert %{op: :set_font, font: :ascii} in decoded
+    assert %{op: :set_font, font: :jp} in decoded
+    assert %{op: :push_rgb565, x: -1, y: 0, width: 2, height: 1, pixels: pixels} in decoded
+    assert %{op: :delete_sprite, id: 254} in decoded
+    assert BinaryBatch.set_text_font_preset(:ascii) != <<0xF3, 0>>
+    assert {:error, _} = BinaryBatch.decode(<<0xF6, 0, 0, 0, 0, 2, 0, 1, 0, 0, 0>>)
+  end
+end
