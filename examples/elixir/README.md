@@ -26,6 +26,7 @@ SAMPLE_APP_MODE=nif mix atomvm.esp32.flash --port /dev/ttyACM0
 | `all` | 描画・画像・スプライトなどをまとめて確認 |
 | `dma` | PSRAM 転送後の再描画・破棄・再作成を、書き込み区間を閉じずに確認 |
 | `moving_icons` | Elixir でオブジェクトを更新する6個のアイコンのデモ（5 FPS 上限） |
+| `moving_icons_reference` | 公式の短冊描画方式を公開 Elixir API で再現する実験版（50個、固定 FPS 上限なし） |
 | `moving_icons_native` | C++ / FreeRTOS で50個のアイコンを時間制限なく描画するデモ |
 | `spi_handoff` | SPI バス再初期化と、ネイティブアニメーション停止後の描画・タッチ取得 |
 | `boot` / `protocol` | 起動・回転・寸法、操作契約の概要 |
