@@ -175,7 +175,7 @@ defmodule AtomLGFX do
   def render(commands, opts), do: Facade.render(commands, opts)
 
   @spec render(reference(), [Command.command()], keyword()) :: :ok | {:error, term()}
-  @deprecated "Use render/1 or render/2 with a command list; handle-based extensions remain available"
+  # 旧ハンドル付き API。警告の導入は既存サンプル移行と同時に行う。
 
   def render(handle, commands, opts) when is_list(commands) and is_list(opts) do
     RenderBatch.render(handle, commands, opts)
