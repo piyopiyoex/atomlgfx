@@ -5,7 +5,7 @@ defmodule SampleApp.CommonContract do
   @moduledoc false
 
   alias AtomLGFX, as: LGFX
-  alias AtomLGFX.{Color, TextDatum}
+  alias AtomLGFX.{BinaryBatch, Color, TextDatum}
 
   def run(open_options) do
     IO.puts("common_contract start")
@@ -13,6 +13,7 @@ defmodule SampleApp.CommonContract do
     try do
       lifecycle(open_options)
       inputs()
+      diagnostics()
       sprites(open_options)
       check(:final_close, LGFX.close(), :ok)
       IO.puts("common_contract ok")
@@ -86,6 +87,46 @@ defmodule SampleApp.CommonContract do
     check(:light_grey, Color.normalize(:light_grey), {:ok, 0xD69A})
     check(:centre_alias, TextDatum.normalize(:middle_centre), {:ok, :middle_center})
     IO.puts("common_contract inputs ok")
+  end
+
+  # Native を呼ばない診断 API も AtomVM 上で実行する。
+  defp diagnostics do
+    batch =
+      BinaryBatch.batch([
+        BinaryBatch.target(0),
+        BinaryBatch.fill_rect(0, 0, 2, 2, 0xF800),
+        BinaryBatch.fill_rect(2, 0, 2, 2, 0x07E0),
+        BinaryBatch.draw_string(0, 0, "OK"),
+        BinaryBatch.display()
+      ])
+
+    {:ok, summary} = BinaryBatch.summary(batch)
+    check(:diagnostic_command_count, summary.command_count, 5)
+    check(:diagnostic_scalar_count, summary.scalar_count, 2)
+    check(:diagnostic_private_count, summary.render_private_count, 1)
+    check(:diagnostic_repeat_count, summary.ops.fill_rect, 2)
+    check(:diagnostic_text_count, summary.text_count, 1)
+    check(:diagnostic_payload_bytes, summary.dynamic_payload_bytes, 2)
+    check(:diagnostic_target_count, summary.target_count, 1)
+    check(:diagnostic_display_count, summary.display_count, 1)
+
+    {:ok, diagnosis} = BinaryBatch.diagnose(batch)
+    check(:diagnostic_valid, diagnosis.valid?, true)
+    {:error, invalid} = BinaryBatch.diagnose(<<>>)
+    check(:diagnostic_invalid, invalid.valid?, false)
+    check(:diagnostic_empty_batch, invalid.error, :empty_batch)
+
+    {:ok, comparison} = BinaryBatch.compare(batch, batch)
+    check(:diagnostic_delta, comparison.delta.command_count, 0)
+
+    {:ok, budget} = BinaryBatch.check_budget(batch, max_command_count: 5)
+    check(:diagnostic_budget, budget.ok?, true)
+
+    {:error, {:budget_exceeded, exceeded}} =
+      BinaryBatch.check_budget(batch, max_command_count: 4)
+
+    check(:diagnostic_budget_exceeded, exceeded.ok?, false)
+    IO.puts("common_contract diagnostics ok")
   end
 
   defp sprites(opts) do
