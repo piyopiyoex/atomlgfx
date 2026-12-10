@@ -44,6 +44,9 @@ esp_err_t lgfx_render_batch_dispatch_run(
     uint8_t *out_failed_opcode,
     bool *out_malformed_command);
 
+esp_err_t lgfx_render_batch_dispatch_run_common(
+    const uint8_t *bytes, size_t len, uint8_t *missing_sprite);
+
 #ifdef __cplusplus
 }
 #endif
