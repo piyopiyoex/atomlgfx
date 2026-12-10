@@ -4,6 +4,11 @@ Hex の Elixir API と、ファームウェアへ組み込む NIF は同じ Git 
 
 ## 未リリース
 
+### 共通 API 整合化 Phase 5
+
+- 両ライブラリで共用する静止画サンプルと [移行ガイド](docs/migration-guide.md) を追加する。
+- ホスト127件成功、AVM 生成成功。ESP32 実機検証は未実施。
+
 ### 共通 API 整合化 Phase 4
 
 - `{:create_sprite, id, w, h[, depth]}` / `{:delete_sprite, id}` を共通 render の命令として実装する。既定深度は 16、ID は 1..254、寸法は 1..32767。既存の native lock の内部で生成・削除を行い、重複 ID、未存在 ID、選択中の削除を報告する。

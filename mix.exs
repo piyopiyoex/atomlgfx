@@ -55,6 +55,7 @@ defmodule AtomLGFX.MixProject do
         "docs/esp-idf-component.md",
         "docs/troubleshooting.md",
         "docs/compatibility.md",
+        "docs/migration-guide.md",
         "LICENSES"
       ],
       links: %{
@@ -76,7 +77,8 @@ defmodule AtomLGFX.MixProject do
         "docs/elixir-package.md",
         "docs/esp-idf-component.md",
         "docs/troubleshooting.md",
-        "docs/compatibility.md"
+        "docs/compatibility.md",
+        "docs/migration-guide.md"
       ]
     ]
   end

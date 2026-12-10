@@ -83,7 +83,7 @@ Hex は Elixir API を配布します。カスタムファームウェアは、�
 - [変更履歴](CHANGELOG.md)
 - [リリース手順](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/RELEASE.md): 公開担当者向けの手順
 
-## 共通 API への移行（Phase 2、実装中）
+## 共通 API への移行（未リリース）
 
 新規の基本描画では `AtomLGFX.init/0,1` と `AtomLGFX.render/1,2` を使用します。旧 `AtomLGFX.LGFX`・ハンドル付きの共通描画 API は移行期間中に維持します。
 
@@ -94,7 +94,7 @@ alias AtomLGFX, as: LGFX
 :ok = LGFX.close()
 ```
 
-opts は環境固有の設定です。共通仕様・対応状況は [共通 API 仕様](docs/api-compatibility.md) と [ロードマップ](docs/api-alignment-roadmap.md) を参照してください。現時点で全共通機能を実装済みではありません。実機検証前の変更です。
+opts は環境固有の設定です。共通仕様・対応状況は [共通 API 仕様](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-compatibility.md) と [ロードマップ](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-alignment-roadmap.md) を参照してください。旧 API からの変更点は [移行ガイド](docs/migration-guide.md) を参照してください。ホスト検証・AVM 生成は成功し、ESP32 実機検証は未実施です。
 
 ### 共通のスプライト・フォント・RGB565 画像（Phase 4、実機未検証）
 
@@ -118,4 +118,4 @@ pixels = AtomLGFX.Color.pixels_le([0xF800, 0x07E0])
 ])
 ```
 
-詳細は [共通仕様](docs/api-compatibility.md) を参照してください。旧 set_text_font_preset とハンドル付きの生成・削除は移行用 API とし、新規コードでは共通命令を使用してください。
+詳細は [共通仕様](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-compatibility.md) を参照してください。旧 set_text_font_preset とハンドル付きの生成・削除は移行用 API とし、新規コードでは共通命令を使用してください。

@@ -1,14 +1,14 @@
 # 共通 API 整合化ロードマップ
 
-状態: 基本方針合意済み・実装中。親 Issue: #17。共通仕様: [api-compatibility.md](api-compatibility.md)。
+状態: Phase 1〜4 の実装とホスト検証済み。Phase 5 は継続中。親 Issue: #17。統合 PR: #25（draft）。共通仕様: [api-compatibility.md](api-compatibility.md)。
 
 | 段階 | 対応 | 状況 |
 | --- | --- | --- |
-| Phase 1 | 色・datum の基準確定、修正、適合テスト | 初期実装済み、未実行・実機未検証 |
-| Phase 2 | facade、操作名、初期化・終了、戻り値、エラー・旧 API 移行 | 初期実装済み、未実行・実機未検証。一部移行・エラー契約は残作業 |
-| Phase 3 | :screen、スプライト ID、転送先、画面反映 | 初期実装済み、未実行・実機未検証。生成・削除の共通化は Phase 4 |
-| Phase 4 | フォント、sprite lifecycle、画像転送、pivot・zoom | 初期実装済み・未実行・実機未検証。文字集合・残る適合性は後続 |
-| Phase 5 | 共通サンプル、適合性、実機、移行ガイド | 共通描画サンプル・ホスト適合テストを追加（実行未確認）。移行ガイド・残る適合性・実機検証は未完了 |
+| Phase 1 | 色・datum の基準確定、修正、適合テスト | 実装・ホスト検証済み、実機未検証 |
+| Phase 2 | facade、操作名、初期化・終了、戻り値、エラー・旧 API 移行 | 実装・ホスト検証済み、実機未検証。一部移行・エラー契約は残作業 |
+| Phase 3 | :screen、スプライト ID、転送先、画面反映 | 実装・ホスト検証済み、実機未検証。生成・削除の共通化は Phase 4 |
+| Phase 4 | フォント、sprite lifecycle、画像転送、pivot・zoom | 実装・ホスト検証済み、実機未検証。文字集合・残る適合性は後続 |
+| Phase 5 | 共通サンプル、適合性、実機、移行ガイド | 共通サンプル・ホスト検証・AVM 生成・移行ガイド整備済み。ESP32 実機・残る適合性は未完了 |
 
 ## Phase 1 の変更点
 
@@ -18,8 +18,16 @@
 
 上流 LovyanGFX の 1.3.0 と 1.3.1 の enum.hpp は同一 blob であることを GitHub から取得して確認した。バージョンの変更は行わない。旧色の見た目を維持する場合は変更前の RGB565 数値を直接指定する。
 
-## 残作業
+## 検証状況（2026-12-10）
 
-Phase 2 の初期実装は [作業記録](worklog/2026-12-10-api-alignment-phase2.md) を参照する。Phase 3 は [作業記録](worklog/2026-12-10-api-alignment-phase3.md) を参照する。Phase 4 は [作業記録](worklog/2026-12-10-api-alignment-phase4.md) を参照する。次は Phase 5 の共通サンプル・適合性・移行ガイドと検証を進める。旧 AtomLGFX のハンドル付き arity との衝突、Native / Null backend の初期化状態、close、同期・排他制御、既存利用者の移行に注意する。各フェーズの完了条件は親 Issue に従う。MovingIcons は対象外。
+- `mix format`、`just check`、`git diff --check` 成功。ExUnit 127 件、失敗 0 件。生成プロトコル文書の一致と例示アプリのコンパイルを確認した。
+- `just build-app common_drawing` 成功。共通描画モジュールは LovyanGFX Elixir と同一 Git blob（`c79291afd7019cfe06d38e5fdc384fc0359dd1f9`）。Pi 3 側では目視確認済み。
+- 詳細: [共通サンプル作業記録](worklog/2026-12-10-common-drawing-sample.md)、[移行ガイド](migration-guide.md)。初期実装時の各 Phase の作業記録は履歴として維持する。
 
-ホストの Elixir/Mix が利用できないため、実行テストは未実施。実機で文字基準位置12種と名前付き色を表示し、色と配置、旧バッチ再生成、ドライバー固有の挙動を確認する。
+## Phase 5 の残作業
+
+- ESP-IDF / AtomVM firmware のビルドと ESP32 実機検証。対応 AVM と組み合わせ、旧バッチ再生成・描画・リソース解放を確認する。
+- 旧 API の回帰、文字倍率境界値、入力範囲・エラー分類、非推奨警告の整備。
+- 日本語フォント有効・無効の両構成、最小保証文字集合、メモリ不足・排他・性能・描画品質の検証。
+
+各フェーズの完了条件は親 Issue に従う。MovingIcons の実装整合化自体は対象外。
