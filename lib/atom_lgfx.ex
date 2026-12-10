@@ -6,7 +6,7 @@ defmodule AtomLGFX do
   @moduledoc """
   AtomVM NIF を通じて LovyanGFX の広い機能面を扱う Elixir API です。
 
-  日常的な LCD 描画には、ハンドル不要の `AtomLGFX.LGFX` を推奨します。
+  日常的な LCD 描画には、ハンドル不要の `init/0,1` と `render/1,2` を推奨します。
   `AtomLGFX` はスプライト、タッチ、JPEG、切り抜き、パレットなど、
   より広い機能を同じ NIF 経路から提供します。
 
@@ -38,6 +38,7 @@ defmodule AtomLGFX do
   alias AtomLGFX.Clip
   alias AtomLGFX.Device
   alias AtomLGFX.Errors
+  alias AtomLGFX.Facade
   alias AtomLGFX.OpSchema
   alias AtomLGFX.Images
   alias AtomLGFX.OpenConfig
@@ -56,6 +57,31 @@ defmodule AtomLGFX do
 
   @typedoc "RGB565 表示色、または配色表番号の記述子です。"
   @type display_color :: Color.rgb565_value() | Color.index_descriptor()
+
+  @doc "構築時の既定設定で画面を初期化します。"
+  def init, do: Facade.init([])
+
+  @doc "画面への描画を反映します。"
+  def display, do: Facade.display()
+
+  @doc "画面とスプライトを終了します。"
+  def close, do: Facade.close()
+
+  @doc "現在の画面幅を返します。"
+  def width, do: Facade.width()
+
+  @doc "現在の画面高さを返します。"
+  def height, do: Facade.height()
+
+  @doc "画面の回転を返します。"
+  def rotation, do: Facade.rotation()
+
+  @doc "画面の回転を設定します（0..7）。"
+  def set_rotation(rotation), do: Facade.set_rotation(rotation)
+
+  @doc "共通描画命令を実行します。自動画面反映は既定で有効です。"
+  @spec render(term()) :: :ok | {:error, term()}
+  def render(commands), do: Facade.render(commands, [])
 
   @doc """
   任意の開始時設定を持つ NIF 機器ハンドルを作成します。
@@ -143,8 +169,13 @@ defmodule AtomLGFX do
 
   JPEG 描画や生画像転送などデータ量の多い操作は、メモリーの所有関係を明確にするため、現時点では個別 API として維持します。
   """
+  @spec render([Command.command()], keyword()) :: :ok | {:error, term()}
+  @spec render(reference(), [Command.command()]) :: :ok | {:error, term()}
+  def render(handle, commands) when is_reference(handle), do: render(handle, commands, [])
+  def render(commands, opts), do: Facade.render(commands, opts)
+
   @spec render(reference(), [Command.command()], keyword()) :: :ok | {:error, term()}
-  def render(handle, commands, opts \\ [])
+  @deprecated "Use render/1 or render/2 with a command list; handle-based extensions remain available"
 
   def render(handle, commands, opts) when is_list(commands) and is_list(opts) do
     RenderBatch.render(handle, commands, opts)
@@ -310,7 +341,8 @@ defmodule AtomLGFX do
   @doc """
   このハンドルに保存された開始時設定を使用してネイティブ機器を初期化します。
   """
-  def init(handle), do: Device.init(handle)
+  def init(handle) when is_reference(handle), do: Device.init(handle)
+  def init(opts), do: Facade.init(opts)
 
   @doc """
   初期化済みの LCD の SPI バスに、現在の設定を適用し直します。
