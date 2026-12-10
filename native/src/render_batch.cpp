@@ -922,6 +922,74 @@ static esp_err_t lgfx_render_batch_parse_or_dispatch_one(
             return lgfx_dev::clear_clip_rect_locked(state->target);
         }
 
+        case LGFX_RENDER_OP_SET_FONT: {
+            uint8_t preset = 0;
+            if (!lgfx_render_batch_take_u8(cursor, end, &preset) ||
+                (preset != LGFX_FONT_PRESET_ASCII && preset != LGFX_FONT_PRESET_JP)) {
+                return lgfx_render_batch_malformed(out_malformed_command);
+            }
+            if (mode == LGFX_RENDER_BATCH_VALIDATE_ONLY) return ESP_OK;
+            esp_err_t err = lgfx_dev::set_font_locked(state->target, (lgfx_font_preset_t)preset);
+            if (err == ESP_ERR_NOT_SUPPORTED && preset == LGFX_FONT_PRESET_JP && state->missing_sprite) {
+                *state->missing_sprite = 1;
+            }
+            return err;
+        }
+
+        case LGFX_RENDER_OP_CREATE_SPRITE: {
+            uint8_t id = 0, depth = 0;
+            uint16_t w = 0, h = 0;
+            if (!lgfx_render_batch_take_u8(cursor, end, &id) ||
+                !lgfx_render_batch_take_u16(cursor, end, &w) ||
+                !lgfx_render_batch_take_u16(cursor, end, &h) ||
+                !lgfx_render_batch_take_u8(cursor, end, &depth) ||
+                !lgfx_device_is_sprite_target(id) || w == 0 || h == 0 ||
+                w > 32767 || h > 32767 ||
+                (depth != 1 && depth != 2 && depth != 4 && depth != 8 && depth != 16 && depth != 24)) {
+                return lgfx_render_batch_malformed(out_malformed_command);
+            }
+            if (mode == LGFX_RENDER_BATCH_VALIDATE_ONLY) return ESP_OK;
+            if (lgfx_dev::resolve_sprite_locked(id)) {
+                if (state->missing_sprite) *state->missing_sprite = id;
+                return ESP_ERR_INVALID_STATE;
+            }
+            return lgfx_dev::sprite_create_locked(id, w, h, depth);
+        }
+
+        case LGFX_RENDER_OP_DELETE_SPRITE: {
+            uint8_t id = 0;
+            if (!lgfx_render_batch_take_u8(cursor, end, &id) || !lgfx_device_is_sprite_target(id)) {
+                return lgfx_render_batch_malformed(out_malformed_command);
+            }
+            if (mode == LGFX_RENDER_BATCH_VALIDATE_ONLY) return ESP_OK;
+            if (id == state->target) {
+                if (state->missing_sprite) *state->missing_sprite = id;
+                return ESP_ERR_INVALID_ARG;
+            }
+            const esp_err_t err = lgfx_dev::sprite_delete_locked(id);
+            if (err == ESP_ERR_NOT_FOUND && state->missing_sprite) *state->missing_sprite = id;
+            return err;
+        }
+
+        case LGFX_RENDER_OP_PUSH_RGB565: {
+            int16_t x = 0, y = 0;
+            uint16_t w = 0, h = 0;
+            const uint8_t *pixels = nullptr;
+            if (!lgfx_render_batch_take_i16(cursor, end, &x) ||
+                !lgfx_render_batch_take_i16(cursor, end, &y) ||
+                !lgfx_render_batch_take_u16(cursor, end, &w) ||
+                !lgfx_render_batch_take_u16(cursor, end, &h) ||
+                w == 0 || h == 0 || w > 32767 || h > 32767) {
+                return lgfx_render_batch_malformed(out_malformed_command);
+            }
+            const size_t len = size_t(w) * h * 2u;
+            if (!lgfx_render_batch_take_bytes(cursor, end, len, &pixels)) {
+                return lgfx_render_batch_malformed(out_malformed_command);
+            }
+            if (mode == LGFX_RENDER_BATCH_VALIDATE_ONLY) return ESP_OK;
+            return lgfx_dev::push_rgb565_common_locked(state->target, x, y, w, h, pixels, len);
+        }
+
         case LGFX_OP_setTextFontPreset: {
             uint8_t preset = 0u;
             if (!lgfx_render_batch_take_u8(cursor, end, &preset)) {
