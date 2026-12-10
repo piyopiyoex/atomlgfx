@@ -84,6 +84,8 @@ defmodule AtomLGFX.Facade do
 
   # Legacy batch defaults remain unchanged. Common render appends a final
   # presentation only when a nonempty list does not already end in :display.
+  defp encode([], _display?), do: {:ok, <<>>}
+
   defp encode(commands, display?) do
     commands =
       if display? and commands != [] and :lists.last(commands) != :display,
