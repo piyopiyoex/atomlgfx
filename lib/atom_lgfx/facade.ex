@@ -77,6 +77,20 @@ defmodule AtomLGFX.Facade do
     end
   end
 
+  defp validate_transfer({:delete_sprite, id}, target) do
+    cond do
+      not (is_integer(id) and id in 1..254) -> {:error, {:invalid_target, id}}
+      id == target -> {:error, {:sprite_in_use, id}}
+      true -> :ok
+    end
+  end
+
+  defp validate_transfer(command, _target)
+       when is_tuple(command) and tuple_size(command) in [4, 5] and elem(command, 0) == :create_sprite do
+    id = elem(command, 1)
+    if is_integer(id) and id in 1..254, do: :ok, else: {:error, {:invalid_target, id}}
+  end
+
   defp validate_transfer(_command, _target), do: :ok
 
   defp prepare_command({:display}), do: {:ok, :display}
@@ -92,9 +106,11 @@ defmodule AtomLGFX.Facade do
   end
 
   defp prepare_command({:set_font, font}) do
-    with {:ok, _} <- AtomLGFX.Font.normalize(font),
-         do: {:error, {:unsupported_operation, :set_font}}
+    with {:ok, canonical} <- AtomLGFX.Font.normalize(font),
+         do: {:ok, {:set_font, canonical}}
   end
+
+  defp prepare_command({:create_sprite, id, w, h}), do: {:ok, {:create_sprite, id, w, h, 16}}
 
   defp prepare_command(command), do: {:ok, command}
 
@@ -142,7 +158,9 @@ defmodule AtomLGFX.Facade do
   defp normalize_result(:ok), do: :ok
   defp normalize_result(value) when is_integer(value), do: value
   defp normalize_result({:error, :already_initialized} = error), do: error
-  defp normalize_result({:error, {:sprite_not_found, _}} = error), do: error
+  defp normalize_result({:error, {kind, _}} = error)
+       when kind in [:sprite_not_found, :sprite_already_exists, :sprite_in_use, :unsupported_font],
+       do: error
   defp normalize_result({:error, 0x101}), do: {:error, :out_of_memory}
 
   defp normalize_result({:error, 0x103}) do
