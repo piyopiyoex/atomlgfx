@@ -4,6 +4,10 @@ Hex の Elixir API と、ファームウェアへ組み込む NIF は同じ Git 
 
 ## 未リリース
 
+- 名前付き色: light_grey / light_gray: 0xC618 → 0xD69A、orange: 0xFD20 → 0xFDA0、green_yellow: 0xAFE5 → 0xB7E0。grey / gray を追加。purple、pink、silver は上流と一致しているため維持する。
+- `Color.normalize/1`、`TextDatum.normalize/1` を追加。既存の `normalize_display/1` のエラー形式は維持する。
+- 文字基準位置の誤った連番マッピングを上流 enum に修正し、未定義数値を Elixir およびネイティブで拒否する。以前に生成した符号化済みバッチは再生成が必要。正しい生の enum 値は引き続き利用できる。
+
 - Mix プロジェクトをルートに維持し、ESP-IDF コンポーネントと LovyanGFX を `native/` に集約。コンポーネント名 `atomlgfx` と Elixir API は維持する
 
 ## 0.2.0
