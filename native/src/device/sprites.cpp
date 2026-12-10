@@ -150,7 +150,7 @@ static esp_err_t lgfx_push_sprite_locked_impl(
     bool transparent_is_index,
     uint32_t transparent_value)
 {
-    if (!lgfx_device_is_sprite_target(src_handle)) {
+    if (src_handle == dst_target || !lgfx_device_is_sprite_target(src_handle)) {
         return ESP_ERR_INVALID_ARG;
     }
 
@@ -704,7 +704,7 @@ static esp_err_t lgfx_push_rotate_zoom_locked_impl(
         *out_was_culled = false;
     }
 
-    if (!lgfx_device_is_sprite_target(src_handle)) {
+    if (src_handle == dst_target || !lgfx_device_is_sprite_target(src_handle)) {
         return ESP_ERR_INVALID_ARG;
     }
 
