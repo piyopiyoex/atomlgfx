@@ -11,6 +11,7 @@ defmodule AtomLGFX.Compatibility.DrawingFeaturesTest do
     for id <- [:screen, 0, 255] do
       assert AtomLGFX.render([{:create_sprite, id, 2, 2}]) ==
                {:error, {:invalid_target, id}}
+
       assert AtomLGFX.render([{:delete_sprite, id}]) == {:error, {:invalid_target, id}}
     end
 
@@ -35,6 +36,7 @@ defmodule AtomLGFX.Compatibility.DrawingFeaturesTest do
 
   test "new commands encode and decode without changing the legacy font opcode" do
     pixels = Color.pixels_le([0xF800, 0x07E0])
+
     commands = [
       {:create_sprite, 254, 2, 1},
       {:target, 254},
@@ -49,11 +51,19 @@ defmodule AtomLGFX.Compatibility.DrawingFeaturesTest do
 
     assert {:ok, binary} = Facade.prepare_batch(commands, display: false)
     assert {:ok, decoded} = BinaryBatch.decode(binary)
-    assert %{op: :create_sprite, id: 254, width: 2, height: 1, depth: 16} in decoded
-    assert %{op: :set_font, font: :ascii} in decoded
-    assert %{op: :set_font, font: :jp} in decoded
-    assert %{op: :push_rgb565, x: -1, y: 0, width: 2, height: 1, pixels: pixels} in decoded
-    assert %{op: :delete_sprite, id: 254} in decoded
+
+    assert [
+             %{op: :create_sprite, id: 254, width: 2, height: 1, depth: 16},
+             %{op: :target, target: 254},
+             %{op: :set_text_size, scale_x1024: 2048, scale_y1024: 3072},
+             %{op: :set_font, font: :ascii},
+             %{op: :set_font, font: :jp},
+             %{op: :push_rgb565, x: -1, y: 0, width: 2, height: 1, pixels: ^pixels},
+             %{op: :target, target: 0},
+             %{op: :push_sprite, source_target: 254, x: 0, y: 0, transparent: {:rgb565, 0xF800}},
+             %{op: :delete_sprite, id: 254}
+           ] = decoded
+
     assert BinaryBatch.set_text_font_preset(:ascii) != <<0xF3, 0>>
     assert {:error, _} = BinaryBatch.decode(<<0xF6, 0, 0, 0, 0, 2, 0, 1, 0, 0, 0>>)
   end

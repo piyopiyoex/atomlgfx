@@ -12,7 +12,11 @@ defmodule AtomLGFX.BinaryBatchProtocolTest do
   @expected_render_private_defines %{
     "LGFX_RENDER_OP_TARGET" => {:target, 0xF0},
     "LGFX_RENDER_OP_COLOR_MODE" => {:color_mode, 0xF1},
-    "LGFX_RENDER_OP_PUSH_SPRITE_TRANSPARENT" => {:push_sprite_transparent, 0xF2}
+    "LGFX_RENDER_OP_PUSH_SPRITE_TRANSPARENT" => {:push_sprite_transparent, 0xF2},
+    "LGFX_RENDER_OP_SET_FONT" => {:set_font, 0xF3},
+    "LGFX_RENDER_OP_CREATE_SPRITE" => {:create_sprite, 0xF4},
+    "LGFX_RENDER_OP_DELETE_SPRITE" => {:delete_sprite, 0xF5},
+    "LGFX_RENDER_OP_PUSH_RGB565" => {:push_rgb565, 0xF6}
   }
 
   @expected_render_extended_defines %{}
@@ -22,7 +26,11 @@ defmodule AtomLGFX.BinaryBatchProtocolTest do
       assert BinaryBatch.__render_private_opcodes__() == [
                target: 0xF0,
                color_mode: 0xF1,
-               push_sprite_transparent: 0xF2
+               push_sprite_transparent: 0xF2,
+               set_font: 0xF3,
+               create_sprite: 0xF4,
+               delete_sprite: 0xF5,
+               push_rgb565: 0xF6
              ]
     end
 

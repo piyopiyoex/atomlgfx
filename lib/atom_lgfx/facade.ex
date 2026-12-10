@@ -54,10 +54,11 @@ defmodule AtomLGFX.Facade do
   defp prepare_commands([command | rest], target, acc) do
     with :ok <- validate_transfer(command, target),
          {:ok, normalized} <- prepare_command(command) do
-      next = case command do
-        {:target, id} -> id
-        _ -> target
-      end
+      next =
+        case command do
+          {:target, id} -> id
+          _ -> target
+        end
 
       prepare_commands(rest, next, [normalized | acc])
     end
@@ -86,7 +87,8 @@ defmodule AtomLGFX.Facade do
   end
 
   defp validate_transfer(command, _target)
-       when is_tuple(command) and tuple_size(command) in [4, 5] and elem(command, 0) == :create_sprite do
+       when is_tuple(command) and tuple_size(command) in [4, 5] and
+              elem(command, 0) == :create_sprite do
     id = elem(command, 1)
     if is_integer(id) and id in 1..254, do: :ok, else: {:error, {:invalid_target, id}}
   end
@@ -96,6 +98,7 @@ defmodule AtomLGFX.Facade do
   defp prepare_command({:display}), do: {:ok, :display}
 
   defp prepare_command({:target, :screen}), do: {:ok, {:target, 0}}
+
   defp prepare_command({:target, id}) when is_integer(id) and id in 1..254,
     do: {:ok, {:target, id}}
 
@@ -127,6 +130,10 @@ defmodule AtomLGFX.Facade do
   end
 
   defp prepare_command(command), do: {:ok, command}
+
+  defp valid_text_scale?(scale) do
+    is_number(scale) and scale >= 1 / 1024 and scale <= 65535 / 1024
+  end
 
   defp render_options(opts) when is_list(opts) do
     if Keyword.keyword?(opts) and Keyword.keys(opts) in [[], [:display]] do
@@ -172,9 +179,11 @@ defmodule AtomLGFX.Facade do
   defp normalize_result(:ok), do: :ok
   defp normalize_result(value) when is_integer(value), do: value
   defp normalize_result({:error, :already_initialized} = error), do: error
+
   defp normalize_result({:error, {kind, _}} = error)
        when kind in [:sprite_not_found, :sprite_already_exists, :sprite_in_use, :unsupported_font],
        do: error
+
   defp normalize_result({:error, 0x101}), do: {:error, :out_of_memory}
 
   defp normalize_result({:error, 0x103}) do
