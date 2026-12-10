@@ -29,7 +29,7 @@ defmodule AtomLGFX.Facade do
   def render(commands, opts) do
     with {:ok, binary} <- prepare_batch(commands, opts) do
       ready_call(fn ->
-        if commands == [], do: :ok, else: Native.batch(0, binary)
+        if commands == [], do: :ok, else: Native.render_common(binary)
       end)
     end
   end
@@ -44,21 +44,42 @@ defmodule AtomLGFX.Facade do
 
   @doc false
   def prepare_commands(commands) when is_list(commands) do
-    prepare_commands(commands, [])
+    prepare_commands(commands, :screen, [])
   end
 
   def prepare_commands(commands), do: {:error, {:invalid_commands, commands}}
 
-  defp prepare_commands([], acc), do: {:ok, :lists.reverse(acc)}
+  defp prepare_commands([], _target, acc), do: {:ok, :lists.reverse(acc)}
 
-  defp prepare_commands([command | rest], acc) do
-    case prepare_command(command) do
-      {:ok, normalized} -> prepare_commands(rest, [normalized | acc])
-      {:error, _} = error -> error
+  defp prepare_commands([command | rest], target, acc) do
+    with :ok <- validate_transfer(command, target),
+         {:ok, normalized} <- prepare_command(command) do
+      next = case command do
+        {:target, id} -> id
+        _ -> target
+      end
+
+      prepare_commands(rest, next, [normalized | acc])
     end
   end
 
-  defp prepare_commands(invalid, _acc), do: {:error, {:invalid_commands, invalid}}
+  defp prepare_commands(invalid, _target, _acc), do: {:error, {:invalid_commands, invalid}}
+
+  defp validate_transfer(command, target)
+       when is_tuple(command) and tuple_size(command) >= 2 and
+              elem(command, 0) in [:push_sprite, :push_rotate_zoom] do
+    id = elem(command, 1)
+
+    cond do
+      not (is_integer(id) and id in 1..254) -> {:error, {:invalid_sprite_transfer, id}}
+      id == target -> {:error, {:invalid_sprite_transfer, id}}
+      true -> :ok
+    end
+  end
+
+  defp validate_transfer(_command, _target), do: :ok
+
+  defp prepare_command({:display}), do: {:ok, :display}
 
   defp prepare_command({:target, :screen}), do: {:ok, {:target, 0}}
   defp prepare_command({:target, id}) when is_integer(id) and id in 1..254,
@@ -121,6 +142,7 @@ defmodule AtomLGFX.Facade do
   defp normalize_result(:ok), do: :ok
   defp normalize_result(value) when is_integer(value), do: value
   defp normalize_result({:error, :already_initialized} = error), do: error
+  defp normalize_result({:error, {:sprite_not_found, _}} = error), do: error
   defp normalize_result({:error, 0x101}), do: {:error, :out_of_memory}
 
   defp normalize_result({:error, 0x103}) do
