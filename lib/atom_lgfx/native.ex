@@ -12,6 +12,10 @@ defmodule AtomLGFX.Native do
   @doc false
   def nif_not_loaded, do: @nif_not_loaded
 
+  def init_once(_config), do: :erlang.apply(__MODULE__, :nif_not_loaded, [])
+  def initialized?, do: :erlang.apply(__MODULE__, :nif_not_loaded, [])
+  def rotation, do: :erlang.apply(__MODULE__, :nif_not_loaded, [])
+
   def init, do: @nif_not_loaded
   def init(_config), do: @nif_not_loaded
   def close, do: @nif_not_loaded
