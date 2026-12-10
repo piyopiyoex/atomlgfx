@@ -130,7 +130,8 @@ defmodule AtomLGFX.Compatibility.ColorAndDatumTest do
     assert AtomLGFX.Command.normalize_text_datum(:br) == {:ok, 10}
 
     for invalid <- [3, 7, 11, 15, 19, 255] do
-      assert AtomLGFX.Command.normalize_text_datum(invalid) == {:error, {:bad_text_datum, invalid}}
+      assert AtomLGFX.Command.normalize_text_datum(invalid) ==
+               {:error, {:bad_text_datum, invalid}}
     end
   end
 end

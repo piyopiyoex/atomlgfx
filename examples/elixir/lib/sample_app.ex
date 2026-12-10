@@ -36,6 +36,7 @@ defmodule SampleApp do
     :sprites,
     :sprite_protocol,
     :touch_calibrate,
+    :common_drawing,
     :all
   ]
 
@@ -77,6 +78,27 @@ defmodule SampleApp do
 
   def start(:nif, []) do
     NifSmoke.run()
+  end
+
+  # 共通 facade だけを使用し、従来のハンドル付きデモとは分離する。
+  def start(:common_drawing, open_options) when is_list(open_options) do
+    with :ok <- AtomLGFX.init(open_options) do
+      try do
+        with width when is_integer(width) <- AtomLGFX.width(),
+             height when is_integer(height) <- AtomLGFX.height(),
+             {:ok, commands} <- SampleApp.CommonDrawing.commands(width, height),
+             :ok <- AtomLGFX.render(commands) do
+          IO.puts("common_drawing ok")
+
+          # 静止画を目視できるよう、終了指示まで画面を保持する。
+          receive do
+            :stop -> :ok
+          end
+        end
+      after
+        _ = AtomLGFX.close()
+      end
+    end
   end
 
   def start(mode, open_options) when is_atom(mode) and is_list(open_options) do

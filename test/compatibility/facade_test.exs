@@ -10,11 +10,17 @@ defmodule AtomLGFX.Compatibility.FacadeTest do
   test "common facade rejects invalid options and command input before native execution" do
     assert AtomLGFX.init(%{}) == {:error, {:invalid_options, %{}}}
     assert AtomLGFX.render(:invalid) == {:error, {:invalid_commands, :invalid}}
-    assert AtomLGFX.render([], display: :invalid) == {:error, {:invalid_options, [display: :invalid]}}
+
+    assert AtomLGFX.render([], display: :invalid) ==
+             {:error, {:invalid_options, [display: :invalid]}}
+
     assert AtomLGFX.render([], unknown: true) == {:error, {:invalid_options, [unknown: true]}}
     assert AtomLGFX.render([{:fill_screen, :unknown}]) == {:error, {:invalid_color, :unknown}}
     assert AtomLGFX.render([{:set_text_datum, 5}]) == {:error, {:invalid_text_datum, 5}}
-    assert AtomLGFX.render([{:unknown_command}]) == {:error, {:invalid_command, {:unknown_command}}}
+
+    assert AtomLGFX.render([{:unknown_command}]) ==
+             {:error, {:invalid_command, {:unknown_command}}}
+
     assert AtomLGFX.set_rotation(8) == {:error, {:invalid_rotation, 8}}
     assert AtomLGFX.Font.normalize(:ascii) == {:ok, :ascii}
     assert AtomLGFX.Font.normalize(:jp) == {:ok, :jp}
@@ -37,6 +43,7 @@ defmodule AtomLGFX.Compatibility.FacadeTest do
              RenderBatch.encode([:display, clear], display: false)
 
     assert Facade.prepare_batch([], []) == {:ok, <<>>}
+
     assert Facade.prepare_batch([{:target, :screen}, clear], display: false) ==
              RenderBatch.encode([{:target, 0}, clear], display: false)
   end

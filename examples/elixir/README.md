@@ -34,10 +34,31 @@ SAMPLE_APP_MODE=nif mix atomvm.esp32.flash --port /dev/ttyACM0
 | `sprites` / `sprite_protocol` | スプライトの描画・操作契約 |
 | `touch_calibrate` | タッチ較正（画面での操作が必要） |
 | `perf` | 通常呼び出しとバッチの計時 |
+| `common_drawing` | Nerves と共用する静止画サンプル（共通 facade） |
 
 期待するログと検査項目は [検証手順](../../docs/testing.md) にあります。
 書き込み後は `tio -b 115200 /dev/ttyACM0`（ルートからは `just monitor`）でログを確認します。
 モニターを終了してから、次の書き込みを行ってください。
+
+## 共通描画サンプル
+
+Phase 5 の共通 API の確認用です。既存のモードと独立して実行できます。
+リポジトリのルートから、対応する NIF 入り firmware を書き込んだ実機に対して実行します。
+
+```sh
+just build-app common_drawing
+just flash-app common_drawing
+just monitor
+```
+
+`common_drawing ok` と出力されたら、画面中央の `COMMON API`、赤・緑・青の矩形と RGB565 画像、
+青背景の緑円（KEY）、90° 回転した赤背景の緑円（ROTATE）を目視します。
+このモードは画面を保持するため待機します。終了はリセットまたはアプリの再書き込みで行います。
+
+`AtomLGFX.init/0,1` の設定（既定では firmware の設定）を使用し、既存デモのハンドル用 GPIO 設定は流用しません。
+200 × 144 以上の初期化済み画面を対象とし、向きは初期設定のままです。
+[共通描画命令](lib/sample_app/common_drawing.ex) は LovyanGFX Elixir 側と同じ内容です。
+フォントは必須の `:ascii` のみ使用します。日本語フォント・タッチ・性能の検証は別のモードで行います。
 
 ## 配線と設定
 

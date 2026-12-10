@@ -51,6 +51,7 @@ defmodule AtomLGFX.Compatibility.SpriteTargetTest do
     ]
 
     legacy = List.replace_at(commands, 4, {:target, 0})
+
     assert Facade.prepare_batch(commands, display: false) ==
              RenderBatch.encode(legacy, display: false)
 

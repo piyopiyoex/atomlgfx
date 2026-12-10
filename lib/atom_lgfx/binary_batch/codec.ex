@@ -193,8 +193,9 @@ defmodule AtomLGFX.BinaryBatch.Codec do
 
   @doc false
   def push_rgb565(x, y, w, h, pixels),
-    do: <<@render_op_push_rgb565, x::signed-little-16, y::signed-little-16,
-          w::little-16, h::little-16, pixels::binary>>
+    do:
+      <<@render_op_push_rgb565, x::signed-little-16, y::signed-little-16, w::little-16,
+        h::little-16, pixels::binary>>
 
   @spec fill_screen(integer()) :: binary()
   def fill_screen(color) when u16(color) do
@@ -687,8 +688,10 @@ defmodule AtomLGFX.BinaryBatch.Codec do
     {:ok, %{op: :set_font, font: if(preset == 0, do: :ascii, else: :jp)}, rest}
   end
 
-  defp decode_command(@render_op_create_sprite,
-         <<id, w::little-16, h::little-16, depth, rest::binary>>)
+  defp decode_command(
+         @render_op_create_sprite,
+         <<id, w::little-16, h::little-16, depth, rest::binary>>
+       )
        when id in 1..254 and w in 1..32767 and h in 1..32767 and depth in [1, 2, 4, 8, 16, 24] do
     {:ok, %{op: :create_sprite, id: id, width: w, height: h, depth: depth}, rest}
   end
@@ -697,14 +700,19 @@ defmodule AtomLGFX.BinaryBatch.Codec do
     {:ok, %{op: :delete_sprite, id: id}, rest}
   end
 
-  defp decode_command(@render_op_push_rgb565,
-         <<x::signed-little-16, y::signed-little-16, w::little-16, h::little-16, rest::binary>>)
+  defp decode_command(
+         @render_op_push_rgb565,
+         <<x::signed-little-16, y::signed-little-16, w::little-16, h::little-16, rest::binary>>
+       )
        when w in 1..32767 and h in 1..32767 do
     size = w * h * 2
+
     case rest do
       <<pixels::binary-size(size), tail::binary>> ->
         {:ok, %{op: :push_rgb565, x: x, y: y, width: w, height: h, pixels: pixels}, tail}
-      _ -> {:error, :truncated_rgb565_image}
+
+      _ ->
+        {:error, :truncated_rgb565_image}
     end
   end
 
