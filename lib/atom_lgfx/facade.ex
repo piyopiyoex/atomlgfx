@@ -110,6 +110,16 @@ defmodule AtomLGFX.Facade do
          do: {:ok, {:set_font, canonical}}
   end
 
+  defp prepare_command({:set_text_size, size} = command) do
+    if valid_text_scale?(size), do: {:ok, command}, else: {:error, {:invalid_command, command}}
+  end
+
+  defp prepare_command({:set_text_size, sx, sy} = command) do
+    if valid_text_scale?(sx) and valid_text_scale?(sy),
+      do: {:ok, command},
+      else: {:error, {:invalid_command, command}}
+  end
+
   defp prepare_command({:create_sprite, id, w, h}), do: {:ok, {:create_sprite, id, w, h, 16}}
 
   defp prepare_command(command), do: {:ok, command}
