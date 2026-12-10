@@ -748,6 +748,12 @@ esp_err_t set_text_wrap_locked(
     bool wrap_x,
     bool wrap_y);
 
+esp_err_t set_font_locked(uint8_t target, lgfx_font_preset_t preset);
+esp_err_t sprite_create_locked(uint8_t handle, uint16_t w, uint16_t h, uint8_t depth);
+esp_err_t sprite_delete_locked(uint8_t handle);
+esp_err_t push_rgb565_common_locked(uint8_t target, int16_t x, int16_t y,
+    uint16_t w, uint16_t h, const uint8_t *pixels, size_t len);
+
 esp_err_t set_text_font_preset_locked(
     uint8_t target,
     lgfx_font_preset_t preset);
