@@ -64,6 +64,7 @@ struct lgfx_render_batch_state_t
 {
     uint8_t target = 0u;
     bool color_is_index = false;
+    uint8_t *missing_sprite = nullptr;
 };
 
 struct lgfx_render_batch_trace_t
@@ -381,6 +382,11 @@ static esp_err_t lgfx_render_batch_parse_or_dispatch_one(
                 return lgfx_render_batch_malformed(out_malformed_command);
             }
 
+            if (mode == LGFX_RENDER_BATCH_EXECUTE && state->missing_sprite &&
+                target != 0 && !lgfx_dev::resolve_sprite_locked(target)) {
+                *state->missing_sprite = target;
+                return ESP_ERR_NOT_FOUND;
+            }
             state->target = target;
             if (mode == LGFX_RENDER_BATCH_EXECUTE && trace) {
                 trace->target_count++;
@@ -1173,6 +1179,11 @@ static esp_err_t lgfx_render_batch_parse_or_dispatch_one(
                 return ESP_OK;
             }
 
+            if (state->missing_sprite && !lgfx_dev::resolve_sprite_locked(src_handle)) {
+                *state->missing_sprite = src_handle;
+                return ESP_ERR_NOT_FOUND;
+            }
+
             if (trace) {
                 trace->sprite_push_count++;
             }
@@ -1210,6 +1221,11 @@ static esp_err_t lgfx_render_batch_parse_or_dispatch_one(
 
             if (mode == LGFX_RENDER_BATCH_VALIDATE_ONLY) {
                 return ESP_OK;
+            }
+
+            if (state->missing_sprite && !lgfx_dev::resolve_sprite_locked(src_handle)) {
+                *state->missing_sprite = src_handle;
+                return ESP_ERR_NOT_FOUND;
             }
 
             if (trace) {
@@ -1278,6 +1294,11 @@ static esp_err_t lgfx_render_batch_parse_or_dispatch_one(
                 return ESP_OK;
             }
 
+            if (state->missing_sprite && !lgfx_dev::resolve_sprite_locked(src_handle)) {
+                *state->missing_sprite = src_handle;
+                return ESP_ERR_NOT_FOUND;
+            }
+
             if (trace) {
                 trace->sprite_push_count++;
             }
@@ -1318,13 +1339,15 @@ static esp_err_t lgfx_render_batch_run_checked_stream(
     uint8_t *out_failed_opcode,
     bool *out_malformed_command,
     lgfx_render_batch_mode_t mode,
-    lgfx_render_batch_trace_t *trace)
+    lgfx_render_batch_trace_t *trace,
+    uint8_t *missing_sprite = nullptr)
 {
     const uint8_t *cursor = bytes;
     const uint8_t *const end = bytes + len;
     uint32_t command_index = 0u;
     lgfx_render_batch_state_t state{};
     state.target = initial_target;
+    state.missing_sprite = missing_sprite;
 
     while (cursor < end) {
         const uint8_t op = *cursor++;
@@ -1387,13 +1410,14 @@ extern "C" esp_err_t lgfx_render_batch_dispatch_validate(
         nullptr);
 }
 
-extern "C" esp_err_t lgfx_render_batch_dispatch_run(
+static esp_err_t dispatch_run(
     const uint8_t *bytes,
     size_t len,
     uint8_t initial_target,
     uint32_t *out_failed_index,
     uint8_t *out_failed_opcode,
-    bool *out_malformed_command)
+    bool *out_malformed_command,
+    uint8_t *missing_sprite)
 {
     lgfx_render_batch_init_result(out_failed_index, out_failed_opcode, out_malformed_command);
 
@@ -1466,7 +1490,8 @@ extern "C" esp_err_t lgfx_render_batch_dispatch_run(
         out_failed_opcode,
         out_malformed_command,
         LGFX_RENDER_BATCH_EXECUTE,
-        trace_ptr);
+        trace_ptr,
+        missing_sprite);
 
 #if LGFX_PORT_ENABLE_RENDER_BATCH_TRACE
     const int64_t end_write_started_at_us = esp_timer_get_time();
@@ -1516,4 +1541,20 @@ extern "C" esp_err_t lgfx_render_batch_dispatch_run(
     }
 
     return ESP_OK;
+}
+
+extern "C" esp_err_t lgfx_render_batch_dispatch_run(
+    const uint8_t *bytes, size_t len, uint8_t initial_target,
+    uint32_t *out_failed_index, uint8_t *out_failed_opcode, bool *out_malformed_command)
+{
+    return dispatch_run(bytes, len, initial_target, out_failed_index, out_failed_opcode,
+                        out_malformed_command, nullptr);
+}
+
+extern "C" esp_err_t lgfx_render_batch_dispatch_run_common(
+    const uint8_t *bytes, size_t len, uint8_t *missing_sprite)
+{
+    if (!missing_sprite) return ESP_ERR_INVALID_ARG;
+    *missing_sprite = 0;
+    return dispatch_run(bytes, len, 0, nullptr, nullptr, nullptr, missing_sprite);
 }
