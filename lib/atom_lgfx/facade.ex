@@ -120,7 +120,11 @@ defmodule AtomLGFX.Facade do
       else: {:error, {:invalid_command, command}}
   end
 
-  defp prepare_command({:create_sprite, id, w, h}), do: {:ok, {:create_sprite, id, w, h, 16}}
+  defp prepare_command({:create_sprite, id, w, h} = command) do
+    if is_integer(w) and w in 1..32767 and is_integer(h) and h in 1..32767,
+      do: {:ok, {:create_sprite, id, w, h, 16}},
+      else: {:error, {:invalid_command, command}}
+  end
 
   defp prepare_command(command), do: {:ok, command}
 
