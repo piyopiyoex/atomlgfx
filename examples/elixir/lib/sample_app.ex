@@ -37,6 +37,7 @@ defmodule SampleApp do
     :sprite_protocol,
     :touch_calibrate,
     :common_drawing,
+    :common_contract,
     :all
   ]
 
@@ -78,6 +79,10 @@ defmodule SampleApp do
 
   def start(:nif, []) do
     NifSmoke.run()
+  end
+
+  def start(:common_contract, open_options) when is_list(open_options) do
+    SampleApp.CommonContract.run(open_options)
   end
 
   # 共通 facade だけを使用し、従来のハンドル付きデモとは分離する。

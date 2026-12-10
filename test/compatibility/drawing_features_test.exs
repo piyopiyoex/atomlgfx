@@ -34,6 +34,33 @@ defmodule AtomLGFX.Compatibility.DrawingFeaturesTest do
     assert AtomLGFX.render([{:set_font, :unknown}]) == {:error, {:invalid_font, :unknown}}
   end
 
+  test "common text scales enforce the exact range and quantize to 1/1024" do
+    commands = [
+      {:set_text_size, 1 / 1024},
+      {:set_text_size, 65535 / 1024},
+      {:set_text_size, 1.1, 2.2}
+    ]
+
+    assert {:ok, binary} = Facade.prepare_batch(commands, display: false)
+
+    assert {:ok,
+            [
+              %{op: :set_text_size, scale_x1024: 1, scale_y1024: 1},
+              %{op: :set_text_size, scale_x1024: 65535, scale_y1024: 65535},
+              %{op: :set_text_size, scale_x1024: 1126, scale_y1024: 2253}
+            ]} = BinaryBatch.decode(binary)
+
+    for command <- [
+          {:set_text_size, 0.0009},
+          {:set_text_size, 63.9999},
+          {:set_text_size, :invalid},
+          {:set_text_size, 1, 0.0009}
+        ] do
+      assert Facade.prepare_batch([command], display: false) ==
+               {:error, {:invalid_command, command}}
+    end
+  end
+
   test "new commands encode and decode without changing the legacy font opcode" do
     pixels = Color.pixels_le([0xF800, 0x07E0])
 

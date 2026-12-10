@@ -27,6 +27,25 @@ defmodule AtomLGFX.Compatibility.FacadeTest do
     assert AtomLGFX.Font.normalize(:unknown) == {:error, {:invalid_font, :unknown}}
   end
 
+  test "common render options accept only one boolean display option" do
+    clear = {:fill_screen, :black}
+
+    assert Facade.prepare_batch([clear], display: true) ==
+             Facade.prepare_batch([clear], [])
+
+    assert Facade.prepare_batch([clear], display: false) ==
+             RenderBatch.encode([clear], display: false)
+
+    for opts <- [
+          [display: true, display: false],
+          [display: true, unknown: false],
+          [:display],
+          %{}
+        ] do
+      assert Facade.prepare_batch([clear], opts) == {:error, {:invalid_options, opts}}
+    end
+  end
+
   test "prepare_batch appends only a necessary final presentation" do
     clear = {:fill_screen, :black}
 

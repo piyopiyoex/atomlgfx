@@ -35,6 +35,7 @@ SAMPLE_APP_MODE=nif mix atomvm.esp32.flash --port /dev/ttyACM0
 | `touch_calibrate` | タッチ較正（画面での操作が必要） |
 | `perf` | 通常呼び出しとバッチの計時 |
 | `common_drawing` | Nerves と共用する静止画サンプル（共通 facade） |
+| `common_contract` | 共通 facade のライフサイクル・境界値・リソース契約の実機検証 |
 
 期待するログと検査項目は [検証手順](../../docs/testing.md) にあります。
 書き込み後は `tio -b 115200 /dev/ttyACM0`（ルートからは `just monitor`）でログを確認します。
@@ -59,6 +60,20 @@ just monitor
 200 × 144 以上の初期化済み画面を対象とし、向きは初期設定のままです。
 [共通描画命令](lib/sample_app/common_drawing.ex) は LovyanGFX Elixir 側と同じ内容です。
 フォントは必須の `:ascii` のみ使用します。日本語フォント・タッチ・性能の検証は別のモードで行います。
+
+## 共通 API の契約検証
+
+```sh
+just flash-app common_contract
+just monitor
+```
+
+モニター接続後に必要に応じてリセットする。`common_contract ok` と `Return value: ok` が成功条件。
+失敗時は `common_contract failed step=...` に期待値と実際の戻り値を出力する。
+初期化・終了・回転、入力エラー、スプライト ID 1 / 254、重複・不存在・自己転送、
+ターゲットの呼び出し単位の分離、失敗後の再利用、close / init 後の解放を検証する。
+既存モードと同様に専用アプリとして起動し、他の描画処理と並行実行しない。
+設定は `common_drawing` と同じ firmware の既定値。物理画面の色・文字・画像の目視品質は別途検証する。
 
 ## 配線と設定
 
