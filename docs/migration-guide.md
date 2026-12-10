@@ -161,4 +161,4 @@ just build-app common_drawing
 
 対応する firmware を用意した専用 ESP32 に `just flash-app common_drawing` で書き込み、`just monitor` と物理画面で確認します。手順は [例示アプリ](https://github.com/piyopiyoex/atomlgfx/tree/main/examples/elixir) を参照してください。
 
-2026-12-10 時点でホスト 127 tests, 0 failures、AVM 生成成功。ESP-IDF の native firmware ビルド、ESP32 実機表示は未確認です。
+2026-12-10 時点でホスト 131 tests, 0 failures。ESP-IDF v5.5.4 / AtomVM `e2cacc99` の firmware 構築、ESP32-S3 の共通描画、`common_contract`、`common_visual` の主要検証は成功しています。開発補助ファイルは `tools/` に移動しました。旧 `scripts/` を参照する手順・自動化を更新してください。全回転・フォント無効構成などの未検証項目はロードマップで管理します。

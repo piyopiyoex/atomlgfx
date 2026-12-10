@@ -94,9 +94,9 @@ alias AtomLGFX, as: LGFX
 :ok = LGFX.close()
 ```
 
-opts は環境固有の設定です。共通仕様・対応状況は [共通 API 仕様](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-compatibility.md) と [ロードマップ](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-alignment-roadmap.md) を参照してください。旧 API からの変更点は [移行ガイド](docs/migration-guide.md) を参照してください。ホスト検証・AVM 生成は成功し、ESP32 実機検証は未実施です。
+opts は環境固有の設定です。共通仕様・対応状況は [共通 API 仕様](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-compatibility.md) と [ロードマップ](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-alignment-roadmap.md) を参照してください。旧 API からの変更点は [移行ガイド](docs/migration-guide.md) を参照してください。ESP32-S3 / ILI9488 と Raspberry Pi 3 で主要な共通描画を目視確認済みです。全デバイス・全仕様の適合を保証するものではありません。
 
-### 共通のスプライト・フォント・RGB565 画像（Phase 4、実機未検証）
+### 共通のスプライト・フォント・RGB565 画像（Phase 4）
 
 初期化済みの画面で、同じ render 内の生成・描画・転送・削除が可能です。
 

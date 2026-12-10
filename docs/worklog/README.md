@@ -12,3 +12,4 @@
 | 2026-12-10 | [共通 API 整合化 Phase 3](2026-12-10-api-alignment-phase3.md) |
 | 2026-12-10 | [共通 API 整合化 Phase 4](2026-12-10-api-alignment-phase4.md) |
 | 2026-12-10 | [共通描画サンプル（Phase 5）](2026-12-10-common-drawing-sample.md) |
+| 2026-12-10 | [共通 API の最終適合性検証と開発環境整備](2026-12-10-api-alignment-final-validation.md) |

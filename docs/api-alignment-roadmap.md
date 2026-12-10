@@ -1,14 +1,14 @@
 # 共通 API 整合化ロードマップ
 
-状態: Phase 1〜4 の実装とホスト検証、共通サンプルの両実機検証済み。Phase 5 は継続中。親 Issue: #17。統合 PR: #25（draft）。共通仕様: [api-compatibility.md](api-compatibility.md)。
+状態: Phase 1〜4 の実装と主要な共通 API の両実機検証、Phase 5 の主要検証・移行ガイド整備済み。最終レビューと残課題の扱いは未決定。親 Issue: #17。統合 PR: #25（draft）。共通仕様: [api-compatibility.md](api-compatibility.md)。
 
 | 段階 | 対応 | 状況 |
 | --- | --- | --- |
-| Phase 1 | 色・datum の基準確定、修正、適合テスト | ホスト検証・共通サンプルの代表色と文字配置を実機確認。全 datum は未検証 |
-| Phase 2 | facade、操作名、初期化・終了、戻り値、エラー・旧 API 移行 | ホスト検証・共通サンプルの初期化と render を実機確認。終了・エラー契約等は残作業 |
-| Phase 3 | :screen、スプライト ID、転送先、画面反映 | ホスト検証・共通サンプルの合成と透過を実機確認。個別エラーは未検証 |
-| Phase 4 | フォント、sprite lifecycle、画像転送、pivot・zoom | ホスト検証・共通サンプルの ASCII、RGB565、回転拡大を実機確認。文字集合・個別適合性は後続 |
-| Phase 5 | 共通サンプル、適合性、実機、移行ガイド | 共通サンプルの両実機検証・移行ガイド整備済み。既存デモ 6 種の実行検証済み。個別 API・残る適合性は未完了 |
+| Phase 1 | 色・datum の基準確定、修正、適合テスト | ホスト検証、代表8色・datum 12種の実機目視済み |
+| Phase 2 | facade、操作名、初期化・終了、戻り値、エラー・旧 API 移行 | ホスト検証、実機の初期化・終了・再初期化・代表的エラー確認済み |
+| Phase 3 | :screen、スプライト ID、転送先、画面反映 | ホスト検証、合成・透過・ID 1/254・解放・代表的エラー確認済み |
+| Phase 4 | フォント、sprite lifecycle、画像転送、pivot・zoom | 実機のフォント切替・RGB565・クリッピング・回転0/1・変形確認済み。残る文字集合等は未確認 |
+| Phase 5 | 共通サンプル、適合性、実機、移行ガイド | 両実機の共通サンプル、既存デモ6種、契約・目視テスト、互換性対策、移行ガイド整備済み。残課題は下記 |
 
 ## Phase 1 の変更点
 
@@ -20,16 +20,16 @@
 
 ## 検証状況（2026-12-10）
 
-- `mix format`、`just check`、`git diff --check` 成功。ExUnit 127 件、失敗 0 件。生成プロトコル文書の一致と例示アプリのコンパイルを確認した。
-- `just build-app common_drawing` 成功。共通描画モジュールは LovyanGFX Elixir と同一 Git blob（`c79291afd7019cfe06d38e5fdc384fc0359dd1f9`）。Pi 3 と ESP32-S3 の両方で目視確認済み。
-- ESP-IDF v5.5.4 / AtomVM `e2cacc99` のカスタム firmware を構築・書込し、Hello World と共通描画を実機確認した。AtomVM にない `Keyword.keys/1` の使用をパターンマッチに変更した後、`common_drawing ok` を確認した。修正後も `just check` で 127 件成功、失敗 0 件（`0d74093`）。REUSE 3.3 準拠（170/170 ファイル）、HexDocs 生成成功。
-- ESP32 実機で `nif`、`moving_icons_native`、`moving_icons`、`japanese_text`、`sprite_protocol`、`spi_handoff` の 6 モードの実行検証に成功。タッチ API は `{:ok, :none}`、物理タッチ座標の取得と SPI handoff の目視結果は未確認。
-- 詳細: [共通サンプル作業記録](worklog/2026-12-10-common-drawing-sample.md)、[移行ガイド](migration-guide.md)。初期実装時の各 Phase の作業記録は履歴として維持する。
+- 最終 `just check`: ExUnit 131件、失敗0件。生成プロトコル一致、例示アプリのコンパイル、HexDocs、既知の未対応 imports 4種の検査（30 BEAM files）が成功。REUSE 174/174ファイル適合、コンポーネントリンク・CMake configure 3構成成功。
+- ESP-IDF v5.5.4 / AtomVM `e2cacc99` の firmware 構築・書き込み、Hello World、共通描画の目視確認に成功。共通描画モジュールは LovyanGFX Elixir と同一 Git blob（`c79291afd7019cfe06d38e5fdc384fc0359dd1f9`）。
+- 既存デモ6種の短時間実行回帰に成功。SPI handoff の目視・物理タッチ座標は未確認。
+- `common_contract` のライフサイクル、入力・境界値、スプライト管理・解放、診断 API と `common_visual` の A〜F 目視検証が成功。
+- AtomVM 未対応の `Keyword.keys/1`、`Keyword.values/1`、`Map.update/4`、`Map.update!/3` の実行時参照を解消し、既知の関数の再混入防止を CI と Justfile に追加。
+- 詳細: [共通サンプル・既存デモ](worklog/2026-12-10-common-drawing-sample.md)、[最終適合性検証](worklog/2026-12-10-api-alignment-final-validation.md)、[移行ガイド](migration-guide.md)。初期実装時の各 Phase の作業記録は履歴として維持する。
 
-## Phase 5 の残作業
+## Phase 5 の残作業・レビュー事項
 
-- ESP32 の共通 facade による個別 API、リソース解放、旧バッチ再生成を確認する。SPI handoff の目視・物理タッチ座標の取得は別途確認する。AtomVM 標準ライブラリの互換性、factory partition の容量余裕を確認する。
-- 既存デモで網羅していない旧 API の回帰、文字倍率境界値、入力範囲・エラー分類、非推奨警告の整備。
-- 日本語フォント有効・無効の両構成、最小保証文字集合、メモリ不足・排他・性能・描画品質の検証。
-
-各フェーズの完了条件は親 Issue に従う。MovingIcons の実装整合化自体は対象外。
+- 共通仕様と残る入力範囲・エラー分類・非推奨警告、旧バッチ再生成の移行実例、未検証の旧 API・高速リスト転送の確認。
+- 日本語フォント無効構成・最小保証文字集合、全深度・回転方向、メモリ不足・排他・長時間稼働・性能、SPI handoff の目視・物理タッチ座標。
+- factory partition の残り31,248 bytes（約1.7%）を今後の native 変更時に再計測する。追加引数付き Justfile の firmware 操作・リモートCI結果は別途確認する。
+- Nerves 側の残る実機回帰と、両PRの最終レビュー。各フェーズの完了条件と未検証項目の扱いは親 Issue に従う。MovingIcons の実装整合化は対象外。
