@@ -11,6 +11,7 @@ defmodule SampleApp do
   alias SampleApp.JapaneseText
   alias SampleApp.MovingIcons
   alias SampleApp.NativeMovingIcons
+  alias SampleApp.ReferenceMovingIcons
   alias SampleApp.NifSmoke
   alias SampleApp.PerfSmoke
   alias SampleApp.ProtocolSmoke
@@ -32,6 +33,7 @@ defmodule SampleApp do
     :japanese_text,
     :moving_icons,
     :moving_icons_native,
+    :moving_icons_reference,
     :spi_handoff,
     :sprites,
     :sprite_protocol,
@@ -153,6 +155,12 @@ defmodule SampleApp do
   defp run_mode(handle, :moving_icons) do
     with_boot_dims(handle, fn w, h ->
       step("moving_icons", MovingIcons.run(handle, w, h))
+    end)
+  end
+
+  defp run_mode(handle, :moving_icons_reference) do
+    with_boot_dims(handle, fn w, h ->
+      step("moving_icons_reference", ReferenceMovingIcons.run(handle, w, h))
     end)
   end
 
