@@ -10,7 +10,7 @@ defmodule AtomLGFX.ColorTest do
   describe "normalize_display/1" do
     test "accepts named RGB565 colors" do
       assert Color.normalize_display(:red) == {:ok, 0xF800}
-      assert Color.normalize_display(:light_gray) == {:ok, 0xC618}
+      assert Color.normalize_display(:light_gray) == {:ok, 0xD69A}
     end
 
     test "accepts RGB tuple forms" do
