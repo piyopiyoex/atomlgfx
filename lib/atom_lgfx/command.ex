@@ -12,6 +12,7 @@ defmodule AtomLGFX.Command do
   import AtomLGFX.Guards
 
   alias AtomLGFX.Color
+  alias AtomLGFX.TextDatum
 
   @type color ::
           0..0xFFFF
@@ -25,30 +26,20 @@ defmodule AtomLGFX.Command do
   @type command :: atom() | tuple()
   @type normalized_command :: atom() | tuple()
 
-  @text_datum_values %{
-    top_left: 0,
-    top_center: 1,
-    top_right: 2,
-    middle_left: 3,
-    middle_center: 4,
-    center: 4,
-    middle_right: 5,
-    bottom_left: 6,
-    bottom_center: 7,
-    bottom_right: 8,
-    baseline_left: 9,
-    baseline_center: 10,
-    baseline_right: 11,
-    tl: 0,
-    tc: 1,
-    tr: 2,
-    ml: 3,
-    mc: 4,
-    mr: 5,
-    bl: 6,
-    bc: 7,
-    br: 8
+  # 旧命令名の互換性を保つ。共通 API では正式名を使用する。
+  @legacy_datums %{
+    center: :middle_center,
+    tl: :top_left,
+    tc: :top_center,
+    tr: :top_right,
+    ml: :middle_left,
+    mc: :middle_center,
+    mr: :middle_right,
+    bl: :bottom_left,
+    bc: :bottom_center,
+    br: :bottom_right
   }
+  @valid_datum_values [0, 1, 2, 4, 5, 6, 8, 9, 10, 16, 17, 18]
 
   @primitive_color_ops [
     :fill_screen,
@@ -391,13 +382,15 @@ defmodule AtomLGFX.Command do
   @doc """
   文字基準位置の名前、または LovyanGFX の数値を正規化します。
   """
-  @spec normalize_text_datum(term()) :: {:ok, 0..255} | {:error, term()}
-  def normalize_text_datum(datum) when u8(datum), do: {:ok, datum}
+  @spec normalize_text_datum(term()) :: {:ok, 0..18} | {:error, term()}
+  def normalize_text_datum(datum) when datum in @valid_datum_values, do: {:ok, datum}
 
   def normalize_text_datum(datum) when is_atom(datum) do
-    case Map.fetch(@text_datum_values, datum) do
+    canonical = Map.get(@legacy_datums, datum, datum)
+
+    case TextDatum.encode(canonical) do
       {:ok, value} -> {:ok, value}
-      :error -> {:error, {:bad_text_datum, datum}}
+      {:error, _} -> {:error, {:bad_text_datum, datum}}
     end
   end
 
