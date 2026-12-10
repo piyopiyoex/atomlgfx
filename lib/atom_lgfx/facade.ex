@@ -27,12 +27,18 @@ defmodule AtomLGFX.Facade do
   def set_rotation(rotation), do: {:error, {:invalid_rotation, rotation}}
 
   def render(commands, opts) do
-    with {:ok, display?} <- render_options(opts),
-         {:ok, commands} <- prepare_commands(commands),
-         {:ok, binary} <- encode(commands, display?) do
+    with {:ok, binary} <- prepare_batch(commands, opts) do
       ready_call(fn ->
         if commands == [], do: :ok, else: Native.batch(0, binary)
       end)
+    end
+  end
+
+  @doc false
+  def prepare_batch(commands, opts) do
+    with {:ok, display?} <- render_options(opts),
+         {:ok, prepared} <- prepare_commands(commands) do
+      encode(prepared, display?)
     end
   end
 
@@ -51,6 +57,8 @@ defmodule AtomLGFX.Facade do
       {:error, _} = error -> error
     end
   end
+
+  defp prepare_commands(invalid, _acc), do: {:error, {:invalid_commands, invalid}}
 
   defp prepare_command({:target, :screen}), do: {:ok, {:target, 0}}
   defp prepare_command({:target, id}) when is_integer(id) and id in 1..254,
