@@ -15,4 +15,8 @@
 
 ## 未確認
 
-新しい Elixir 版チェックの実行結果・CI は適用後に追記する。全464文字の目視、全回転方向、全深度、高速リストの非黒色透過の実機検証、物理タッチ、容量余裕改善は別途実施する。
+全464文字の目視、全回転方向、全深度、高速リストの非黒色透過の実機検証、物理タッチ、容量余裕改善は別途実施する。
+
+## Elixir 版の検証結果（2026-12-11）
+
+両リポジトリの `just check-fonts`、cross check、パーサー自己テスト成功。AtomLGFX 137件、LovyanGFX Elixir 65件、Quickstart 24件成功（実機専用4件除外）。共通ファイル4件の Git blob 一致、CI 成功（`ef759ad` / `aadea86`）。新しい Elixir の bitstring size 警告は pin operator で修正済み。

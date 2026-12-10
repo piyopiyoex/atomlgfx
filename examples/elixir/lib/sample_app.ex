@@ -40,6 +40,8 @@ defmodule SampleApp do
     :common_contract,
     :common_font_off,
     :common_visual,
+    :common_visual_extended,
+    :fast_list_visual,
     :all
   ]
 
@@ -120,6 +122,10 @@ defmodule SampleApp do
 
   def start(:common_visual, open_options) when is_list(open_options) do
     SampleApp.CommonVisual.run(open_options)
+  end
+
+  def start(:common_visual_extended, open_options) when is_list(open_options) do
+    SampleApp.ExtendedRunner.run(open_options)
   end
 
   # 共通 facade だけを使用し、従来のハンドル付きデモとは分離する。
@@ -257,6 +263,12 @@ defmodule SampleApp do
   defp run_mode(handle, :sprite_protocol) do
     with_boot(handle, fn ->
       step("sprite_protocol_smoke", SpriteProtocolSmoke.run(handle))
+    end)
+  end
+
+  defp run_mode(handle, :fast_list_visual) do
+    with_boot_dims(handle, fn w, h ->
+      step("fast_list_visual", SampleApp.FastListVisual.run(handle, w, h))
     end)
   end
 
