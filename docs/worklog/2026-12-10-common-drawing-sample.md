@@ -34,3 +34,38 @@ AtomLGFX と LovyanGFX Elixir で同じ描画命令列を使用できること�
 - `just build-app common_drawing` 成功。AVM 生成のみであり、ESP-IDF firmware・ESP32 実機は未確認。
 - 両リポジトリの `common_drawing.ex` は同一 Git blob（`c79291afd7019cfe06d38e5fdc384fc0359dd1f9`）。
 - [移行ガイド](../migration-guide.md) を追加した。公開 API と共通仕様書は変更しない。
+
+## 追記: 2026-12-10 ESP32-S3 実機検証
+
+### 環境と構築結果
+
+- XIAO ESP32-S3 rev. v0.2、Flash 8 MiB、内蔵 PSRAM 8 MiB。ILI9488（320 × 480、rotation 0）、SPI 書込 20 MHz / 読込 10 MHz、XPT2046 接続設定。タッチ操作自体は未検証。
+- ThinkPad / LMDE 7、EIM 0.23.3、ESP-IDF v5.5.4、AtomVM `0.7.0-beta.0+git.e2cacc99`、LovyanGFX submodule `6b09d5c3`。ホストの Erlang/OTP 28、Elixir 1.19.5。`libmbedtls-dev` を追加した。
+- 専用 AtomVM checkout に native component をリンクし、8 MiB flash、octal PSRAM、80 MHz の追加 sdkconfig で host build、ESP32 firmware build、flash が成功した。Hello World も利用者確認済み。
+- firmware は 1,803,760 bytes、factory partition は 1,835,008 bytes（残り 31,248 bytes、約 1.7%）。現状は収まるが、今後の容量増加に注意する。EIM の `compote cooking` 警告と OpenOCD udev 警告は今回の構築を妨げなかった。
+
+### 初回の黒画面と対応
+
+初回は AVM の書込に成功したが、画面は黒いままだった。シリアル接続が起動後だったため、その時点の例外ログは取得できなかった。
+固定した AtomVM の `Keyword` 実装には `keys/1` が存在せず、facade の `render_options/1` がこれを呼んでいた。オプション検証をパターンマッチに置き換え、共通サンプルに初期化・画面サイズ・描画結果の診断ログを追加した。対応後に再書込して表示成功を確認した。初回の例外を直接観測していないため、黒画面の唯一の原因だったとは断定しない。
+
+実機の成功ログ（抜粋）:
+
+```text
+common_drawing start
+common_drawing initializing
+common_drawing initialized
+common_drawing viewport=320x480
+common_drawing rendering
+common_drawing ok
+```
+
+### 目視確認と写真
+
+利用者が ESP32 と Pi 3 の両方で同じ構図の表示を確認した。枠、タイトル、色矩形、LE RGB565 画像、キー透過を使ったスプライト、回転・拡大スプライトが表示された。写真は反射・露出・手ぶれがあるため、厳密な色一致やピクセル単位の一致を証明するものではない。
+
+![XIAO ESP32-S3 / ILI9488 の共通描画](../assets/common-drawing-esp32.webp)
+
+![ESP32 と Raspberry Pi 3 の同時表示](../assets/common-drawing-cross-platform.webp)
+
+共通サンプルの実機検証は完了。`Keyword.keys/1` の事例から、ホスト ExUnit と AVM 生成だけでは AtomVM 標準ライブラリ互換性を保証できないことを確認した。既存 NIF、MovingIcons、日本語デモ、個別エラー契約・境界値・リソース解放の回帰検証と、修正後のホストテスト結果の記録は別途行う。
