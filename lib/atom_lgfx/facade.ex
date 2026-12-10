@@ -133,6 +133,17 @@ defmodule AtomLGFX.Facade do
   defp prepare_command({op, text} = command) when op in [:print, :println],
     do: validate_text(command, text, true)
 
+  # The scalar wire format uses float32. Limit common transforms to practical
+  # ranges; legacy pre-encoded and high-speed list paths remain unchanged.
+  defp prepare_command({:push_rotate_zoom, _id, _x, _y, angle, zoom} = command),
+    do: validate_transform(command, angle, zoom, zoom)
+
+  defp prepare_command({:push_rotate_zoom, _id, _x, _y, angle, sx, sy} = command),
+    do: validate_transform(command, angle, sx, sy)
+
+  defp prepare_command({:push_rotate_zoom, _id, _x, _y, angle, sx, sy, _key} = command),
+    do: validate_transform(command, angle, sx, sy)
+
   defp prepare_command({:create_sprite, id, w, h} = command) do
     if is_integer(w) and w in 1..32767 and is_integer(h) and h in 1..32767,
       do: {:ok, {:create_sprite, id, w, h, 16}},
@@ -148,6 +159,19 @@ defmodule AtomLGFX.Facade do
     else
       {:error, {:invalid_command, command}}
     end
+  end
+
+  defp validate_transform(command, angle, sx, sy) do
+    if is_number(angle) and angle >= -360 and angle <= 360 and
+         valid_transform_scale?(sx) and valid_transform_scale?(sy) do
+      {:ok, command}
+    else
+      {:error, {:invalid_command, command}}
+    end
+  end
+
+  defp valid_transform_scale?(scale) do
+    is_number(scale) and scale >= 1 / 1024 and scale <= 65535 / 1024
   end
 
   defp valid_text_scale?(scale) do

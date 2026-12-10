@@ -151,4 +151,61 @@ defmodule AtomLGFX.Compatibility.DrawingFeaturesTest do
     assert regenerated != old
     assert Facade.prepare_batch(source, display: false) == {:ok, regenerated}
   end
+
+  test "common sprite transforms enforce ranges before native execution" do
+    for command <- [
+          {:set_pivot, -32769, 0},
+          {:set_pivot, 0, 32768},
+          {:set_pivot, 0.5, 0},
+          {:push_rotate_zoom, 1, 32768, 0, 0, 1},
+          {:push_rotate_zoom, 1, 0, -32769, 0, 1},
+          {:push_rotate_zoom, 1, 0.5, 0, 0, 1},
+          {:push_rotate_zoom, 1, 0, 0, nil, 1},
+          {:push_rotate_zoom, 1, 0, 0, -360.1, 1},
+          {:push_rotate_zoom, 1, 0, 0, 360.1, 1, 1},
+          {:push_rotate_zoom, 1, 0, 0, 0, 0},
+          {:push_rotate_zoom, 1, 0, 0, 0, -1},
+          {:push_rotate_zoom, 1, 0, 0, 0, 1.0e-50},
+          {:push_rotate_zoom, 1, 0, 0, 0, 1.0e40},
+          {:push_rotate_zoom, 1, 0, 0, 0, 0.0009},
+          {:push_rotate_zoom, 1, 0, 0, 0, 64, 1},
+          {:push_rotate_zoom, 1, 0, 0, 0, 1, 64, :red},
+          {:push_rotate_zoom, 1, 0, 0, 0, 1, nil, :red}
+        ] do
+      assert Facade.prepare_batch([{:fill_screen, :black}, command], display: false) ==
+               {:error, {:invalid_command, command}}
+    end
+
+    # Encoding/decoding only: do not render extreme sizes on a device.
+    commands = [
+      {:set_pivot, -32768, 32767},
+      {:push_rotate_zoom, 1, -32768, 32767, -360, 1 / 1024},
+      {:push_rotate_zoom, 1, 0, 0, 360, 65535 / 1024, 1.1},
+      {:push_rotate_zoom, 1, 0, 0, 12.345, 1.2345, 2.3456, :red}
+    ]
+
+    assert {:ok, binary} = Facade.prepare_batch(commands, display: false)
+
+    assert {:ok,
+            [
+              %{op: :set_pivot},
+              %{op: :push_rotate_zoom, angle_deg: -360.0, zoom_x: lo, zoom_y: lo_y},
+              %{op: :push_rotate_zoom, angle_deg: 360.0, zoom_x: hi, zoom_y: zy},
+              %{
+                op: :push_rotate_zoom,
+                angle_deg: a,
+                zoom_x: sx,
+                zoom_y: sy,
+                transparent: {:rgb565, 0xF800}
+              }
+            ]} = BinaryBatch.decode(binary)
+
+    assert lo == 1 / 1024
+    assert lo_y == lo
+    assert hi == 65535 / 1024
+    assert_in_delta zy, 1.1, 0.000001
+    assert_in_delta a, 12.345, 0.000001
+    assert_in_delta sx, 1.2345, 0.000001
+    assert_in_delta sy, 2.3456, 0.000001
+  end
 end
