@@ -1,6 +1,6 @@
 # 共通 API 整合化ロードマップ
 
-状態: Phase 1〜4 の実装と主要な共通 API の両実機検証、Phase 5 の主要検証・移行ガイド整備済み。最終レビューと残課題の扱いは未決定。親 Issue: #17。統合 PR: #25（draft）。共通仕様: [api-compatibility.md](api-compatibility.md)。
+状態: Phase 1〜4 の実装と主要な共通 API の両実機検証、Phase 5 の主要検証・移行ガイド整備済み。主要な実装と検証を終え、残課題を後続 Issue に分離した。親 Issue: #17。統合 PR: #25。共通仕様: [api-compatibility.md](api-compatibility.md)。
 
 | 段階 | 対応 | 状況 |
 | --- | --- | --- |
@@ -31,5 +31,16 @@
 
 - 共通仕様と残る入力範囲・エラー分類・非推奨警告、旧バッチ再生成の移行実例、未検証の旧 API・高速リスト転送の確認。
 - 日本語フォント無効構成・最小保証文字集合、全深度・回転方向、メモリ不足・排他・長時間稼働・性能、SPI handoff の目視・物理タッチ座標。
-- factory partition の残り31,248 bytes（約1.7%）を今後の native 変更時に再計測する。追加引数付き Justfile の firmware 操作・リモートCI結果は別途確認する。
+- factory partition の残り31,248 bytes（約1.7%）を今後の native 変更時に再計測する。追加引数付き Justfile の firmware 操作は別途確認する。コード検証時点のリモート CI（`9cc5062`）は成功した。
 - Nerves 側の残る実機回帰と、両PRの最終レビュー。各フェーズの完了条件と未検証項目の扱いは親 Issue に従う。MovingIcons の実装整合化は対象外。
+
+### 後続 Issue
+
+- [#26](https://github.com/piyopiyoex/atomlgfx/issues/26): 共通引数範囲・精度・エラー契約、旧バッチ移行と追加適合性
+- [#27](https://github.com/piyopiyoex/atomlgfx/issues/27): 日本語フォントの最小保証文字集合と無効構成
+- [#28](https://github.com/piyopiyoex/atomlgfx/issues/28): firmware 容量余裕
+- [#29](https://github.com/piyopiyoex/atomlgfx/issues/29): SPI handoff・物理タッチ
+- [#30](https://github.com/piyopiyoex/atomlgfx/issues/30): メモリ・排他・長時間稼働・性能
+- [LovyanGFX Elixir #14](https://github.com/piyopiyoex/lovyangfx_elixir/issues/14): Pi 4・SHARP Brain 等の追加実機検証
+
+Nerves 側の最終デモ目視・IEx 切替は成功し、数値引数の事前検証を `6b5f248` で修正した。修正後の firmware 実機再検証は未実施。共通仕様の未確定部分と未検証項目は上記で追跡し、マージ判断はレビューで行う。
