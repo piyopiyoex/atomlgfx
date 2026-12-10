@@ -82,3 +82,16 @@ Hex は Elixir API を配布します。カスタムファームウェアは、�
 - [文書案内](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/README.md): 基板別設定、内部仕様、検証記録
 - [変更履歴](CHANGELOG.md)
 - [リリース手順](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/RELEASE.md): 公開担当者向けの手順
+
+## 共通 API への移行（Phase 2、実装中）
+
+新規の基本描画では `AtomLGFX.init/0,1` と `AtomLGFX.render/1,2` を使用します。旧 `AtomLGFX.LGFX`・ハンドル付きの共通描画 API は移行期間中に維持します。
+
+```elixir
+alias AtomLGFX, as: LGFX
+:ok = LGFX.init(opts)
+:ok = LGFX.render([{:fill_screen, :black}, {:draw_pixel, 10, 10, :red}])
+:ok = LGFX.close()
+```
+
+opts は環境固有の設定です。共通仕様・対応状況は [共通 API 仕様](docs/api-compatibility.md) と [ロードマップ](docs/api-alignment-roadmap.md) を参照してください。現時点で全共通機能を実装済みではありません。実機検証前の変更です。
