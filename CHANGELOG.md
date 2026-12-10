@@ -4,6 +4,16 @@ Hex の Elixir API と、ファームウェアへ組み込む NIF は同じ Git 
 
 ## 未リリース
 
+### 共通 API 整合化 Phase 4
+
+- `{:create_sprite, id, w, h[, depth]}` / `{:delete_sprite, id}` を共通 render の命令として実装する。既定深度は 16、ID は 1..254、寸法は 1..32767。既存の native lock の内部で生成・削除を行い、重複 ID、未存在 ID、選択中の削除を報告する。
+- `{:set_font, :ascii | :jp}` を追加する。Font0 / ui_font_ja_16_min を利用し、setFont のみを呼ぶ。旧 set_text_font_preset の倍率リセット動作は変更しない。日本語フォントを無効化したビルドでは unsupported_font を返す。
+- `{:push_rgb565, x, y, w, h, pixels}` を追加。LE RGB565 の行優先バイナリーを型付き RGB565 に変換し、swapBytes に依存しない転送とする。旧 strided API は変更しない。
+- 既存の 0xF0..0xF2 と旧 opcode の意味は維持し、内部 opcode 0xF3..0xF6 を追加する。新しいアプリには対応ファームウェアが必要。旧 API の置換対象は docs に明記し、削除しない。
+- 通常のスプライト転送と回転・拡縮の透過キーに RGB565 → RGB888 の変換を追加する（上流 uint32_t は RGB888 として扱う）。パレット index の経路は維持する。最適化済みリスト転送の追加検証は別途行う。
+
+日本語フォントの有効・無効ビルド、フォント文字集合、実機での文字状態・色・非黒透過・クリッピング・メモリ使用量を検証する。最適化された画像転送・リスト転送の詳細は未検証。既存の個別 create/delete と set_text_font_preset は移行用に残す。
+
 ### 共通 API 整合化 Phase 3
 
 - 共通 render/1,2 は毎回 :screen から開始し、ターゲット選択を命令列内に限定する。内部の画面 ID は 0 のまま。旧 :lcd / 0 は従来の API に限り維持する。
