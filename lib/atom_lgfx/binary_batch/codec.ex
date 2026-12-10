@@ -52,11 +52,19 @@ defmodule AtomLGFX.BinaryBatch.Codec do
   @render_op_target 0xF0
   @render_op_color_mode 0xF1
   @render_op_push_sprite_transparent 0xF2
+  @render_op_set_font 0xF3
+  @render_op_create_sprite 0xF4
+  @render_op_delete_sprite 0xF5
+  @render_op_push_rgb565 0xF6
 
   @render_private_opcodes [
     target: @render_op_target,
     color_mode: @render_op_color_mode,
-    push_sprite_transparent: @render_op_push_sprite_transparent
+    push_sprite_transparent: @render_op_push_sprite_transparent,
+    set_font: @render_op_set_font,
+    create_sprite: @render_op_create_sprite,
+    delete_sprite: @render_op_delete_sprite,
+    push_rgb565: @render_op_push_rgb565
   ]
 
   @render_extended_opcodes []
@@ -171,6 +179,22 @@ defmodule AtomLGFX.BinaryBatch.Codec do
   def display do
     <<@op_display>>
   end
+
+  @doc false
+  def set_font(:ascii), do: <<@render_op_set_font, @font_preset_ascii>>
+  def set_font(:jp), do: <<@render_op_set_font, @font_preset_jp>>
+
+  @doc false
+  def create_sprite(id, w, h, depth),
+    do: <<@render_op_create_sprite, id, w::little-16, h::little-16, depth>>
+
+  @doc false
+  def delete_sprite(id), do: <<@render_op_delete_sprite, id>>
+
+  @doc false
+  def push_rgb565(x, y, w, h, pixels),
+    do: <<@render_op_push_rgb565, x::signed-little-16, y::signed-little-16,
+          w::little-16, h::little-16, pixels::binary>>
 
   @spec fill_screen(integer()) :: binary()
   def fill_screen(color) when u16(color) do
@@ -656,6 +680,31 @@ defmodule AtomLGFX.BinaryBatch.Codec do
       {:error, reason} ->
         decoded_commands = :lists.reverse(acc)
         {:error, {:batch_failed, index, opcode, reason}, decoded_commands}
+    end
+  end
+
+  defp decode_command(@render_op_set_font, <<preset, rest::binary>>) when preset in [0, 1] do
+    {:ok, %{op: :set_font, font: if(preset == 0, do: :ascii, else: :jp)}, rest}
+  end
+
+  defp decode_command(@render_op_create_sprite,
+         <<id, w::little-16, h::little-16, depth, rest::binary>>)
+       when id in 1..254 and w in 1..32767 and h in 1..32767 and depth in [1, 2, 4, 8, 16, 24] do
+    {:ok, %{op: :create_sprite, id: id, width: w, height: h, depth: depth}, rest}
+  end
+
+  defp decode_command(@render_op_delete_sprite, <<id, rest::binary>>) when id in 1..254 do
+    {:ok, %{op: :delete_sprite, id: id}, rest}
+  end
+
+  defp decode_command(@render_op_push_rgb565,
+         <<x::signed-little-16, y::signed-little-16, w::little-16, h::little-16, rest::binary>>)
+       when w in 1..32767 and h in 1..32767 do
+    size = w * h * 2
+    case rest do
+      <<pixels::binary-size(size), tail::binary>> ->
+        {:ok, %{op: :push_rgb565, x: x, y: y, width: w, height: h, pixels: pixels}, tail}
+      _ -> {:error, :truncated_rgb565_image}
     end
   end
 
