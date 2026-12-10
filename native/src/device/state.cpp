@@ -1377,9 +1377,10 @@ extern "C" esp_err_t lgfx_device_get_dims_for_open_config(
     return ESP_OK;
 }
 
-extern "C" esp_err_t lgfx_device_init_with_open_config(
+static esp_err_t init_device(
     const lgfx_open_config_overrides_t *overrides,
-    const void *owner_token)
+    const void *owner_token,
+    bool *already_initialized)
 {
     if (overrides == nullptr || owner_token == nullptr) {
         return ESP_ERR_INVALID_ARG;
@@ -1394,6 +1395,11 @@ extern "C" esp_err_t lgfx_device_init_with_open_config(
     lock.lock();
     if (!lock.is_locked()) {
         return ESP_ERR_NO_MEM;
+    }
+
+    if (already_initialized != nullptr && g_device_ready && g_device_owner_token == owner_token) {
+        *already_initialized = true;
+        return ESP_OK;
     }
 
     const auto config = lgfx_dev::runtime_config_with_overrides(overrides);
@@ -1440,6 +1446,20 @@ extern "C" esp_err_t lgfx_device_init_with_open_config(
     // buffers lazy so smoke-only applications do not pay the memory cost.
 
     return ESP_OK;
+}
+
+extern "C" esp_err_t lgfx_device_init_with_open_config(
+    const lgfx_open_config_overrides_t *overrides, const void *owner_token)
+{
+    return init_device(overrides, owner_token, nullptr);
+}
+
+extern "C" esp_err_t lgfx_device_init_once(
+    const lgfx_open_config_overrides_t *overrides, const void *owner_token, bool *already_initialized)
+{
+    if (already_initialized == nullptr) return ESP_ERR_INVALID_ARG;
+    *already_initialized = false;
+    return init_device(overrides, owner_token, already_initialized);
 }
 
 extern "C" bool lgfx_device_is_ready_for_owner(const void *owner_token)

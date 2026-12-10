@@ -123,6 +123,19 @@ extern "C" esp_err_t lgfx_device_end_write(void)
     return lgfx_dev::end_write();
 }
 
+extern "C" esp_err_t lgfx_device_get_rotation(uint8_t *out_rotation)
+{
+    if (!out_rotation) return ESP_ERR_INVALID_ARG;
+    lgfx_dev::ScopedLcdLock lock;
+    esp_err_t err = lgfx_dev::lock_ready(lock);
+    if (err != ESP_OK) return err;
+
+    auto *lcd = lgfx_dev::lcd_device_locked();
+    if (!lcd) return ESP_ERR_INVALID_STATE;
+    *out_rotation = lcd->getRotation();
+    return ESP_OK;
+}
+
 extern "C" esp_err_t lgfx_device_set_rotation(uint8_t rotation)
 {
     if (rotation > 7) {

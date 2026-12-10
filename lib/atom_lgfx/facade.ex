@@ -1,0 +1,135 @@
+# SPDX-FileCopyrightText: 2026 Masatoshi Nishiguchi
+#
+# SPDX-License-Identifier: Apache-2.0
+
+defmodule AtomLGFX.Facade do
+  @moduledoc false
+
+  alias AtomLGFX.{Native, OpenConfig, RenderBatch, TextDatum}
+
+  def init(opts) do
+    case OpenConfig.normalize_open_config(opts) do
+      {:ok, config} -> normalize_result(Native.init_once(config))
+      {:error, _} -> {:error, {:invalid_options, opts}}
+    end
+  end
+
+  def close, do: normalize_result(Native.close())
+
+  def width, do: ready_call(fn -> Native.width() end)
+  def height, do: ready_call(fn -> Native.height() end)
+  def rotation, do: ready_call(fn -> Native.rotation() end)
+  def display, do: ready_call(fn -> Native.display() end)
+
+  def set_rotation(rotation) when is_integer(rotation) and rotation in 0..7,
+    do: ready_call(fn -> Native.set_rotation(rotation) end)
+
+  def set_rotation(rotation), do: {:error, {:invalid_rotation, rotation}}
+
+  def render(commands, opts) do
+    with {:ok, binary} <- prepare_batch(commands, opts) do
+      ready_call(fn ->
+        if commands == [], do: :ok, else: Native.batch(0, binary)
+      end)
+    end
+  end
+
+  @doc false
+  def prepare_batch(commands, opts) do
+    with {:ok, display?} <- render_options(opts),
+         {:ok, prepared} <- prepare_commands(commands) do
+      encode(prepared, display?)
+    end
+  end
+
+  @doc false
+  def prepare_commands(commands) when is_list(commands) do
+    prepare_commands(commands, [])
+  end
+
+  def prepare_commands(commands), do: {:error, {:invalid_commands, commands}}
+
+  defp prepare_commands([], acc), do: {:ok, :lists.reverse(acc)}
+
+  defp prepare_commands([command | rest], acc) do
+    case prepare_command(command) do
+      {:ok, normalized} -> prepare_commands(rest, [normalized | acc])
+      {:error, _} = error -> error
+    end
+  end
+
+  defp prepare_commands(invalid, _acc), do: {:error, {:invalid_commands, invalid}}
+
+  defp prepare_command({:target, :screen}), do: {:ok, {:target, 0}}
+  defp prepare_command({:target, id}) when is_integer(id) and id in 1..254,
+    do: {:ok, {:target, id}}
+
+  defp prepare_command({:target, id}), do: {:error, {:invalid_target, id}}
+
+  defp prepare_command({:set_text_datum, datum}) do
+    with {:ok, canonical} <- TextDatum.normalize(datum), do: {:ok, {:set_text_datum, canonical}}
+  end
+
+  defp prepare_command({:set_font, font}) do
+    with {:ok, _} <- AtomLGFX.Font.normalize(font),
+         do: {:error, {:unsupported_operation, :set_font}}
+  end
+
+  defp prepare_command(command), do: {:ok, command}
+
+  defp render_options(opts) when is_list(opts) do
+    if Keyword.keyword?(opts) and Keyword.keys(opts) in [[], [:display]] do
+      case Keyword.get(opts, :display, true) do
+        value when is_boolean(value) -> {:ok, value}
+        _ -> {:error, {:invalid_options, opts}}
+      end
+    else
+      {:error, {:invalid_options, opts}}
+    end
+  end
+
+  defp render_options(opts), do: {:error, {:invalid_options, opts}}
+
+  # Legacy batch defaults remain unchanged. Common render appends a final
+  # presentation only when a nonempty list does not already end in :display.
+  defp encode([], _display?), do: {:ok, <<>>}
+
+  defp encode(commands, display?) do
+    commands =
+      if display? and commands != [] and :lists.last(commands) != :display,
+        do: commands ++ [:display],
+        else: commands
+
+    case RenderBatch.encode(commands, display: false) do
+      {:ok, _} = result -> result
+      {:error, {:bad_render_command, command}} -> {:error, {:invalid_command, command}}
+      {:error, {:bad_render_color, color}} -> {:error, {:invalid_color, color}}
+      {:error, {:bad_text_datum, datum}} -> {:error, {:invalid_text_datum, datum}}
+      {:error, {:bad_render_target, id}} -> {:error, {:invalid_target, id}}
+      {:error, reason} -> {:error, {:native_error, reason}}
+    end
+  end
+
+  defp ready_call(fun) do
+    case Native.initialized?() do
+      true -> normalize_result(fun.())
+      false -> {:error, :not_initialized}
+      other -> normalize_result(other)
+    end
+  end
+
+  defp normalize_result(:ok), do: :ok
+  defp normalize_result(value) when is_integer(value), do: value
+  defp normalize_result({:error, :already_initialized} = error), do: error
+  defp normalize_result({:error, 0x101}), do: {:error, :out_of_memory}
+
+  defp normalize_result({:error, 0x103}) do
+    case Native.initialized?() do
+      false -> {:error, :not_initialized}
+      _ -> {:error, {:native_error, 0x103}}
+    end
+  end
+
+  defp normalize_result({:error, reason}), do: {:error, {:native_error, reason}}
+  defp normalize_result(other), do: {:error, {:native_error, other}}
+end
