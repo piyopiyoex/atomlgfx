@@ -135,16 +135,10 @@ defmodule AtomLGFX.Facade do
     is_number(scale) and scale >= 1 / 1024 and scale <= 65535 / 1024
   end
 
-  defp render_options(opts) when is_list(opts) do
-    if Keyword.keyword?(opts) and Keyword.keys(opts) in [[], [:display]] do
-      case Keyword.get(opts, :display, true) do
-        value when is_boolean(value) -> {:ok, value}
-        _ -> {:error, {:invalid_options, opts}}
-      end
-    else
-      {:error, {:invalid_options, opts}}
-    end
-  end
+  defp render_options([]), do: {:ok, true}
+
+  defp render_options(display: value) when is_boolean(value),
+    do: {:ok, value}
 
   defp render_options(opts), do: {:error, {:invalid_options, opts}}
 

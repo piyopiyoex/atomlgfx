@@ -82,22 +82,38 @@ defmodule SampleApp do
 
   # 共通 facade だけを使用し、従来のハンドル付きデモとは分離する。
   def start(:common_drawing, open_options) when is_list(open_options) do
-    with :ok <- AtomLGFX.init(open_options) do
-      try do
-        with width when is_integer(width) <- AtomLGFX.width(),
-             height when is_integer(height) <- AtomLGFX.height(),
-             {:ok, commands} <- SampleApp.CommonDrawing.commands(width, height),
-             :ok <- AtomLGFX.render(commands) do
-          IO.puts("common_drawing ok")
+    IO.puts("common_drawing start")
+    IO.puts("common_drawing initializing")
 
-          # 静止画を目視できるよう、終了指示まで画面を保持する。
-          receive do
-            :stop -> :ok
+    case AtomLGFX.init(open_options) do
+      :ok ->
+        IO.puts("common_drawing initialized")
+
+        try do
+          with width when is_integer(width) <- AtomLGFX.width(),
+               height when is_integer(height) <- AtomLGFX.height(),
+               :ok <- log_info("common_drawing viewport=#{width}x#{height}"),
+               {:ok, commands} <- SampleApp.CommonDrawing.commands(width, height),
+               :ok <- log_info("common_drawing rendering"),
+               :ok <- AtomLGFX.render(commands) do
+            IO.puts("common_drawing ok")
+
+            # 静止画を目視できるよう、終了指示まで画面を保持する。
+            receive do
+              :stop -> :ok
+            end
+          else
+            other ->
+              IO.puts("common_drawing failed: #{inspect(other)}")
+              other
           end
+        after
+          IO.puts("common_drawing close=#{inspect(AtomLGFX.close())}")
         end
-      after
-        _ = AtomLGFX.close()
-      end
+
+      other ->
+        IO.puts("common_drawing init failed: #{inspect(other)}")
+        other
     end
   end
 
