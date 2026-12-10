@@ -38,6 +38,7 @@ defmodule SampleApp do
     :touch_calibrate,
     :common_drawing,
     :common_contract,
+    :common_visual,
     :all
   ]
 
@@ -83,6 +84,10 @@ defmodule SampleApp do
 
   def start(:common_contract, open_options) when is_list(open_options) do
     SampleApp.CommonContract.run(open_options)
+  end
+
+  def start(:common_visual, open_options) when is_list(open_options) do
+    SampleApp.CommonVisual.run(open_options)
   end
 
   # 共通 facade だけを使用し、従来のハンドル付きデモとは分離する。
