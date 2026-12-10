@@ -254,6 +254,7 @@ static esp_err_t lgfx_push_sprite_resolved_locked_impl(
     int16_t x,
     int16_t y,
     bool has_transparent,
+    bool transparent_is_index,
     uint32_t transparent_value)
 {
     if (!src || !dst) {
@@ -268,8 +269,9 @@ static esp_err_t lgfx_push_sprite_resolved_locked_impl(
 
     if (lgfx_sprite_raw16_buffer(src, &pixels, &width, &height)) {
         if (has_transparent) {
-            if (transparent_value <= UINT16_MAX) {
-                dst->pushImage(x, y, width, height, pixels, static_cast<uint32_t>(transparent_value));
+            if (!transparent_is_index && transparent_value <= UINT16_MAX) {
+                // Use a typed RGB565 color, not the raw uint16_t key overload.
+                dst->pushImage(x, y, width, height, pixels, lgfx::rgb565_t(static_cast<uint16_t>(transparent_value)));
                 return ESP_OK;
             }
         } else {
@@ -279,7 +281,7 @@ static esp_err_t lgfx_push_sprite_resolved_locked_impl(
     }
 
     if (has_transparent) {
-        src->pushSprite(dst, x, y, static_cast<uint32_t>(transparent_value));
+        src->pushSprite(dst, x, y, transparent_rgb888_or_index(transparent_is_index, transparent_value));
     } else {
         src->pushSprite(dst, x, y);
     }
@@ -342,6 +344,7 @@ static esp_err_t lgfx_push_sprite_list_to_resolved_target_locked(
             x,
             y,
             has_transparent,
+            transparent_is_index,
             transparent_value);
         if (err != ESP_OK) {
             return err;
@@ -396,7 +399,7 @@ static esp_err_t lgfx_push_image_region_rows_locked(
                 src_w,
                 src_h,
                 src_pixels,
-                static_cast<uint32_t>(transparent_value));
+                lgfx::rgb565_t(static_cast<uint16_t>(transparent_value)));
         } else {
             dst->pushImage(
                 dst_x,
@@ -423,7 +426,7 @@ static esp_err_t lgfx_push_image_region_rows_locked(
                 src_w,
                 1,
                 row_pixels,
-                static_cast<uint32_t>(transparent_value));
+                lgfx::rgb565_t(static_cast<uint16_t>(transparent_value)));
         } else {
             dst->pushImage(
                 dst_x,
@@ -509,6 +512,7 @@ static esp_err_t lgfx_push_sprite_region_list_to_resolved_target_locked(
                 dst_x,
                 dst_y,
                 has_transparent,
+                false, // Region lists accept RGB565 keys only.
                 transparent_value);
             if (err != ESP_OK) {
                 return err;
@@ -559,6 +563,7 @@ static esp_err_t lgfx_push_rotate_zoom_resolved_locked_impl(
     float zoom_x,
     float zoom_y,
     bool has_transparent,
+    bool transparent_is_index,
     uint32_t transparent_value,
     bool approx_cull,
     bool *out_was_culled)
@@ -588,7 +593,7 @@ static esp_err_t lgfx_push_rotate_zoom_resolved_locked_impl(
             angle,
             zoom_x,
             zoom_y,
-            static_cast<uint32_t>(transparent_value));
+            transparent_rgb888_or_index(transparent_is_index, transparent_value));
     } else {
         src->pushRotateZoom(
             dst,
@@ -675,6 +680,7 @@ static esp_err_t lgfx_push_rotate_zoom_list_to_resolved_target_locked(
             static_cast<float>(zoom_x1024) / 1024.0f,
             static_cast<float>(zoom_y1024) / 1024.0f,
             has_transparent,
+            transparent_is_index,
             transparent_value,
             approx_cull,
             &was_culled);

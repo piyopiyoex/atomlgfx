@@ -29,4 +29,6 @@ just flash-app fast_list_visual
 just monitor
 ```
 
-青地に3行。NONE は赤黒緑、BLACK KEY は赤と緑（中央が青）、RED KEY は黒と緑（赤領域が青）。各行の左は0度・右は90度、X 1.5倍・Y 1倍。15秒保持。パレット index キー、非ゼロ y_offset、approx_cull の物理描画は別途確認する。
+青地に3行（画面高さが310以上の場合は4行）。NONE は赤黒緑、BLACK KEY は赤と緑（中央が青）、RED KEY は黒と緑（赤領域が青）、GREEN KEY は赤と黒（緑領域が青）。各行の左は0度・右は90度、X 1.5倍・Y 1倍。15秒保持。
+
+非黒色キーの修正は native C++ に含まれるため、修正後は firmware を再構築・書き込みしてからアプリを書き込む。API の `ok` だけでは合格とせず、各色キーの領域が青地になることを確認する。パレット index キー、非ゼロ y_offset、approx_cull、単純リスト・領域リスト・フレームの物理描画は別途確認する。

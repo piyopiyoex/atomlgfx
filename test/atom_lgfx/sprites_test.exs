@@ -28,6 +28,15 @@ defmodule AtomLGFX.SpritesTest do
                35_999::little-16, 512::little-16, 512::little-16>>
   end
 
+  test "preserves non-black RGB565 transparency keys on the wire" do
+    instances = [{1, 0, 0, 0, 1024, 1024}]
+
+    for key <- [0xF800, 0x07E0, 0x001F, 0xFFFF] do
+      assert {:ok, 0, <<?P, ?R, ?Z, ?L, 1, 1, ^key::little-16, _rest::binary>>} =
+               Sprites.encode_push_rotate_zoom_list_payload(instances, transparent: key)
+    end
+  end
+
   test "encodes indexed transparent key with protocol flag" do
     assert {:ok, flags, <<?P, ?R, ?Z, ?L, 1, 1, 7::little-16, _rest::binary>>} =
              Sprites.encode_push_rotate_zoom_list_payload(

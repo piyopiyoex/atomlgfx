@@ -22,6 +22,7 @@ defmodule SampleApp.FastListVisual do
              :ok <- row(handle, 50, "NONE", []),
              :ok <- row(handle, 125, "BLACK KEY", transparent: @black),
              :ok <- row(handle, 200, "RED KEY", transparent: @red),
+             :ok <- green_row(handle, h),
              :ok <- LGFX.display(handle) do
           IO.puts("fast_list_visual render_complete (visual check required)")
           Process.sleep(15_000)
@@ -34,6 +35,12 @@ defmodule SampleApp.FastListVisual do
   end
 
   def run(_handle, w, h), do: {:error, {:unsupported_display_size, {w, h}}}
+
+  defp green_row(handle, h) when h >= 310 do
+    row(handle, 275, "GREEN KEY", transparent: @green)
+  end
+
+  defp green_row(_handle, _h), do: :ok
 
   defp row(handle, y, title, opts) do
     instances = [
