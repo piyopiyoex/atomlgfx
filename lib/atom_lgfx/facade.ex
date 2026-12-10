@@ -123,6 +123,16 @@ defmodule AtomLGFX.Facade do
       else: {:error, {:invalid_command, command}}
   end
 
+  defp prepare_command({:draw_string, text, _x, _y} = command) when is_binary(text),
+    do: validate_text(command, text, false)
+
+  # Retain the old argument order accepted by Command.normalize_one/1.
+  defp prepare_command({:draw_string, _x, _y, text} = command) when is_binary(text),
+    do: validate_text(command, text, false)
+
+  defp prepare_command({op, text} = command) when op in [:print, :println],
+    do: validate_text(command, text, true)
+
   defp prepare_command({:create_sprite, id, w, h} = command) do
     if is_integer(w) and w in 1..32767 and is_integer(h) and h in 1..32767,
       do: {:ok, {:create_sprite, id, w, h, 16}},
@@ -130,6 +140,15 @@ defmodule AtomLGFX.Facade do
   end
 
   defp prepare_command(command), do: {:ok, command}
+
+  defp validate_text(command, text, allow_empty?) do
+    if is_binary(text) and (allow_empty? or byte_size(text) > 0) and
+         byte_size(text) <= 65535 and :binary.match(text, <<0>>) == :nomatch do
+      {:ok, command}
+    else
+      {:error, {:invalid_command, command}}
+    end
+  end
 
   defp valid_text_scale?(scale) do
     is_number(scale) and scale >= 1 / 1024 and scale <= 65535 / 1024

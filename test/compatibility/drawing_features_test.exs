@@ -94,4 +94,61 @@ defmodule AtomLGFX.Compatibility.DrawingFeaturesTest do
     assert BinaryBatch.set_text_font_preset(:ascii) != <<0xF3, 0>>
     assert {:error, _} = BinaryBatch.decode(<<0xF6, 0, 0, 0, 0, 2, 0, 1, 0, 0, 0>>)
   end
+
+  test "common primitive and text input ranges are enforced before drawing" do
+    for command <- [
+          {:draw_pixel, nil, 0, :red},
+          {:draw_pixel, -32769, 0, :red},
+          {:draw_line, 0, 0, 32768, 0, :red},
+          {:draw_fast_hline, 0, 0, 0, :red},
+          {:draw_fast_vline, 0, 0, 65536, :red},
+          {:draw_rect, 0, 0, -1, 1, :red},
+          {:fill_rect, 0, 0, 1, 65536, :red},
+          {:draw_round_rect, 0, 0, 1, 1, 0, :red},
+          {:fill_round_rect, 0, 0, 1, 1, 65536, :red},
+          {:draw_circle, 0, 0, 0, :red},
+          {:fill_circle, 0, 0, -1, :red},
+          {:draw_triangle, 0, 0, 1, 1, 32768, 0, :red},
+          {:fill_triangle, 0, 0, 1, 1, 0, -32769, :red},
+          {:set_cursor, 32768, 0},
+          {:draw_string, "A", 0, -32769},
+          {:draw_string, "", 0, 0},
+          {:draw_string, <<65, 0, 66>>, 0, 0},
+          {:draw_string, :binary.copy("A", 65536), 0, 0},
+          {:print, <<65, 0, 66>>},
+          {:println, :binary.copy("A", 65536)}
+        ] do
+      assert Facade.prepare_batch([{:fill_screen, :black}, command], display: false) ==
+               {:error, {:invalid_command, command}}
+    end
+
+    # Host encoding only: no oversized physical drawing is attempted.
+    commands = [
+      {:draw_pixel, -32768, 32767, :red},
+      {:draw_line, -32768, 0, 32767, 0, :red},
+      {:draw_fast_hline, 0, 0, 1, :red},
+      {:draw_fast_vline, 0, 0, 65535, :red},
+      {:fill_rect, 0, 0, 65535, 1, :red},
+      {:draw_round_rect, 0, 0, 1, 1, 1, :red},
+      {:fill_circle, 0, 0, 1, :red},
+      {:set_cursor, -32768, 32767},
+      {:draw_string, :binary.copy("A", 65535), 0, 0},
+      {:print, ""},
+      {:println, ""}
+    ]
+
+    assert {:ok, _} = Facade.prepare_batch(commands, display: false)
+  end
+
+  test "regenerate an old middle_center datum batch from its original named command" do
+    # Old named mapping used 4, which is now the valid middle_left value.
+    old = BinaryBatch.batch([BinaryBatch.set_text_datum(4)])
+    assert {:ok, [%{op: :set_text_datum, datum: 4}]} = BinaryBatch.decode(old)
+
+    source = [{:set_text_datum, :middle_center}]
+    assert {:ok, regenerated} = AtomLGFX.LGFX.encode_batch(source, display: false)
+    assert {:ok, [%{op: :set_text_datum, datum: 5}]} = BinaryBatch.decode(regenerated)
+    assert regenerated != old
+    assert Facade.prepare_batch(source, display: false) == {:ok, regenerated}
+  end
 end

@@ -6,6 +6,7 @@ Hex の Elixir API と、ファームウェアへ組み込む NIF は同じ Git 
 
 ### 共通 API 整合化 Phase 5
 
+- 共通の文字列命令で NUL・長さ・空文字列の事前検証を行い、不正な入力を invalid_command として返す。旧 datum バッチの再生成例と回帰テストを追加する。
 - 両ライブラリで共用する静止画サンプルと [移行ガイド](docs/migration-guide.md) を追加する。
 - `common_contract` と `common_visual` を追加し、ESP32-S3 で主要な共通 API の契約・描画を検証した。既存デモ6種の回帰検証も成功。
 - AtomVM の標準ライブラリにない関数を facade・バイナリーバッチ診断処理から除去し、公開 API と診断結果の形式を維持した。

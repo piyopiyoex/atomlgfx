@@ -27,6 +27,25 @@
 
 旧 datum の誤マッピングで作成したバイナリーは元の命令列から再生成します。古い数値が有効な上流 enum 値と重なる場合、自動判別できません。旧 `set_text_font_preset` は文字倍率を 1 に戻しますが、新 `set_font` は維持します。以前の見た目に依存する場合は倍率 1 を明示します。
 
+#### 旧バイナリーバッチの再生成例
+
+旧版では名前付き `:middle_center` が 4 に符号化されていました。上流の正しい値は 5 であり、4 は `:middle_left` です。旧版で意図的に数値 4 を指定した場合と、誤った名前付き変換に由来する場合をバイナリーだけでは区別できません。保存済みのバッチの数値を一律に書き換えず、元の名前付き命令から再生成します。
+
+```elixir
+alias AtomLGFX.BinaryBatch
+
+# 旧版が生成した datum 命令を再現（旧バッチの検査例）。
+old = BinaryBatch.batch([BinaryBatch.set_text_datum(4)])
+{:ok, [%{op: :set_text_datum, datum: 4}]} = BinaryBatch.decode(old)
+
+# 元の命令列を使い、対応する新版で再生成する。
+commands = [{:set_text_datum, :middle_center}]
+{:ok, regenerated} = AtomLGFX.LGFX.encode_batch(commands, display: false)
+{:ok, [%{op: :set_text_datum, datum: 5}]} = BinaryBatch.decode(regenerated)
+```
+
+この例では書き込み・描画を行いません。事前符号化済みバッチを引き続き利用する場合は、保存済みの素材を再生成した後、対応する firmware と AVM の組み合わせで既存の submit_batch 経路を利用します。元の命令列がない場合は、意図した datum を確認して命令列を復元してください。新規コードでは共通 facade の `render/2` に名前付き命令を渡します。
+
 日本語フォントは `LGFX_PORT_ENABLE_JP_FONTS` に依存し、未搭載時は `{:error, {:unsupported_font, :jp}}` が共通契約です。搭載時も Nerves の Gothic フォントと同じ文字集合ではありません。
 
 ## 共通 API の使い方
