@@ -48,6 +48,13 @@ commands = [{:set_text_datum, :middle_center}]
 
 日本語フォントは `LGFX_PORT_ENABLE_JP_FONTS` に依存し、未搭載時は `{:error, {:unsupported_font, :jp}}` が共通契約です。搭載時も Nerves の Gothic フォントと同じ文字集合ではありません。
 
+
+### 旧 API の扱い
+
+- 新規の共通描画は `AtomLGFX.init/1`、`render/2`、`close/0` を推奨する。旧 `AtomLGFX.LGFX`、ハンドル付き描画、`render_lcd` / `render_sprite` は移行用としてドキュメント上で非推奨とする。既存のオプション・単一ターゲット制限・共有 arity を保つため一律のコンパイル警告は追加しない。
+- `AtomLGFX.LGFX.encode_batch/2` / `submit_batch/1`、`BinaryBatch` と `push_rotate_zoom_list_to/4` は事前符号化・高速描画用の固有 API として維持する。`render/2` への機械的な置換を要求しない。
+- 高速リストは PRZL version 1、角度は 0..35999 centidegrees、倍率は 1..65535 の 1/1024 固定小数点値。透過色は RGB565 整数または `{:rgb565, value}`、パレット使用時は `{:index, value}`。名前付き色は `Color.normalize/1` で変換して渡す。透過なしと黒の透過キーは異なる。
+
 ## 共通 API の使い方
 
 新規の基本描画はトップレベルの facade を利用します。機器固有の初期化設定とライブラリの alias を分離すれば、描画命令列を共用できます。画面は一つの描画責任者が管理し、デモや別プロセスとの同時描画を避けてください。

@@ -215,10 +215,21 @@ defmodule AtomLGFX.Facade do
 
   defp normalize_result(:ok), do: :ok
   defp normalize_result(value) when is_integer(value), do: value
-  defp normalize_result({:error, :already_initialized} = error), do: error
+
+  defp normalize_result({:error, reason} = error)
+       when reason in [:not_initialized, :already_initialized, :resource_busy, :out_of_memory],
+       do: error
 
   defp normalize_result({:error, {kind, _}} = error)
-       when kind in [:sprite_not_found, :sprite_already_exists, :sprite_in_use, :unsupported_font],
+       when kind in [
+              :sprite_not_found,
+              :sprite_already_exists,
+              :sprite_in_use,
+              :invalid_sprite_transfer,
+              :unsupported_font,
+              :unsupported_operation,
+              :native_error
+            ],
        do: error
 
   defp normalize_result({:error, 0x101}), do: {:error, :out_of_memory}
