@@ -1169,16 +1169,10 @@ esp_err_t lgfx_dev::push_rotate_zoom_frame_strips_locked(
 // Public C ABI (ordinary sync path)
 // -----------------------------------------------------------------------------
 
-extern "C" esp_err_t lgfx_device_sprite_create_at(uint8_t handle, uint16_t w, uint16_t h, uint8_t color_depth)
+esp_err_t lgfx_dev::sprite_create_locked(uint8_t handle, uint16_t w, uint16_t h, uint8_t color_depth)
 {
     if (!lgfx_device_is_sprite_target(handle) || w == 0 || h == 0) {
         return ESP_ERR_INVALID_ARG;
-    }
-
-    lgfx_dev::ScopedLcdLock lock;
-    esp_err_t err = lgfx_dev::lock_ready(lock);
-    if (err != ESP_OK) {
-        return err;
     }
 
     // Enforce advertised sprite capacity even with caller-selected handles.
@@ -1219,16 +1213,10 @@ extern "C" esp_err_t lgfx_device_sprite_create_at(uint8_t handle, uint16_t w, ui
     return ESP_OK;
 }
 
-extern "C" esp_err_t lgfx_device_sprite_delete(uint8_t handle)
+esp_err_t lgfx_dev::sprite_delete_locked(uint8_t handle)
 {
     if (!lgfx_device_is_sprite_target(handle)) {
         return ESP_ERR_INVALID_ARG;
-    }
-
-    lgfx_dev::ScopedLcdLock lock;
-    esp_err_t err = lgfx_dev::lock_ready(lock);
-    if (err != ESP_OK) {
-        return err;
     }
 
     auto *spr = lgfx_dev::resolve_sprite_locked(handle);
@@ -1244,6 +1232,28 @@ extern "C" esp_err_t lgfx_device_sprite_delete(uint8_t handle)
     lgfx_dev::decrement_sprite_count_locked();
 
     return ESP_OK;
+}
+
+extern "C" esp_err_t lgfx_device_sprite_create_at(uint8_t handle, uint16_t w, uint16_t h, uint8_t color_depth)
+{
+    lgfx_dev::ScopedLcdLock lock;
+    esp_err_t err = lgfx_dev::lock_ready(lock);
+    if (err != ESP_OK) {
+        return err;
+    }
+
+    return lgfx_dev::sprite_create_locked(handle, w, h, color_depth);
+}
+
+extern "C" esp_err_t lgfx_device_sprite_delete(uint8_t handle)
+{
+    lgfx_dev::ScopedLcdLock lock;
+    esp_err_t err = lgfx_dev::lock_ready(lock);
+    if (err != ESP_OK) {
+        return err;
+    }
+
+    return lgfx_dev::sprite_delete_locked(handle);
 }
 
 extern "C" esp_err_t lgfx_device_sprite_create_palette(uint8_t handle)
