@@ -128,6 +128,6 @@ NIF は不正な入力を LovyanGFX へ渡す前に拒否します。
 `ops.def` を変更した場合は生成物を同期します。
 
 ```bash
-elixir scripts/sync_lgfx_protocol_doc.exs
-elixir scripts/sync_lgfx_protocol_doc.exs --check
+elixir tools/sync_lgfx_protocol_doc.exs
+elixir tools/sync_lgfx_protocol_doc.exs --check
 ```

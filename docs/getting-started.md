@@ -49,7 +49,7 @@ LovyanGFX は `native/third_party/LovyanGFX/` に入ります。
 
 ```bash
 export ATOMVM_DIR="$HOME/atomvm/AtomVM-atomlgfx"
-./scripts/atomvm_esp32.exs info --target esp32s3 --component ./native
+./tools/atomvm_esp32.exs info --target esp32s3 --component ./native
 ```
 
 `info` で ESP-IDF v5.5.x が選ばれていることを確認します。
@@ -84,8 +84,8 @@ USB 接続後にポートを確認します。Linux では `ls /dev/serial/by-id
 XIAO ESP32S3 の 8 MB flash と 8 MB octal PSRAM を使う検証構成は、[PSRAM の設定例](#psram-を使う場合)を参照してください。
 
 ```bash
-./scripts/atomvm_esp32.exs build --target esp32s3 --component ./native
-./scripts/atomvm_esp32.exs flash --target esp32s3 --port /dev/ttyACM0
+./tools/atomvm_esp32.exs build --target esp32s3 --component ./native
+./tools/atomvm_esp32.exs flash --target esp32s3 --port /dev/ttyACM0
 ```
 
 **`--component ./native` が AtomLGFX NIF の組み込み指定です。**
@@ -203,7 +203,7 @@ CONFIG_SPIRAM_MODE_OCT=y
 CONFIG_SPIRAM_SPEED_80M=y
 EOF
 
-./scripts/atomvm_esp32.exs install --target esp32s3 --component ./native \
+./tools/atomvm_esp32.exs install --target esp32s3 --component ./native \
   --sdkconfig /tmp/atomlgfx-esp32s3.defaults --port /dev/ttyACM0
 ```
 

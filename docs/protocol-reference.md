@@ -9,7 +9,7 @@
 NIF 境界で使用するエラー理由です。
 
 <!-- BEGIN:generated_error_reasons_table -->
-<!-- scripts/sync_lgfx_protocol_doc.exs により生成 -->
+<!-- tools/sync_lgfx_protocol_doc.exs により生成 -->
 
 | C マクロ | アトム | 種別 |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ NIF 境界で使用するエラー理由です。
 実装上の正式な定義元は `ops.def` です。
 
 <!-- BEGIN:generated_ops_matrix -->
-<!-- scripts/sync_lgfx_protocol_doc.exs により生成 -->
+<!-- tools/sync_lgfx_protocol_doc.exs により生成 -->
 
 | 操作 | 対象規則 | フラグ規則 | 引数 | 状態規則 | 機能ビット | バッチ経路 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -98,7 +98,7 @@ NIF 境界で使用するエラー理由です。
 ## 生成された機能語彙
 
 <!-- BEGIN:generated_caps_table -->
-<!-- scripts/sync_lgfx_protocol_doc.exs により生成 -->
+<!-- tools/sync_lgfx_protocol_doc.exs により生成 -->
 
 | C マクロ | プロトコルビット | 桁位置 | 値 | 定義元 |
 | --- | --- | --- | --- | --- |

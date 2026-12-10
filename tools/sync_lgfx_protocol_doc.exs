@@ -35,7 +35,7 @@ defmodule Main do
     "endWrite"
   ]
 
-  @script_path "scripts/#{Path.basename(__ENV__.file)}"
+  @script_path "tools/#{Path.basename(__ENV__.file)}"
   @generated_by_comment "<!-- #{@script_path} により生成 -->"
 
   @ops_begin_marker "<!-- BEGIN:generated_ops_matrix -->"

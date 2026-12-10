@@ -15,7 +15,7 @@ link="$components/atomlgfx"
 helper() {
     command=$1
     shift
-    elixir scripts/atomvm_esp32.exs "$command" --atomvm-dir "$atomvm" "$@"
+    elixir tools/atomvm_esp32.exs "$command" --atomvm-dir "$atomvm" "$@"
 }
 
 reject() {

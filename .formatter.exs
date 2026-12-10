@@ -6,6 +6,7 @@
 [
   inputs: [
     "{mix,.formatter}.exs",
-    "{config,lib,test}/**/*.{ex,exs}"
+    "{config,lib,test}/**/*.{ex,exs}",
+    "tools/check_atomvm_imports.exs"
   ]
 ]

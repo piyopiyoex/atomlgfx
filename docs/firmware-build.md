@@ -4,7 +4,8 @@ AtomLGFX は、AtomVM から LovyanGFX を使って LCD に描画するライブ
 
 LovyanGFX は C/C++ で実装されています。そのため、Elixir の依存関係を追加するだけでなく、**LovyanGFX と AtomLGFX の NIF を AtomVM ファームウェアに組み込む**必要があります。
 
-この文書では、`scripts/atomvm_esp32.exs` が行っている処理を説明します。実際のセットアップ手順は [Getting Started](getting-started.md) を参照してください。
+この文書では、`tools/atomvm_esp32.exs` が行っている処理を説明します。
+`just build-firmware` などには追加オプションを渡せます（例: `just -- build-firmware --sdkconfig /path/to/sdkconfig.defaults`）。実際のセットアップ手順は [Getting Started](getting-started.md) を参照してください。
 
 ## 何を作るのか
 
@@ -35,7 +36,7 @@ Elixir の描画処理だけを変更した場合は、通常、アプリを再�
 次のコマンドを例に説明します。
 
 ```sh
-./scripts/atomvm_esp32.exs install --target esp32s3 --component ./native --port /dev/ttyACM0
+./tools/atomvm_esp32.exs install --target esp32s3 --component ./native --port /dev/ttyACM0
 ```
 
 `install` は `build` と `flash` を順に実行します。
@@ -122,16 +123,16 @@ SAMPLE_APP_MODE=nif mix atomvm.esp32.flash --port /dev/ttyACM0
 git submodule status native/third_party/LovyanGFX
 
 # AtomVM、ESP-IDF、ターゲット、ビルド先を表示
-./scripts/atomvm_esp32.exs info --target esp32s3 --component ./native
+./tools/atomvm_esp32.exs info --target esp32s3 --component ./native
 
 # AtomVM 側にあるコンポーネントへのリンクを表示
-./scripts/atomvm_esp32.exs component-status --component ./native
+./tools/atomvm_esp32.exs component-status --component ./native
 
 # ESP32 に書き込まず、ファームウェアだけを構築
-./scripts/atomvm_esp32.exs build --target esp32s3 --component ./native
+./tools/atomvm_esp32.exs build --target esp32s3 --component ./native
 ```
 
-ビルドログの `+ eim run idf.py ...` が、実際に実行される ESP-IDF のコマンドです。まずログを見てから、`scripts/atomvm_esp32.exs` の `build_cmd/1`、`build_platform_tree!/3`、`run_idf!/3` を読むと、スクリプトの処理を追いやすくなります。
+ビルドログの `+ eim run idf.py ...` が、実際に実行される ESP-IDF のコマンドです。まずログを見てから、`tools/atomvm_esp32.exs` の `build_cmd/1`、`build_platform_tree!/3`、`run_idf!/3` を読むと、スクリプトの処理を追いやすくなります。
 
 ## 既存の AtomVM checkout の移行
 
@@ -140,8 +141,8 @@ git submodule status native/third_party/LovyanGFX
 CMake キャッシュに旧ソースパスが残るため、専用 AtomVM checkout と対象のポートを確認し、移行後の初回は `--clean-platform` を指定して再構築します。
 
 ```sh
-./scripts/atomvm_esp32.exs component-status --component ./native
-./scripts/atomvm_esp32.exs build --target esp32s3 --component ./native --clean-platform
+./tools/atomvm_esp32.exs component-status --component ./native
+./tools/atomvm_esp32.exs build --target esp32s3 --component ./native --clean-platform
 just flash-firmware
 ```
 

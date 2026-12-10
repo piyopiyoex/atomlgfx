@@ -36,7 +36,7 @@ AtomVM と NIF は ESP32 上のファームウェアに入り、アプリは別�
 | `lib/`、`test/` | Elixir API とホストで実行する ExUnit テスト |
 | `native/` | ESP-IDF コンポーネント（CMake、C/C++、SDK 設定、LovyanGFX、ネイティブ検査） |
 | `examples/elixir/` | AtomVM 上で実行するサンプルアプリ |
-| `scripts/` | 構築・操作契約の生成・リリースの補助 |
+| `tools/` | 構築・操作契約の生成・リリースの補助 |
 | `docs/` | 利用・開発手順 |
 
 ## インストール
