@@ -53,6 +53,9 @@ jobs:
       - name: Check generated protocol files
         run: elixir tools/sync_lgfx_protocol_doc.exs --check
 
+      - name: Check Japanese font coverage
+        run: elixir tools/check_fonts.exs
+
       - name: Compile without warnings
         run: mix compile --warnings-as-errors
 

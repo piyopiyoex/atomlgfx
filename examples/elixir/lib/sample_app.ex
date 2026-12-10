@@ -38,6 +38,7 @@ defmodule SampleApp do
     :touch_calibrate,
     :common_drawing,
     :common_contract,
+    :common_font_off,
     :common_visual,
     :all
   ]
@@ -84,6 +85,37 @@ defmodule SampleApp do
 
   def start(:common_contract, open_options) when is_list(open_options) do
     SampleApp.CommonContract.run(open_options)
+  end
+
+  # Dedicated regression for a firmware built with Japanese fonts disabled.
+  def start(:common_font_off, open_options) when is_list(open_options) do
+    alias AtomLGFX, as: LGFX
+
+    :ok = LGFX.init(open_options)
+
+    try do
+      :ok = LGFX.render([{:set_font, :ascii}, {:fill_screen, :black}])
+      result = LGFX.render([{:set_font, :jp}], display: false)
+      IO.puts("common_font_off jp=#{inspect(result)}")
+      {:error, {:unsupported_font, :jp}} = result
+
+      :ok =
+        LGFX.render([
+          {:set_font, :ascii},
+          {:set_text_size, 2},
+          {:set_text_color, :white},
+          {:set_text_datum, :top_left},
+          {:draw_string, "JP disabled: ASCII OK", 8, 8}
+        ])
+
+      IO.puts("common_font_off ascii ok")
+      Process.sleep(5000)
+      IO.puts("common_font_off ok")
+      :ok
+    after
+      :ok = LGFX.close()
+      IO.puts("common_font_off cleanup=:ok")
+    end
   end
 
   def start(:common_visual, open_options) when is_list(open_options) do

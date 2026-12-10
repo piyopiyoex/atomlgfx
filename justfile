@@ -61,8 +61,16 @@ hello := "examples/hello_world"
 @docs:
     mix docs --warnings-as-errors
 
+# 日本語フォントの最小保証文字集合を検証する（実機・追加依存不要）。
+@check-fonts:
+    elixir tools/check_fonts.exs
+
+# Nerves 側のフォントと基準集合を照合する。
+@check-fonts-cross nerves_root="../lovyangfx_elixir":
+    elixir tools/check_fonts.exs --nerves-root "$1"
+
 # 一括品質チェックを行う（ESP-IDF・実機不要）。
-@check: check-library check-protocol check-examples check-atomvm-imports docs
+@check: check-library check-protocol check-examples check-atomvm-imports check-fonts docs
     git diff --check
     git diff --cached --check
 
