@@ -64,10 +64,10 @@ defmodule AtomLGFX.CommandTest do
 
     test "normalizes named text datum values" do
       assert Command.normalize([{:set_text_datum, :middle_center}]) ==
-               {:ok, [{:set_text_datum, 4}]}
+               {:ok, [{:set_text_datum, 5}]}
 
       assert Command.normalize([{:set_text_datum, :br}]) ==
-               {:ok, [{:set_text_datum, 8}]}
+               {:ok, [{:set_text_datum, 10}]}
     end
 
     test "normalizes palette colors for render commands" do

@@ -27,8 +27,8 @@ defmodule AtomLGFX.Color do
     maroon: 0x7800,
     purple: 0x780F,
     olive: 0x7BE0,
-    light_grey: 0xC618,
-    light_gray: 0xC618,
+    light_grey: 0xD69A,
+    light_gray: 0xD69A,
     dark_grey: 0x7BEF,
     dark_gray: 0x7BEF,
     blue: 0x001F,
@@ -38,27 +38,31 @@ defmodule AtomLGFX.Color do
     magenta: 0xF81F,
     yellow: 0xFFE0,
     white: 0xFFFF,
-    orange: 0xFD20,
-    green_yellow: 0xAFE5,
+    orange: 0xFDA0,
+    green_yellow: 0xB7E0,
     pink: 0xFE19,
     brown: 0x9A60,
     gold: 0xFEA0,
     silver: 0xC618,
     sky_blue: 0x867D,
     violet: 0x915C,
+    grey: 0x8410,
+    gray: 0x8410,
     transparent: 0x0120
   }
 
   @doc """
   名前付き色に対応する RGB565 値を返します。
   """
-  @spec named_rgb565(atom()) :: {:ok, rgb565_value()} | {:error, term()}
+  @spec named_rgb565(term()) :: {:ok, rgb565_value()} | {:error, term()}
   def named_rgb565(name) when is_atom(name) do
     case Map.fetch(@named_rgb565_colors, name) do
       {:ok, color} -> {:ok, color}
       :error -> {:error, {:unknown_color_name, name}}
     end
   end
+
+  def named_rgb565(name), do: {:error, {:unknown_color_name, name}}
 
   @doc """
   名前付き色に対応する圧縮 RGB888 値を返します。
@@ -105,6 +109,23 @@ defmodule AtomLGFX.Color do
 
   def normalize_display(name) when is_atom(name), do: named_rgb565(name)
   def normalize_display(color), do: {:error, {:bad_display_color, color}}
+
+  @doc """
+  共通公開 API の表示色を RGB565 へ正規化します。
+  """
+  @spec normalize(term()) :: {:ok, rgb565_value()} | {:error, term()}
+  def normalize(color) do
+    case normalize_display(color) do
+      {:ok, value} -> {:ok, value}
+      {:error, _} -> {:error, {:invalid_color, color}}
+    end
+  end
+
+  @doc "RGB565 の灰色です（上流 TFT_GREY）。"
+  def grey, do: 0x8410
+
+  @doc "grey/0 の別名です。"
+  def gray, do: grey()
 
   @doc """
   利用者向けの配色表の色を圧縮 RGB888 へ正規化します。
@@ -380,7 +401,7 @@ defmodule AtomLGFX.Color do
   RGB565 の薄い灰色です。
   """
   @spec light_grey() :: rgb565_value
-  def light_grey, do: 0xC618
+  def light_grey, do: 0xD69A
 
   @doc """
   RGB565 の濃い灰色です。
@@ -434,13 +455,13 @@ defmodule AtomLGFX.Color do
   RGB565 の橙色です。
   """
   @spec orange() :: rgb565_value
-  def orange, do: 0xFD20
+  def orange, do: 0xFDA0
 
   @doc """
   RGB565 の黄緑色です。
   """
   @spec green_yellow() :: rgb565_value
-  def green_yellow, do: 0xAFE5
+  def green_yellow, do: 0xB7E0
 
   @doc """
   RGB565 の桃色です。
