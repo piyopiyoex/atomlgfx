@@ -141,6 +141,14 @@ static int16_t read_le_i16(const uint8_t *bytes)
     return static_cast<int16_t>(read_le_u16(bytes));
 }
 
+// LovyanGFX's uint32_t overload treats colors as RGB888, not RGB565.
+static uint32_t transparent_rgb888_or_index(bool is_index, uint32_t value)
+{
+    if (is_index) return value;
+    const lgfx::rgb565_t rgb(static_cast<uint16_t>(value));
+    return (uint32_t(rgb.R8()) << 16) | (uint32_t(rgb.G8()) << 8) | uint32_t(rgb.B8());
+}
+
 static esp_err_t lgfx_push_sprite_locked_impl(
     uint8_t src_handle,
     uint8_t dst_target,
@@ -184,7 +192,7 @@ static esp_err_t lgfx_push_sprite_locked_impl(
         lgfx_dev::ScopedDmaWait transfer(render_surface);
 
         if (has_transparent) {
-            src->pushSprite(render_surface, x, y, static_cast<uint32_t>(transparent_value));
+            src->pushSprite(render_surface, x, y, transparent_rgb888_or_index(transparent_is_index, transparent_value));
         } else {
             src->pushSprite(render_surface, x, y);
         }
@@ -200,7 +208,7 @@ static esp_err_t lgfx_push_sprite_locked_impl(
     lgfx_dev::ScopedDmaWait transfer(dst_spr);
 
     if (has_transparent) {
-        src->pushSprite(dst_spr, x, y, static_cast<uint32_t>(transparent_value));
+        src->pushSprite(dst_spr, x, y, transparent_rgb888_or_index(transparent_is_index, transparent_value));
     } else {
         src->pushSprite(dst_spr, x, y);
     }
@@ -756,7 +764,7 @@ static esp_err_t lgfx_push_rotate_zoom_locked_impl(
                 angle,
                 zoom_x,
                 zoom_y,
-                static_cast<uint32_t>(transparent_value));
+                transparent_rgb888_or_index(transparent_is_index, transparent_value));
         } else {
             src->pushRotateZoom(
                 render_surface,
@@ -792,7 +800,7 @@ static esp_err_t lgfx_push_rotate_zoom_locked_impl(
             angle,
             zoom_x,
             zoom_y,
-            static_cast<uint32_t>(transparent_value));
+            transparent_rgb888_or_index(transparent_is_index, transparent_value));
     } else {
         src->pushRotateZoom(
             dst_spr,
