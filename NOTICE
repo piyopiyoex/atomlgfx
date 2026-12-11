@@ -1,0 +1,9 @@
+Third-party notices
+
+This repository uses LovyanGFX as a Git submodule at `native/third_party/LovyanGFX`. The submodule retains its upstream license texts and notices. The source set used by this project includes LovyanGFX core components, efont data, and Japanese font data; consult the upstream `license.txt`, `src/lgfx/Fonts/efont/COPYRIGHT.txt`, and IPA Font License file in the submodule for their respective terms.
+
+The native MovingIcons demo and the `alert`, `close`, and `info` icon assets are derived from the LovyanGFX MovingIcons example. Copyright 2020 lovyan03. These files are identified as BSD-2-Clause in `REUSE.toml`.
+
+The generated Japanese font subset retains the IPA Font License and attribution to its upstream font and generator projects. See the SPDX metadata on `native/src/device/fonts/generated/ui_font_ja_16_min.cpp` and `LICENSES/IPA.txt`.
+
+This file is informational. Per-file SPDX metadata and the corresponding texts in `LICENSES/` determine the applicable terms.

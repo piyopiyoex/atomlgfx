@@ -1,5 +1,7 @@
 # atomlgfx
 
+[![REUSE status](https://api.reuse.software/badge/github.com/piyopiyoex/atomlgfx)](https://api.reuse.software/info/github.com/piyopiyoex/atomlgfx)
+
 ESP32 上の AtomVM から [LovyanGFX](https://github.com/lovyan03/LovyanGFX) を使って LCD に描画する Elixir ライブラリです。文字・図形・画像・スプライト・タッチ入力を扱えます。
 
 ![AtomLGFX を使った LCD デモ](https://github.com/user-attachments/assets/f2e5db7d-2a52-4fb7-b34b-e3689d4b3f2a)
@@ -80,4 +82,7 @@ Hex は Elixir API を配布します。カスタム AtomVM ファームウェ�
 
 ## ライセンス
 
-Apache-2.0
+- First-party source code: Apache-2.0.
+- Documentation and project-created visual material: CC-BY-4.0.
+- Trivial configuration: CC0-1.0.
+- Third-party components retain their original licenses and notices. See `LICENSES/`, `NOTICE`, and `REUSE.toml`.

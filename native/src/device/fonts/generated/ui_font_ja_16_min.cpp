@@ -1,6 +1,6 @@
 /*
  * SPDX-FileCopyrightText: 2020 lovyan03 (https://github.com/lovyan03)
- * SPDX-FileCopyrightText: 2026 Masatoshi Nishiguchi
+ * SPDX-FileCopyrightText: 2026 piyopiyo.ex contributors
  * SPDX-FileCopyrightText: lgfxFontSubsetGenerator contributors (https://github.com/yamamaya/lgfxFontSubsetGenerator)
  *
  * SPDX-License-Identifier: IPA

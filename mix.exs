@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Masatoshi Nishiguchi
+# SPDX-FileCopyrightText: 2026 piyopiyo.ex contributors
 #
 # SPDX-License-Identifier: Apache-2.0
 
@@ -42,7 +42,7 @@ defmodule AtomLGFX.MixProject do
   defp package do
     [
       name: "atomlgfx",
-      licenses: ["Apache-2.0"],
+      licenses: ["Apache-2.0", "CC-BY-4.0"],
       # Hex には Elixir API と利用ガイドを含め、NIF は同じタグから構築する。
       files: [
         "lib",
@@ -59,7 +59,9 @@ defmodule AtomLGFX.MixProject do
         "docs/font-coverage.md",
         "docs/font-coverage.txt",
         "docs/visual-extended.md",
-        "LICENSES"
+        "LICENSES",
+        "NOTICE",
+        "REUSE.toml"
       ],
       links: %{
         "GitHub" => @source_url
