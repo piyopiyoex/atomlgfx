@@ -38,13 +38,13 @@ tag="v$version"
 mix_version=$(sed -n 's/^[[:space:]]*@version[[:space:]]*"\([^"]*\)".*/\1/p' mix.exs | head -n 1)
 [ "$mix_version" = "$version" ] || fail "mix.exs のバージョンは '$mix_version' です（指定: '$version'）"
 
-grep -Fqx "## $version" CHANGELOG.md || fail "CHANGELOG.md に '## $version' の見出しがありません"
+grep -Fqx "## $version" CHANGELOG.md || grep -Eq "^## $tag - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md || fail "CHANGELOG.md に '## $version' または '## $tag - YYYY-MM-DD' の見出しがありません"
 
 render_notes() {
     awk -v version="$version" '
         /^## / {
             if (found) exit
-            if ($0 == "## " version) found = 1
+            if ($0 == "## " version || $2 == ("v" version)) found = 1
             next
         }
         found { print }
@@ -127,5 +127,5 @@ notes=$(mktemp)
 trap 'rm -f "$notes"' EXIT HUP INT TERM
 render_notes > "$notes"
 gh release create "$tag" --repo "$repo" --verify-tag \
-    --title "AtomLGFX $tag" --notes-file "$notes"
+    --title "$tag" --notes-file "$notes"
 printf '公開しました: https://github.com/%s/releases/tag/%s\n' "$repo" "$tag"
