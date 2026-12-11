@@ -2,6 +2,8 @@
 
 対象: 共通 API 整合化の未リリース変更（[PR #25](https://github.com/piyopiyoex/atomlgfx/pull/25)）。既存の v0.2.0 に新 API がすべて含まれるという意味ではありません。共通仕様は [api-compatibility.md](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-compatibility.md)、検証状況は [ロードマップ](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-alignment-roadmap.md) を参照してください。
 
+共通 API を初めて使う場合は、先に [共通 API ガイド](common-api-guide.md) を読んでください。この文書は既存コードを新しい facade へ移行するときの差分を説明します。
+
 ## AtomLGFX 固有の移行
 
 最初に対応する AtomVM + NIF ファームウェアと Elixir アプリ（AVM）を同じ版から構築してください。既存の内部 opcode 0xF0〜0xF2 は維持し、0xF3〜0xF6 と共通 NIF 入口を追加しています。古い firmware に新しい AVM だけを書き込まないでください。
