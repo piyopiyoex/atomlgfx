@@ -48,7 +48,7 @@ git submodule update --init --recursive
 実行時設定の例（GPIO は現在の構築時設定を使用）:
 
 ```elixir
-:ok = AtomLGFX.LGFX.init(panel_driver: :ili9488, width: 320, height: 480)
+:ok = AtomLGFX.init(panel_driver: :ili9488, width: 320, height: 480)
 ```
 
 構築時の LCD CS を変更する例:
