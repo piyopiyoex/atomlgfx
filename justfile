@@ -2,88 +2,148 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-# Optional shortcuts for building AtomLGFX firmware and flashing the Elixir demo.
-# The source of truth remains scripts/atomvm_esp32.exs and Mix/ExAtomVM.
+# 開発時の補助コマンド。実際の構築・書き込みは tools/ と Mix / ExAtomVM が行う。
 set shell := ["sh", "-eu", "-c"]
+set positional-arguments
 
-target := env_var_or_default("ATOMLGFX_TARGET", "esp32s3")
-port := env_var_or_default("ATOMLGFX_PORT", "/dev/ttyACM0")
+export lgfx_target := env_var_or_default("ATOMLGFX_TARGET", "esp32s3")
+export lgfx_port := env_var_or_default("ATOMLGFX_PORT", "/dev/ttyACM0")
+example := "examples/elixir"
+hello := "examples/hello_world"
 
+# 利用可能なコマンドの一覧を表示する。
 @default:
     just --list
 
-# Fetch the pinned LovyanGFX submodule (does not build or flash).
+# LovyanGFX の固定 submodule と Mix の依存関係を取得する（構築・書き込みなし）。
 @setup:
     git submodule sync --recursive
     git submodule update --init --recursive
+    mix deps.get
+    cd {{ example }} && mix deps.get
+    cd {{ hello }} && mix deps.get
 
-# Inspect the ESP-IDF/EIM, AtomVM, target, and component configuration.
-@info:
-    elixir scripts/atomvm_esp32.exs info --target {{ target }} --component ./native
+# ライブラリと例示アプリのコードを整形する。
+@format:
+    mix format
+    cd {{ example }} && mix format
+    cd {{ hello }} && mix format mix.exs 'lib/*.ex'
 
-# Build AtomVM firmware with the native AtomLGFX NIF; do not flash.
-@build-firmware:
-    elixir scripts/atomvm_esp32.exs build --target {{ target }} --component ./native
-
-# Build and flash custom AtomVM firmware (overwrites existing firmware).
-@install-firmware:
-    elixir scripts/atomvm_esp32.exs install --target {{ target }} --component ./native --port {{ port }}
-
-# Flash already-built AtomVM firmware (no rebuild).
-@flash-firmware:
-    elixir scripts/atomvm_esp32.exs flash --target {{ target }} --port {{ port }}
-
-# Create a distributable custom AtomVM image.
-@build-image:
-    elixir scripts/atomvm_esp32.exs mkimage --target {{ target }} --component ./native --out-dir ./build/atomvm-images
-
-# Show the native component symlink in the AtomVM source tree.
-@component-status:
-    elixir scripts/atomvm_esp32.exs component-status --component ./native
-
-# Fetch dependencies of the bundled Elixir example application.
-@app-deps:
-    cd examples/elixir && mix deps.get
-
-# 既存デモの AVM を生成する。ESP32 には書き込まない。
-@build-app mode="nif":
-    cd examples/elixir && mix deps.get && mix clean && SAMPLE_APP_MODE={{ mode }} mix atomvm.packbeam && test -s sample_app.avm
-
-# カスタムファームウェアが入った ESP32 に Hello World を書き込む。
-@hello:
-    cd examples/hello_world && mix deps.get && mix atomvm.esp32.flash --port {{ port }}
-
-# Flash only the Elixir application (.avm); requires custom firmware first.
-# Cleaning is intentional: SAMPLE_APP_MODE is a compile-time choice.
-@flash-app mode="nif":
-    cd examples/elixir && mix deps.get && mix clean && SAMPLE_APP_MODE={{ mode }} mix atomvm.esp32.flash --port {{ port }}
-
-# Open the ESP32 serial monitor (requires tio).
-@monitor:
-    tio -b 115200 {{ port }}
-
-# Run local Elixir tests (does not compile ESP-IDF or check real hardware).
+# ホスト側の ExUnit テストを実行する（実機不要）。
 @test:
     mix test
 
-# Check Elixir formatting, compilation, tests and generated protocol docs.
-@check:
+# ライブラリの依存関係・整形・コンパイル・テストを確認する。
+@check-library:
     mix deps.get
     mix format --check-formatted
     mix compile --warnings-as-errors
     mix test
-    elixir scripts/sync_lgfx_protocol_doc.exs --check
-    cd examples/elixir && mix deps.get && mix format --check-formatted && mix compile --warnings-as-errors
+
+# 生成されたプロトコル定義と文書が最新か確認する。
+@check-protocol:
+    elixir tools/sync_lgfx_protocol_doc.exs --check
+
+# プロトコル定義と文書を再生成する。
+@sync-protocol:
+    elixir tools/sync_lgfx_protocol_doc.exs
+
+# 例示アプリの整形・コンパイルを確認する（書き込みなし）。
+@check-examples:
+    cd {{ example }} && mix deps.get && mix format --check-formatted && mix compile --warnings-as-errors
+    cd {{ hello }} && mix deps.get && mix format --check-formatted mix.exs 'lib/*.ex' && mix compile --warnings-as-errors
+
+# 既知の AtomVM 未対応関数への BEAM 外部参照を検査する。
+@check-atomvm-imports:
+    mix run --no-start tools/check_atomvm_imports.exs
+
+# 警告なしで HexDocs を生成する。
+@docs:
+    mix docs --warnings-as-errors
+
+# 日本語フォントの最小保証文字集合を検証する（実機・追加依存不要）。
+@check-fonts:
+    elixir tools/check_fonts.exs
+
+# Nerves 側のフォントと基準集合を照合する。
+@check-fonts-cross nerves_root="../lovyangfx_elixir":
+    elixir tools/check_fonts.exs --nerves-root "$1"
+
+# 一括品質チェックを行う（ESP-IDF・実機不要）。
+@check: check-library check-protocol check-examples check-atomvm-imports check-fonts docs
+    git diff --check
+    git diff --cached --check
+
+# REUSE のライセンス情報を検査する（reuse が必要）。
+@check-license:
+    reuse lint --plain
+
+# native の配置・CMake 構成をホストで確認する（setup と CMake が必要）。
+@check-native:
+    test -f native/third_party/LovyanGFX/src/LovyanGFX.hpp
+    elixir tools/atomvm_esp32.exs --help
+    sh native/test/component_links.sh
+    cmake -S native/test/component_config -B tmp/host-check/component
+    cmake -S native/test/lovyangfx_build -B tmp/host-check/legacy -DLGFX_PORT_FORCE_LEGACY_I2C=ON -DLGFX_PORT_ENABLE_TOUCH=ON
+    cmake -S native/test/lovyangfx_build -B tmp/host-check/native -DLGFX_PORT_FORCE_LEGACY_I2C=OFF -DLGFX_PORT_ENABLE_TOUCH=OFF -DLGFX_PORT_DISABLE_SPI_SCT=ON
+
+# ESP-IDF / EIM、AtomVM、対象チップ、コンポーネントの設定を表示する。
+@info *args:
+    elixir tools/atomvm_esp32.exs info --target "$lgfx_target" --component ./native "$@"
+
+# カスタム AtomVM firmware を構築する（書き込みなし）。追加オプションを指定できる。
+@build-firmware *args:
+    elixir tools/atomvm_esp32.exs build --target "$lgfx_target" --component ./native "$@"
+
+# カスタム firmware を構築して書き込む（既存 firmware を上書き）。
+@install-firmware *args:
+    elixir tools/atomvm_esp32.exs install --target "$lgfx_target" --component ./native --port "$lgfx_port" "$@"
+
+# 構築済み firmware を書き込む（再構築なし）。
+@flash-firmware *args:
+    elixir tools/atomvm_esp32.exs flash --target "$lgfx_target" --port "$lgfx_port" "$@"
+
+# 配布用のカスタム AtomVM イメージを生成する。
+@build-image *args:
+    elixir tools/atomvm_esp32.exs mkimage --target "$lgfx_target" --component ./native --out-dir ./build/atomvm-images "$@"
+
+# AtomVM checkout 内の native コンポーネントのリンク状態を表示する。
+@component-status:
+    elixir tools/atomvm_esp32.exs component-status --component ./native
+
+# 例示アプリの依存関係を取得する。
+@app-deps:
+    cd {{ example }} && mix deps.get
+
+# 例示アプリの AVM を生成する（書き込みなし）。
+@build-app mode="nif":
+    cd {{ example }} && mix deps.get && mix clean && SAMPLE_APP_MODE="$1" mix atomvm.packbeam && test -s sample_app.avm
+
+# Hello World の AVM を生成する（書き込みなし）。
+@build-hello:
+    cd {{ hello }} && mix deps.get && mix atomvm.packbeam && test -s hello_world.avm
+
+# カスタム firmware が入った ESP32 に Hello World を書き込む。
+@hello:
+    cd {{ hello }} && mix deps.get && mix atomvm.esp32.flash --port "$lgfx_port"
+
+# 例示アプリだけを書き込む。モードはコンパイル時に選ぶため clean する。
+@flash-app mode="nif":
+    cd {{ example }} && mix deps.get && mix clean && SAMPLE_APP_MODE="$1" mix atomvm.esp32.flash --port "$lgfx_port"
+
+# ESP32 のシリアルモニターを開く（tio が必要）。
+@monitor:
+    tio -b 115200 "$lgfx_port"
 
 # CHANGELOG.md からリリースノートを表示する（タグや Release は変更しない）。
 @release-notes version:
-    sh scripts/release_github.sh notes "{{ version }}"
+    sh tools/release_github.sh notes "$1"
 
 # バージョン、作業ツリー、Git タグ、GitHub、Hex の状態を確認する。
 @release-check version:
-    sh scripts/release_github.sh check "{{ version }}"
+    sh tools/release_github.sh check "$1"
 
 # 確認後、注釈付き Git タグを作成・push し、GitHub Release を公開する。
 # Hex への公開は別途手動で行う。
 @release-github version:
-    sh scripts/release_github.sh publish "{{ version }}"
+    sh tools/release_github.sh publish "$1"

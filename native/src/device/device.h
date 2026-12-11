@@ -279,6 +279,10 @@ esp_err_t lgfx_device_init_with_open_config(
     const lgfx_open_config_overrides_t *overrides,
     const void *owner_token);
 
+esp_err_t lgfx_device_init_once(
+    const lgfx_open_config_overrides_t *overrides, const void *owner_token, bool *already_initialized);
+esp_err_t lgfx_device_get_rotation(uint8_t *out_rotation);
+
 esp_err_t lgfx_device_close_for_owner(const void *owner_token);
 bool lgfx_device_is_ready_for_owner(const void *owner_token);
 esp_err_t lgfx_device_reinit_bus_for_owner(const void *owner_token);

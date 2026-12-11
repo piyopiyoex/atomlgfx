@@ -8,25 +8,25 @@
 リポジトリのルートで実行します。
 
 ```bash
+just format
 just check
-mix docs --warnings-as-errors
+just check-license
 mix hex.build --unpack --output /tmp/atomlgfx-package
-reuse lint --plain
 ```
 
-`just check` は整形、コンパイル、テスト、生成された操作参照、例示アプリを検査します。
+`just check` は整形、コンパイル、テスト、生成された操作参照、例示アプリ、既知の AtomVM 未対応関数への外部参照、HexDocs、Git 差分を検査します。
+`just check-library`、`just check-protocol`、`just check-examples`、`just check-atomvm-imports`、`just docs` で個別に確認できます。
+外部参照の検査は `e2cacc99` で確認した未対応関数の再混入を防ぐものであり、AtomVM の全機能の互換性を保証するものではありません。
 ホストの BEAM には LCD 用 NIF がないため、実機の描画は次の手順で確認します。
-操作定義を変えた場合は、先に `elixir scripts/sync_lgfx_protocol_doc.exs` で生成物を更新してください。
+操作定義を変えた場合は、先に `elixir tools/sync_lgfx_protocol_doc.exs` で生成物を更新してください。
 
 ## ネイティブ配置をホストで確認する
 
 ESP-IDF と実機なしで、コンポーネント登録先と CMake の参照パスを検査できます。
 
 ```sh
-sh native/test/component_links.sh
-cmake -S native/test/component_config -B /tmp/lgfx-component
-cmake -S native/test/lovyangfx_build -B /tmp/lgfx-legacy -DLGFX_PORT_FORCE_LEGACY_I2C=ON -DLGFX_PORT_ENABLE_TOUCH=ON
-cmake -S native/test/lovyangfx_build -B /tmp/lgfx-native -DLGFX_PORT_FORCE_LEGACY_I2C=OFF -DLGFX_PORT_ENABLE_TOUCH=OFF -DLGFX_PORT_DISABLE_SPI_SCT=ON
+just setup
+just check-native
 ```
 
 CMake は configure のみです。ESP-IDF の登録 API を代替してパスを検査するため、ファームウェアのコンパイルや実機動作を保証するものではありません。

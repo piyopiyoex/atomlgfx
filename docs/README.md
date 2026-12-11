@@ -7,6 +7,13 @@
 3. [Elixir パッケージ](elixir-package.md): 自分のアプリから文字や図形を描く
 4. [対応環境](compatibility.md): 使用する基板と確認済みの機能を調べる
 
+## 共通 API
+
+- [共通 API ガイド](common-api-guide.md): facade、render、色、スプライト、フォント、画像転送を順に学ぶ
+- [共通 API 仕様](api-compatibility.md): 全命令・入力範囲・エラー契約の参照
+- [移行ガイド](migration-guide.md): 既存 AtomLGFX API からの変更点
+- [整合化ロードマップ](api-alignment-roadmap.md): 検証済み範囲と後続課題
+
 ## 必要に応じて読む
 
 | 目的 | 文書 |
@@ -22,6 +29,7 @@
 - [構成](architecture.md): NIF と装置層の責務、ハンドルとメモリーの扱い
 - [操作契約](protocol.md) / [操作参照](protocol-reference.md): ネイティブ境界の形式と検証規則
 - [検証手順](testing.md) / [実機の確認結果](validation.md): 変更後の検査と確認済みの範囲
+- [ADR](adr/README.md): 共通 API とリポジトリ構成の設計判断
 - [ADR 0001: リポジトリ構成](adr/0001-elixir-first-repository-structure.md): 配置と責務の設計判断
 - [作業記録](worklog/README.md): 実装・検証の経緯と未確認事項
 - [ロードマップ](roadmap.md): 開発環境と文書構成の改善計画

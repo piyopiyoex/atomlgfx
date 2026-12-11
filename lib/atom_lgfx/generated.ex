@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-# このファイルは scripts/sync_lgfx_protocol_doc.exs により生成される。
+# このファイルは tools/sync_lgfx_protocol_doc.exs により生成される。
 # 変更する場合は native/include/atom_lgfx/ops.def を編集する。
 
 defmodule AtomLGFX.Generated do

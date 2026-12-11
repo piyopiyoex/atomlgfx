@@ -11,7 +11,7 @@ mode=${1:-}
 version=${2:-}
 
 usage() {
-    printf '使い方: sh scripts/release_github.sh {notes|check|publish} VERSION\n' >&2
+    printf '使い方: sh tools/release_github.sh {notes|check|publish} VERSION\n' >&2
     exit 2
 }
 

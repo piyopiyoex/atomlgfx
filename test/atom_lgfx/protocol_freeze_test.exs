@@ -120,7 +120,11 @@ defmodule AtomLGFX.ProtocolFreezeTest do
   @binary_batch_render_private_ops %{
     target: 0xF0,
     color_mode: 0xF1,
-    push_sprite_transparent: 0xF2
+    push_sprite_transparent: 0xF2,
+    set_font: 0xF3,
+    create_sprite: 0xF4,
+    delete_sprite: 0xF5,
+    push_rgb565: 0xF6
   }
 
   @binary_batch_render_extended_ops %{}

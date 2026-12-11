@@ -246,6 +246,30 @@ esp_err_t lgfx_dev::push_image_rgb565_strided_locked(
         pixels_len);
 }
 
+esp_err_t lgfx_dev::push_rgb565_common_locked(
+    uint8_t target, int16_t x, int16_t y, uint16_t w, uint16_t h,
+    const uint8_t *pixels, size_t len)
+{
+    auto *gfx = lgfx_dev::resolve_render_target_locked(target);
+    if (!gfx) return ESP_ERR_NOT_FOUND;
+    if (!pixels || w == 0 || h == 0 || uint64_t(w) * h * 2u != len) {
+        return ESP_ERR_INVALID_SIZE;
+    }
+
+    // Typed RGB565 pixels avoid the legacy raw uint16_t swapBytes convention.
+    auto *rowbuf = new (std::nothrow) lgfx::rgb565_t[w];
+    if (!rowbuf) return ESP_ERR_NO_MEM;
+    for (uint16_t row = 0; row < h; ++row) {
+        for (uint16_t col = 0; col < w; ++col) {
+            rowbuf[col] = lgfx::rgb565_t(le16_at(pixels + (size_t(row) * w + col) * 2u));
+        }
+        gfx->pushImage(int32_t(x), int32_t(y) + row, w, 1, rowbuf);
+        gfx->waitDMA();
+    }
+    delete[] rowbuf;
+    return ESP_OK;
+}
+
 extern "C" esp_err_t lgfx_device_push_image_rgb565_strided(
     uint8_t target,
     int16_t x,

@@ -1035,12 +1035,93 @@ static term lgfx_nif_batch_2(Context *ctx, int argc, term argv[])
 
 #include "atom_lgfx/nif_dispatch.inc"
 
+static term lgfx_nif_init_once_1(Context *ctx, int argc, term argv[])
+{
+    if (argc != 1) return lgfx_nif_badarg(ctx);
+    lgfx_open_config_overrides_t config = { 0 };
+    const char *detail = NULL;
+    if (!lgfx_parse_open_config_opts(ctx->global, argv[0], &config, &detail)) {
+        return lgfx_nif_badarg(ctx);
+    }
+    bool already = false;
+    esp_err_t err = lgfx_device_init_once(&config, &lgfx_nif_owner_token, &already);
+    if (already) {
+        return lgfx_nif_error(ctx, lgfx_nif_atom(ctx, ATOM_STR("\x13", "already_initialized")));
+    }
+    return lgfx_nif_esp_result(ctx, err);
+}
+
+static term lgfx_nif_initialized_0(Context *ctx, int argc, term argv[])
+{
+    (void) argv;
+    if (argc != 0) return lgfx_nif_badarg(ctx);
+    return term_from_atom_index(lgfx_device_is_ready_for_owner(&lgfx_nif_owner_token)
+        ? TRUE_ATOM_INDEX : FALSE_ATOM_INDEX);
+}
+
+static term lgfx_nif_rotation_0(Context *ctx, int argc, term argv[])
+{
+    (void) argv;
+    if (argc != 0) return lgfx_nif_badarg(ctx);
+    uint8_t rotation = 0;
+    esp_err_t err = lgfx_device_get_rotation(&rotation);
+    if (err != ESP_OK) return lgfx_nif_esp_result(ctx, err);
+    return term_from_int((avm_int_t) rotation);
+}
+
+static term lgfx_nif_render_common_1(Context *ctx, int argc, term argv[])
+{
+    const uint8_t *bytes = NULL;
+    size_t len = 0;
+    if (argc != 1 || !lgfx_nif_term_to_binary(argv[0], &bytes, &len)) {
+        return lgfx_nif_badarg(ctx);
+    }
+    uint8_t missing = 0;
+    esp_err_t err = lgfx_render_batch_dispatch_run_common(bytes, len, &missing);
+    if (missing != 0) {
+        term tag;
+        term value = term_from_int((avm_int_t) missing);
+        switch (err) {
+            case ESP_ERR_NOT_FOUND:
+                tag = lgfx_nif_atom(ctx, ATOM_STR("\x10", "sprite_not_found"));
+                break;
+            case ESP_ERR_INVALID_STATE:
+                tag = lgfx_nif_atom(ctx, ATOM_STR("\x15", "sprite_already_exists"));
+                break;
+            case ESP_ERR_INVALID_ARG:
+                tag = lgfx_nif_atom(ctx, ATOM_STR("\x0D", "sprite_in_use"));
+                break;
+            case ESP_ERR_NOT_SUPPORTED:
+                tag = lgfx_nif_atom(ctx, ATOM_STR("\x10", "unsupported_font"));
+                value = lgfx_nif_atom(ctx, ATOM_STR("\x02", "jp"));
+                break;
+            default:
+                return lgfx_nif_esp_result(ctx, err);
+        }
+        if (UNLIKELY(memory_ensure_free(ctx, TUPLE_SIZE(2) + TUPLE_SIZE(2)) != MEMORY_GC_OK)) {
+            RAISE_ERROR(OUT_OF_MEMORY_ATOM);
+        }
+        term reason = term_alloc_tuple(2, &ctx->heap);
+        term_put_tuple_element(reason, 0, tag);
+        term_put_tuple_element(reason, 1, value);
+        term result = term_alloc_tuple(2, &ctx->heap);
+        term_put_tuple_element(result, 0, term_from_atom_index(ERROR_ATOM_INDEX));
+        term_put_tuple_element(result, 1, reason);
+        return result;
+    }
+    return lgfx_nif_esp_result(ctx, err);
+}
+
 #define LGFX_NIF_ENTRY(name, function_name)           \
     static const struct Nif name = {                  \
         .base.type = NIFFunctionType,                 \
         .nif_ptr = function_name                      \
     }
 
+LGFX_NIF_ENTRY(lgfx_nif_render_common_1_entry, lgfx_nif_render_common_1);
+LGFX_NIF_ENTRY(lgfx_nif_init_once_1_entry, lgfx_nif_init_once_1);
+LGFX_NIF_ENTRY(lgfx_nif_initialized_0_entry, lgfx_nif_initialized_0);
+LGFX_NIF_ENTRY(lgfx_nif_rotation_0_entry, lgfx_nif_rotation_0);
 LGFX_NIF_ENTRY(lgfx_nif_init_0_entry, lgfx_nif_init_0);
 LGFX_NIF_ENTRY(lgfx_nif_init_1_entry, lgfx_nif_init_1);
 LGFX_NIF_ENTRY(lgfx_nif_call_4_entry, lgfx_nif_call_4);
@@ -1094,6 +1175,10 @@ LGFX_NIF_ENTRY(lgfx_nif_moving_icons_stats_0_entry, lgfx_nif_moving_icons_stats_
 
 const struct Nif *atom_lgfx_native_get_nif(const char *nifname)
 {
+    LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:render_common/1", lgfx_nif_render_common_1_entry);
+    LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:init_once/1", lgfx_nif_init_once_1_entry);
+    LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:initialized?/0", lgfx_nif_initialized_0_entry);
+    LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:rotation/0", lgfx_nif_rotation_0_entry);
     LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:init/0", lgfx_nif_init_0_entry);
     LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:init/1", lgfx_nif_init_1_entry);
     LGFX_NIF_LOOKUP("Elixir.AtomLGFX.Native:call/4", lgfx_nif_call_4_entry);

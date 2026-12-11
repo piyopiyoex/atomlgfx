@@ -444,15 +444,15 @@ defmodule AtomLGFX.BinaryBatch.Diagnostics do
     op = Map.fetch!(command, :op)
 
     summary
-    |> Map.update!(:command_count, &(&1 + 1))
-    |> Map.update!(:ops, &increment_count(&1, op))
+    |> update_existing(:command_count, &(&1 + 1))
+    |> update_existing(:ops, &increment_count(&1, op))
     |> accumulate_render_private_count(command)
     |> accumulate_summary_category(command)
   end
 
   defp accumulate_render_private_count(summary, %{opcode: opcode}) do
-    if opcode in render_private_opcode_values() do
-      Map.update!(summary, :render_private_count, &(&1 + 1))
+    if render_private_opcode_name(opcode) != nil do
+      update_existing(summary, :render_private_count, &(&1 + 1))
     else
       summary
     end
@@ -460,13 +460,8 @@ defmodule AtomLGFX.BinaryBatch.Diagnostics do
 
   defp accumulate_render_private_count(summary, _command), do: summary
 
-  defp render_private_opcode_values do
-    Codec.__render_private_opcodes__()
-    |> Keyword.values()
-  end
-
   defp accumulate_dynamic_payload_bytes(summary, bytes) when is_integer(bytes) and bytes >= 0 do
-    Map.update!(summary, :dynamic_payload_bytes, &(&1 + bytes))
+    update_existing(summary, :dynamic_payload_bytes, &(&1 + bytes))
   end
 
   defp accumulate_packed_list(summary, instance_count, record_size)
@@ -475,9 +470,9 @@ defmodule AtomLGFX.BinaryBatch.Diagnostics do
     record_bytes = instance_count * record_size
 
     summary
-    |> Map.update!(:packed_list_count, &(&1 + 1))
-    |> Map.update!(:packed_list_instance_count, &(&1 + instance_count))
-    |> Map.update!(:packed_list_record_bytes, &(&1 + record_bytes))
+    |> update_existing(:packed_list_count, &(&1 + 1))
+    |> update_existing(:packed_list_instance_count, &(&1 + instance_count))
+    |> update_existing(:packed_list_record_bytes, &(&1 + record_bytes))
     |> accumulate_dynamic_payload_bytes(record_bytes)
   end
 
@@ -503,18 +498,18 @@ defmodule AtomLGFX.BinaryBatch.Diagnostics do
               :draw_triangle,
               :fill_triangle
             ] do
-    Map.update!(summary, :scalar_count, &(&1 + 1))
+    update_existing(summary, :scalar_count, &(&1 + 1))
   end
 
   defp accumulate_summary_category(summary, %{op: op})
        when op in [:set_clip_rect, :clear_clip_rect] do
-    Map.update!(summary, :clip_count, &(&1 + 1))
+    update_existing(summary, :clip_count, &(&1 + 1))
   end
 
   defp accumulate_summary_category(summary, %{op: op, text_len: text_len})
        when op in [:draw_string, :print, :println] do
     summary
-    |> Map.update!(:text_count, &(&1 + 1))
+    |> update_existing(:text_count, &(&1 + 1))
     |> accumulate_dynamic_payload_bytes(text_len)
   end
 
@@ -527,39 +522,39 @@ defmodule AtomLGFX.BinaryBatch.Diagnostics do
               :set_cursor,
               :set_text_color
             ] do
-    Map.update!(summary, :text_count, &(&1 + 1))
+    update_existing(summary, :text_count, &(&1 + 1))
   end
 
   defp accumulate_summary_category(summary, %{op: op})
        when op in [:set_palette_color, :set_pivot] do
-    Map.update!(summary, :sprite_state_count, &(&1 + 1))
+    update_existing(summary, :sprite_state_count, &(&1 + 1))
   end
 
   defp accumulate_summary_category(summary, %{op: :push_sprite}) do
-    Map.update!(summary, :sprite_push_count, &(&1 + 1))
+    update_existing(summary, :sprite_push_count, &(&1 + 1))
   end
 
   defp accumulate_summary_category(summary, %{op: :push_rotate_zoom}) do
     summary
-    |> Map.update!(:push_rotate_zoom_count, &(&1 + 1))
-    |> Map.update!(:sprite_push_count, &(&1 + 1))
+    |> update_existing(:push_rotate_zoom_count, &(&1 + 1))
+    |> update_existing(:sprite_push_count, &(&1 + 1))
   end
 
   defp accumulate_summary_category(summary, %{op: :push_rotate_zoom_list, instances: instances}) do
     instance_count = length(instances)
 
     summary
-    |> Map.update!(:push_rotate_zoom_list_count, &(&1 + 1))
-    |> Map.update!(:push_rotate_zoom_instance_count, &(&1 + instance_count))
+    |> update_existing(:push_rotate_zoom_list_count, &(&1 + 1))
+    |> update_existing(:push_rotate_zoom_instance_count, &(&1 + instance_count))
     |> accumulate_packed_list(instance_count, @push_rotate_zoom_list_record_size)
   end
 
   defp accumulate_summary_category(summary, %{op: :display}) do
-    Map.update!(summary, :display_count, &(&1 + 1))
+    update_existing(summary, :display_count, &(&1 + 1))
   end
 
   defp accumulate_summary_category(summary, %{op: :target}) do
-    Map.update!(summary, :target_count, &(&1 + 1))
+    update_existing(summary, :target_count, &(&1 + 1))
   end
 
   defp accumulate_summary_category(summary, _command), do: summary
@@ -622,7 +617,12 @@ defmodule AtomLGFX.BinaryBatch.Diagnostics do
     find_render_private_opcode_name(rest, opcode)
   end
 
+  # AtomVM の標準ライブラリで利用できる操作だけで集計する。
+  defp update_existing(map, key, fun) do
+    Map.put(map, key, fun.(Map.fetch!(map, key)))
+  end
+
   defp increment_count(counts, key) do
-    Map.update(counts, key, 1, &(&1 + 1))
+    Map.put(counts, key, Map.get(counts, key, 0) + 1)
   end
 end

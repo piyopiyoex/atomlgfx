@@ -36,6 +36,12 @@ defmodule SampleApp do
     :sprites,
     :sprite_protocol,
     :touch_calibrate,
+    :common_drawing,
+    :common_contract,
+    :common_font_off,
+    :common_visual,
+    :common_visual_extended,
+    :fast_list_visual,
     :all
   ]
 
@@ -77,6 +83,86 @@ defmodule SampleApp do
 
   def start(:nif, []) do
     NifSmoke.run()
+  end
+
+  def start(:common_contract, open_options) when is_list(open_options) do
+    SampleApp.CommonContract.run(open_options)
+  end
+
+  # Dedicated regression for a firmware built with Japanese fonts disabled.
+  def start(:common_font_off, open_options) when is_list(open_options) do
+    alias AtomLGFX, as: LGFX
+
+    :ok = LGFX.init(open_options)
+
+    try do
+      :ok = LGFX.render([{:set_font, :ascii}, {:fill_screen, :black}])
+      result = LGFX.render([{:set_font, :jp}], display: false)
+      IO.puts("common_font_off jp=#{inspect(result)}")
+      {:error, {:unsupported_font, :jp}} = result
+
+      :ok =
+        LGFX.render([
+          {:set_font, :ascii},
+          {:set_text_size, 2},
+          {:set_text_color, :white},
+          {:set_text_datum, :top_left},
+          {:draw_string, "JP disabled: ASCII OK", 8, 8}
+        ])
+
+      IO.puts("common_font_off ascii ok")
+      Process.sleep(5000)
+      IO.puts("common_font_off ok")
+      :ok
+    after
+      :ok = LGFX.close()
+      IO.puts("common_font_off cleanup=:ok")
+    end
+  end
+
+  def start(:common_visual, open_options) when is_list(open_options) do
+    SampleApp.CommonVisual.run(open_options)
+  end
+
+  def start(:common_visual_extended, open_options) when is_list(open_options) do
+    SampleApp.ExtendedRunner.run(open_options)
+  end
+
+  # 共通 facade だけを使用し、従来のハンドル付きデモとは分離する。
+  def start(:common_drawing, open_options) when is_list(open_options) do
+    IO.puts("common_drawing start")
+    IO.puts("common_drawing initializing")
+
+    case AtomLGFX.init(open_options) do
+      :ok ->
+        IO.puts("common_drawing initialized")
+
+        try do
+          with width when is_integer(width) <- AtomLGFX.width(),
+               height when is_integer(height) <- AtomLGFX.height(),
+               :ok <- log_info("common_drawing viewport=#{width}x#{height}"),
+               {:ok, commands} <- SampleApp.CommonDrawing.commands(width, height),
+               :ok <- log_info("common_drawing rendering"),
+               :ok <- AtomLGFX.render(commands) do
+            IO.puts("common_drawing ok")
+
+            # 静止画を目視できるよう、終了指示まで画面を保持する。
+            receive do
+              :stop -> :ok
+            end
+          else
+            other ->
+              IO.puts("common_drawing failed: #{inspect(other)}")
+              other
+          end
+        after
+          IO.puts("common_drawing close=#{inspect(AtomLGFX.close())}")
+        end
+
+      other ->
+        IO.puts("common_drawing init failed: #{inspect(other)}")
+        other
+    end
   end
 
   def start(mode, open_options) when is_atom(mode) and is_list(open_options) do
@@ -177,6 +263,12 @@ defmodule SampleApp do
   defp run_mode(handle, :sprite_protocol) do
     with_boot(handle, fn ->
       step("sprite_protocol_smoke", SpriteProtocolSmoke.run(handle))
+    end)
+  end
+
+  defp run_mode(handle, :fast_list_visual) do
+    with_boot_dims(handle, fn w, h ->
+      step("fast_list_visual", SampleApp.FastListVisual.run(handle, w, h))
     end)
   end
 

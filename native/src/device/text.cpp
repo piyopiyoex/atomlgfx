@@ -224,6 +224,15 @@ esp_err_t lgfx_dev::set_text_size_locked(uint8_t target, float scale_x, float sc
 
 esp_err_t lgfx_dev::set_text_datum_locked(uint8_t target, uint8_t datum)
 {
+    switch (datum) {
+        case 0: case 1: case 2:
+        case 4: case 5: case 6:
+        case 8: case 9: case 10:
+        case 16: case 17: case 18:
+            break;
+        default:
+            return ESP_ERR_INVALID_ARG;
+    }
     return lgfx_dev::with_render_target_locked(target, [&](lgfx::LGFXBase *gfx) {
         gfx->setTextDatum((textdatum_t) datum);
     });
@@ -233,6 +242,30 @@ esp_err_t lgfx_dev::set_text_wrap_locked(uint8_t target, bool wrap_x, bool wrap_
 {
     return lgfx_dev::with_render_target_locked(target, [&](lgfx::LGFXBase *gfx) {
         gfx->setTextWrap(wrap_x, wrap_y);
+    });
+}
+
+esp_err_t lgfx_dev::set_font_locked(uint8_t target, lgfx_font_preset_t preset)
+{
+    const lgfx::IFont *font = nullptr;
+    switch (preset) {
+        case LGFX_FONT_PRESET_ASCII:
+            font = &lgfx::fonts::Font0;
+            break;
+        case LGFX_FONT_PRESET_JP:
+#if defined(LGFX_PORT_ENABLE_JP_FONTS) && (LGFX_PORT_ENABLE_JP_FONTS == 1)
+            font = &ui_font_ja_16_min;
+            break;
+#else
+            return ESP_ERR_NOT_SUPPORTED;
+#endif
+        default:
+            return ESP_ERR_INVALID_ARG;
+    }
+
+    return lgfx_dev::with_render_target_locked(target, [&](lgfx::LGFXBase *gfx) {
+        // Upstream setFont changes font metrics, not TextStyle or cursor.
+        gfx->setFont(font);
     });
 }
 
@@ -354,7 +387,16 @@ extern "C" esp_err_t lgfx_device_set_text_size_xy(uint8_t target, float scale_x,
 
 extern "C" esp_err_t lgfx_device_set_text_datum(uint8_t target, uint8_t datum)
 {
-    // Numeric passthrough. Protocol/domain validation is limited to u8.
+    // 上流 textdatum_t に定義された値だけを受理する。
+    switch (datum) {
+        case 0: case 1: case 2:
+        case 4: case 5: case 6:
+        case 8: case 9: case 10:
+        case 16: case 17: case 18:
+            break;
+        default:
+            return ESP_ERR_INVALID_ARG;
+    }
     return lgfx_dev::with_render_target(target, [&](lgfx::LGFXBase *gfx) { gfx->setTextDatum((textdatum_t) datum); });
 }
 

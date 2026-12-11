@@ -4,7 +4,8 @@
 
 defmodule AtomLGFX.LGFX do
   @moduledoc """
-  画面に文字・図形・画像を描くための、ハンドル不要の API です。
+  旧ハンドル不要 API です（移行期間中は従来の契約を維持します）。
+  新規コードでは `AtomLGFX.init/0,1` と `AtomLGFX.render/1,2` を使用してください。
 
   LovyanGFX の既存例を Elixir へ置き換えやすいよう、よく使う関数名を
   `snake_case` でほぼそのまま提供します。

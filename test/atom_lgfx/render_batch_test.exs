@@ -14,7 +14,7 @@ defmodule AtomLGFX.RenderBatchTest do
         BinaryBatch.batch([
           BinaryBatch.fill_screen(0x0000),
           BinaryBatch.set_text_color(0xFFFF),
-          BinaryBatch.set_text_datum(4),
+          BinaryBatch.set_text_datum(5),
           BinaryBatch.set_cursor(10, 20),
           BinaryBatch.println("Hello"),
           BinaryBatch.draw_line(0, 40, 200, 40, 0xF800),

@@ -24,13 +24,13 @@ submodule のソースは直接編集しません。
 ```bash
 export ATOMVM_DIR="$HOME/atomvm/AtomVM-atomlgfx"
 git submodule update --init --recursive
-./scripts/atomvm_esp32.exs build --target esp32s3 --component ./native
+./tools/atomvm_esp32.exs build --target esp32s3 --component ./native
 ```
 
 構築と書き込みをまとめる場合:
 
 ```bash
-./scripts/atomvm_esp32.exs install --target esp32s3 --component ./native --port /dev/ttyACM0
+./tools/atomvm_esp32.exs install --target esp32s3 --component ./native --port /dev/ttyACM0
 ```
 
 `--component ./native` が NIF の組み込み指定です。既存のリンクに頼らず、毎回指定してください。
@@ -54,7 +54,7 @@ git submodule update --init --recursive
 構築時の LCD CS を変更する例:
 
 ```bash
-./scripts/atomvm_esp32.exs install --target esp32s3 --component ./native \
+./tools/atomvm_esp32.exs install --target esp32s3 --component ./native \
   --cmake-define LGFX_PORT_LCD_CS_GPIO=10 --port /dev/ttyACM0
 ```
 
@@ -74,7 +74,7 @@ Elixir の描画処理だけを変えた場合は、アプリの `.avm` だけ�
 配布用の単一 `.img` が必要な場合:
 
 ```bash
-./scripts/atomvm_esp32.exs mkimage --target esp32s3 --component ./native --out-dir ./build/atomvm-images
+./tools/atomvm_esp32.exs mkimage --target esp32s3 --component ./native --out-dir ./build/atomvm-images
 ```
 
 ## 内部実装を変更するとき
@@ -83,8 +83,8 @@ NIF の登録は `native/src/nif.c`、描画は `native/src/device/`、バッチ
 `native/include/atom_lgfx/ops.def` を変更したら生成物も同期します。
 
 ```bash
-elixir scripts/sync_lgfx_protocol_doc.exs
-elixir scripts/sync_lgfx_protocol_doc.exs --check
+elixir tools/sync_lgfx_protocol_doc.exs
+elixir tools/sync_lgfx_protocol_doc.exs --check
 ```
 
 詳細は [構成](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/architecture.md)、
