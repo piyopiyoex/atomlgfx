@@ -88,16 +88,16 @@ defmodule AtomLGFX.OpenConfig do
   end
 
   defp normalize_open_option_entries(
-         [{key, _value} = entry | rest],
+         [{key, value} | rest],
          normalized_map,
          original_options
        )
        when is_atom(key) do
-    case normalize_open_option_entry(entry, original_options) do
-      {:ok, {normalized_key, normalized_value}} ->
+    case normalize_open_option_value(key, value) do
+      {:ok, normalized_value} ->
         normalize_open_option_entries(
           rest,
-          Map.put(normalized_map, normalized_key, normalized_value),
+          Map.put(normalized_map, key, normalized_value),
           original_options
         )
 
@@ -107,17 +107,6 @@ defmodule AtomLGFX.OpenConfig do
   end
 
   defp normalize_open_option_entries(_entries, _normalized_map, original_options) do
-    {:error, {:bad_open_options_shape, original_options}}
-  end
-
-  defp normalize_open_option_entry({key, value}, _original_options) when is_atom(key) do
-    case normalize_open_option_value(key, value) do
-      {:ok, normalized_value} -> {:ok, {key, normalized_value}}
-      {:error, _reason} = err -> err
-    end
-  end
-
-  defp normalize_open_option_entry(_entry, original_options) do
     {:error, {:bad_open_options_shape, original_options}}
   end
 

@@ -191,7 +191,7 @@ defmodule AtomLGFX.Facade do
 
   defp encode(commands, display?) do
     commands =
-      if display? and commands != [] and :lists.last(commands) != :display,
+      if display? and :lists.last(commands) != :display,
         do: commands ++ [:display],
         else: commands
 

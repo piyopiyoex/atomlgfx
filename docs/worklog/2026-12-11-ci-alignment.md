@@ -9,7 +9,13 @@
 
 ## 確認状況
 
-実装時点では CI 結果、lockfile の解決結果、実 firmware 構築、実機は未確認。必須チェック設定も別途確認する。
+初回 CI（[48867677509](https://github.com/piyopiyoex/atomlgfx/actions/runs/48867677509)）は 8 ジョブ中 7 ジョブ成功。Elixir 1.17 / OTP 27、1.19.5 / OTP 28、lockfile、REUSE、パッケージ、AVM 生成、CMake 構成を確認した。Elixir 1.20 / OTP 29 はコンパイル時の警告 6 件で失敗した。
+
+- binary decoder の外部変数によるサイズ指定 4 箇所に pin operator を追加。
+- open option の形状検査は既存の外側の関数節で行い、到達しない内部関数節を削除。
+- 空リストを先行する関数節で処理しているため、render の重複比較を削除。
+
+警告の抑止や API 仕様の変更は行わない。修正後の全 CI、実 firmware 構築、実機は未確認。必須チェック設定も別途確認する。
 
 ## 今後
 
