@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
 defmodule AtomLGFX.Font do
-  @moduledoc "共通フォント識別子の正規化。実際の搭載状況とは区別する。"
+  @moduledoc "フォント識別子の正規化。実際の搭載状況とは区別する。"
 
-  @doc "共通フォント名を正規化します。"
+  @doc "フォント名を正規化します。"
   def normalize(font) when font in [:ascii, :jp], do: {:ok, font}
   def normalize(font), do: {:error, {:invalid_font, font}}
 end

@@ -13,14 +13,14 @@ defmodule SampleApp.ExtendedRunner do
              h when is_integer(h) <- LGFX.height(),
              r when is_integer(r) <- LGFX.rotation(),
              :ok <- show_pages(Visual.pages(), {w, h, r}) do
-          IO.puts("common_visual_extended render_complete (visual check required)")
+          IO.puts("visual_extended render_complete (visual check required)")
 
           receive do
             :stop -> :ok
           end
         end
       after
-        IO.puts("common_visual_extended cleanup=#{inspect(LGFX.close())}")
+        IO.puts("visual_extended cleanup=#{inspect(LGFX.close())}")
       end
     end
   end
@@ -30,7 +30,7 @@ defmodule SampleApp.ExtendedRunner do
   defp show_pages([page | rest], {w0, h0, r0} = base) do
     r = Visual.rotation(page)
     expected = if rem(r, 2) == rem(r0, 2), do: {w0, h0}, else: {h0, w0}
-    IO.puts("common_visual_extended page=#{inspect(page)} start rotation=#{r}")
+    IO.puts("visual_extended page=#{inspect(page)} start rotation=#{r}")
 
     with :ok <- LGFX.set_rotation(r),
          ^r <- LGFX.rotation(),
@@ -38,12 +38,12 @@ defmodule SampleApp.ExtendedRunner do
          :ok <- check_dimensions(expected, {w, h}),
          {:ok, commands} <- Visual.commands(page, w, h),
          :ok <- LGFX.render(commands) do
-      IO.puts("common_visual_extended page=#{inspect(page)} ok viewport=#{w}x#{h}")
+      IO.puts("visual_extended page=#{inspect(page)} ok viewport=#{w}x#{h}")
       if rest != [], do: Process.sleep(10_000)
       show_pages(rest, base)
     else
       error ->
-        IO.puts("common_visual_extended page=#{inspect(page)} failed: #{inspect(error)}")
+        IO.puts("visual_extended page=#{inspect(page)} failed: #{inspect(error)}")
         {:error, {:visual_page_failed, page, error}}
     end
   end

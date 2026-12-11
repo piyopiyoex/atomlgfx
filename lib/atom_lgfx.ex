@@ -27,9 +27,9 @@ defmodule AtomLGFX do
   そのハンドルを使う操作は同じプロセスで実行してください。不明なハンドルを
   `init/1` に渡すと `{:error, :invalid_handle}` を返します。
 
-  複数の描画命令をまとめる場合は `render/3` 系を使用します。高頻度に同じ命令列を
-  繰り返す場合は、`AtomLGFX.LGFX.encode_batch/2` と `AtomLGFX.LGFX.submit_batch/1` の事前符号化経路が
-  最も低負荷です。
+  描画命令はリストで渡します。ハンドル不要の画面では `render/1,2`、明示した
+  ハンドルでは `render/2,3` を使用します。大量の同じ命令列を繰り返す場合は、
+  `submit_binary_batch/2,3` を利用できます。
   """
 
   alias AtomLGFX.Cache
@@ -79,7 +79,7 @@ defmodule AtomLGFX do
   @doc "画面の回転を設定します（0..7）。"
   def set_rotation(rotation), do: Facade.set_rotation(rotation)
 
-  @doc "共通描画命令を実行します。自動画面反映は既定で有効です。"
+  @doc "描画命令を実行します。自動画面反映は既定で有効です。"
   @spec render(term()) :: :ok | {:error, term()}
   def render(commands), do: Facade.render(commands, [])
 
@@ -175,7 +175,7 @@ defmodule AtomLGFX do
   def render(commands, opts), do: Facade.render(commands, opts)
 
   @spec render(reference(), [Command.command()], keyword()) :: :ok | {:error, term()}
-  # 旧ハンドル付き API。警告の導入は既存サンプル移行と同時に行う。
+  # ハンドルを明示した描画命令を実行する。
 
   def render(handle, commands, opts) when is_list(commands) and is_list(opts) do
     RenderBatch.render(handle, commands, opts)

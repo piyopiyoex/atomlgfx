@@ -36,11 +36,11 @@ defmodule SampleApp do
     :sprites,
     :sprite_protocol,
     :touch_calibrate,
-    :common_drawing,
+    :api_demo,
     :common_contract,
     :common_font_off,
-    :common_visual,
-    :common_visual_extended,
+    :visual_check,
+    :visual_extended,
     :fast_list_visual,
     :all
   ]
@@ -120,31 +120,31 @@ defmodule SampleApp do
     end
   end
 
-  def start(:common_visual, open_options) when is_list(open_options) do
+  def start(:visual_check, open_options) when is_list(open_options) do
     SampleApp.CommonVisual.run(open_options)
   end
 
-  def start(:common_visual_extended, open_options) when is_list(open_options) do
+  def start(:visual_extended, open_options) when is_list(open_options) do
     SampleApp.ExtendedRunner.run(open_options)
   end
 
-  # 共通 facade だけを使用し、従来のハンドル付きデモとは分離する。
-  def start(:common_drawing, open_options) when is_list(open_options) do
-    IO.puts("common_drawing start")
-    IO.puts("common_drawing initializing")
+  # API デモは専用の画面を初期化して静止画を描画する。
+  def start(:api_demo, open_options) when is_list(open_options) do
+    IO.puts("api_demo start")
+    IO.puts("api_demo initializing")
 
     case AtomLGFX.init(open_options) do
       :ok ->
-        IO.puts("common_drawing initialized")
+        IO.puts("api_demo initialized")
 
         try do
           with width when is_integer(width) <- AtomLGFX.width(),
                height when is_integer(height) <- AtomLGFX.height(),
-               :ok <- log_info("common_drawing viewport=#{width}x#{height}"),
-               {:ok, commands} <- SampleApp.CommonDrawing.commands(width, height),
-               :ok <- log_info("common_drawing rendering"),
+               :ok <- log_info("api_demo viewport=#{width}x#{height}"),
+               {:ok, commands} <- SampleApp.ApiDemo.commands(width, height),
+               :ok <- log_info("api_demo rendering"),
                :ok <- AtomLGFX.render(commands) do
-            IO.puts("common_drawing ok")
+            IO.puts("api_demo ok")
 
             # 静止画を目視できるよう、終了指示まで画面を保持する。
             receive do
@@ -152,15 +152,15 @@ defmodule SampleApp do
             end
           else
             other ->
-              IO.puts("common_drawing failed: #{inspect(other)}")
+              IO.puts("api_demo failed: #{inspect(other)}")
               other
           end
         after
-          IO.puts("common_drawing close=#{inspect(AtomLGFX.close())}")
+          IO.puts("api_demo close=#{inspect(AtomLGFX.close())}")
         end
 
       other ->
-        IO.puts("common_drawing init failed: #{inspect(other)}")
+        IO.puts("api_demo init failed: #{inspect(other)}")
         other
     end
   end
