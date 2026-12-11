@@ -28,7 +28,7 @@ AtomVM と Nerves では初期化設定、native backend、デバイス能力が
 | LovyanGFX Elixir ホスト | ライブラリ66件成功（実機専用4件除外）、Quickstart 26件成功 |
 | LovyanGFX 実機 | Raspberry Pi 3 / 公式7インチ DSI。D1/D2/D4/D8/D16/D24/T、R0〜R7、BasicOps → MovingIcons → BasicOps を目視確認 |
 | フォント | 最小保証文字集合464文字を両データで検査 |
-| CI | [AtomLGFX workflow #48710886920](https://github.com/piyopiyoex/atomlgfx/actions/runs/48710886920)、[LovyanGFX CI #59](https://github.com/piyopiyoex/lovyangfx_elixir/actions/runs/48708988498) は全 job 成功 |
+| CI | 最新の結果は [統合 PR #25 の Checks](https://github.com/piyopiyoex/atomlgfx/pull/25/checks) を参照 |
 
 実機検証は記載した基板・パネル・経路に対するもの。全 framebuffer 形式、全入力境界、全文字の字形、全機種での同一画素を保証しない。
 
