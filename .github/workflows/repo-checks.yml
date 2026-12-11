@@ -50,6 +50,9 @@ jobs:
       - name: Check Elixir formatting
         run: mix format --check-formatted
 
+      - name: Check release helper shell syntax
+        run: sh -n tools/release_github.sh
+
       - name: Check generated protocol files
         run: elixir tools/sync_lgfx_protocol_doc.exs --check
 
