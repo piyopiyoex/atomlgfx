@@ -1,24 +1,33 @@
 # ADR: 共通 facade と初期化状態の管理
 
-状態: 採用（実装中、実機未検証）。
+## 状態
+
+採用。AtomLGFX / LovyanGFX Elixir の共通 facade として実装済み。
+
+## 背景
+
+両ライブラリは描画 API の入口と初期化方法が異なっていた。共通コードを作るには、画面の所有権と初期化状態を明示し、命令リストを一つの描画単位として扱う必要がある。
 
 ## 決定
 
-公開 facade を `AtomLGFX` とし、命令リストの描画を主経路とする。初期化状態は 既存のネイティブ singleton とそのロック を基準とする。新規の常駐プロセスや共有 Hex パッケージを導入しない。既存の公開 API は移行期間中維持し、共通 API に影響する変更は CHANGELOG と適合テストで記録する。自動画面反映と明示的反映を区別する。
+- 公開 facade は AtomLGFX と LovyanGFX とし、アプリ側の alias で描画コードを共有する。
+- init / render / display / close と寸法・回転取得を共通の基本操作とする。
+- 初期化状態は各 backend の既存 native state と lock を使って管理する。新しい常駐プロセスや第三の共有パッケージは導入しない。
+- render は命令リストを順に実行し、既定では末尾に画面反映を行う。display: false は自動反映のみを抑止する。
+- close は所有するスプライトと描画リソースを解放する。既存 API は移行期間中維持し、各環境の有用な固有機能は残す。
+
+## 理由
+
+状態管理を新しい GenServer に移すと、既存 NIF の lock・デモ・backend と二重の所有権が生まれる。既存の所有者を利用し、公開 API だけを共通化する方が責務を明確にできる。
 
 ## 影響
 
-- トップレベル `AtomLGFX` に init/0,1、render/1,2、display/0、close/0、width/0、height/0、rotation/0、set_rotation/1 を追加。init/1・render/2 は旧ハンドル付きアリティとの共存を維持する。
-- 初期化の重複判定をネイティブの既存ロック内で実施する。状態は新たなプロセス辞書やハンドルに保存しない。従来の init(handle) と AtomLGFX.LGFX は旧契約のまま維持する。
-- 共通 render は命令リストを事前に符号化し、既定で必要な末尾 :display を付加する。空リストは初期化済みなら no-op。旧 batch の既定 false は変更しない。
-- :screen を内部 0 に変換する。共通 datum では正式 atom と centre 別名を受理する。旧短縮名・数値指定は旧 API でのみ維持する。
-- Font.normalize/1 を追加する。共通 set_font のネイティブ実装（文字サイズ維持）は Phase 4 まで未実装。現時点では有効なプリセットも unsupported_operation を返す。
-- 旧 AtomLGFX.LGFX とハンドル付きの共通描画操作は移行対象と明記する。共有アリティに @deprecated を付けると新 API も警告対象となるため文書で区別する。旧アリティのみの警告も既存サンプルの移行と併せて実施する。
-- 未解決の ESP エラーは native_error で保持する。旧 API のエラー契約は維持。
+- init は明示的に呼ぶ。二重初期化は already_initialized、未初期化の描画・寸法取得は not_initialized とする。
+- render はトランザクションではない。途中で失敗した場合、成功済み命令は rollback されない。
+- display: false でも直接 framebuffer に描く backend では描画結果が物理画面に現れることがある。
+- AtomLGFX の旧 handle API / AtomLGFX.LGFX と LovyanGFX Elixir の start/0,1 は移行期間中維持する。start は非推奨。
+- MovingIcons は既存の native demo として維持し、共通 facade の描画所有者と同時に操作しない。
 
-## 残作業・制約
+## 再評価条件
 
-- Phase 1 の PR #22 が未マージのため、その head から積み上げる PR とする。Phase 1 を先にレビュー・マージし、Phase 2 の base を main に変更する。
-- Phase 2 の全操作についての引数範囲・既存命令の移行・ネイティブエラー理由の網羅的な整合は未完了。共通の整数スプライト ID、転送先、リソースエラーは Phase 3、フォント切替の状態維持・画像・sprite lifecycle は Phase 4 で扱う。
-- Native.close は従来通りネイティブデモを停止して終了する。Nerves の close は実行中なら resource_busy。デモ実行中の close や初期化競合の厳密な統一は別途検証する。旧ファームウェアでは新 NIF を利用できないため同一版のアプリとファームウェアを使用する。
-- Elixir/Mix・必要なネイティブビルド環境・実機は利用できない。ソース差分の静的確認のみ。追加 ExUnit、format、コンパイル、ネイティブビルド、実機検証は未実施。
+画面所有権をプロセス単位に変更する場合、または描画の transaction / atomic presentation が必要になった場合。

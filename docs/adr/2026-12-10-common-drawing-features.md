@@ -1,22 +1,31 @@
-# ADR: 共通フォント・スプライト lifecycle・RGB565 画像
+# ADR: フォント・スプライト lifecycle・RGB565 画像
 
-状態: 採用（初期実装・未検証）。
+## 状態
+
+採用。共通命令と主要な host / hardware regression を実装・検証済み。
+
+## 背景
+
+スプライトの生成・削除、フォント切替、画像転送は、既存 API で引数やバイト順の意味が異なっていた。これらを共通化する際、ハードウェア固有のメモリ形式や描画経路まで同じにする必要はない。
 
 ## 決定
 
-数値 ID のスプライト生成・削除を render 命令に統一する。既定深度は RGB565。フォント切替では文字状態を維持し、従来の倍率リセットを伴う API と区別する。画像バイナリーの意味は出力・swapBytes 設定から独立させる。環境固有の実装と高度な機能は維持する。
+- 共通スプライト生成・削除は render 命令とし、ID 1..254、既定深度 RGB565 (16-bit)、明示深度 1/2/4/8/16/24 を扱う。
+- set_font は ascii / jp を受け付け、文字倍率・色・datum・カーソルなどの文字状態を維持する。具体的なフォントデータと文字集合は環境固有。
+- push_rgb565 は行優先・padding なし・little-endian RGB565 とする。出力先の byte order 設定とは独立させる。
+- 旧 set_text_font_preset、push_image、名前付き sprite、画像ファイル描画などは環境固有の互換 API として維持する。
+- AtomLGFX の fast-list 透過キーは RGB565 から上流 API の RGB888 へ変換し、パレット index の経路は維持する。
 
-## 実装と影響
+## 理由
 
-- `{:create_sprite, id, w, h[, depth]}` / `{:delete_sprite, id}` を共通 render の命令として実装する。既定深度は 16、ID は 1..254、寸法は 1..32767。既存の native lock の内部で生成・削除を行い、重複 ID、未存在 ID、選択中の削除を報告する。
-- `{:set_font, :ascii | :jp}` を追加する。Font0 / ui_font_ja_16_min を利用し、setFont のみを呼ぶ。旧 set_text_font_preset の倍率リセット動作は変更しない。日本語フォントを無効化したビルドでは unsupported_font を返す。
-- `{:push_rgb565, x, y, w, h, pixels}` を追加。LE RGB565 の行優先バイナリーを型付き RGB565 に変換し、swapBytes に依存しない転送とする。旧 strided API は変更しない。
-- 既存の 0xF0..0xF2 と旧 opcode の意味は維持し、内部 opcode 0xF3..0xF6 を追加する。新しいアプリには対応ファームウェアが必要。旧 API の置換対象は docs に明記し、削除しない。
-- 通常のスプライト転送と回転・拡縮の透過キーに RGB565 → RGB888 の変換を追加する（上流 uint32_t は RGB888 として扱う）。パレット index の経路は維持する。最適化済みリスト転送の追加検証は別途行う。
+共通契約では入力データの意味を固定し、内部の palette、buffer、framebuffer format は各 backend に任せる。これにより同じ Elixir 命令列を異なる hardware backend で利用できる。
 
-## 残作業・制約
+## 影響
 
-- Phase 3 PR #24 の head を起点とする積み上げ PR。Phase 1〜3 を順次レビュー・マージし base を調整する。
-- 日本語フォントの有効・無効ビルド、フォント文字集合、実機での文字状態・色・非黒透過・クリッピング・メモリ使用量を検証する。最適化された画像転送・リスト転送の詳細は未検証。既存の個別 create/delete と set_text_font_preset は移行用に残す。
-- 共通仕様の実装・適合性は最終確定していない。残る引数範囲、全エラー分類、旧 API の非推奨警告・サンプル移行、最小日本語文字集合は Phase 5 の残作業。
-- 作業環境に Elixir/Mix がないことを確認した。format、ExUnit、ネイティブビルド、実機検証は未実施。MovingIcons のデモ実装は変更しない。
+- 旧 push_rgb565 が swapBytes に依存していた Nerves アプリは、little-endian 入力へ移行する。
+- AtomLGFX の旧 font preset は倍率を 1 に戻すが、新 set_font は文字状態を維持する。
+- 低色深度 sprite の内部形式や確保可能サイズは環境依存。すべての深度・すべての framebuffer format で同じ性能を保証しない。
+
+## 再評価条件
+
+新しい共通画像形式、alpha blending、buffered rendering、または新しい sprite depth を追加する場合。

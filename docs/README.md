@@ -7,6 +7,13 @@
 3. [Elixir パッケージ](elixir-package.md): 自分のアプリから文字や図形を描く
 4. [対応環境](compatibility.md): 使用する基板と確認済みの機能を調べる
 
+## 共通 API
+
+- [共通 API ガイド](common-api-guide.md): facade、render、色、スプライト、フォント、画像転送を順に学ぶ
+- [共通 API 仕様](api-compatibility.md): 全命令・入力範囲・エラー契約の参照
+- [移行ガイド](migration-guide.md): 既存 AtomLGFX API からの変更点
+- [整合化ロードマップ](api-alignment-roadmap.md): 検証済み範囲と後続課題
+
 ## 必要に応じて読む
 
 | 目的 | 文書 |

@@ -52,29 +52,38 @@ Hex は Elixir API を配布します。カスタムファームウェアは、�
 
 ## API を選ぶ
 
-| API             | こんなときに使う                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------- |
-| `AtomLGFX.LGFX` | 画面に文字や図形を直接描きたい。少ない手順で表示を試せます                                        |
-| `AtomLGFX`      | メモリー上で画像を組み立ててから表示したい（スプライト）、タッチ位置を読みたい、JPEG を表示したい |
+現在公開中の Hex `0.2.0` と、未リリースの共通 API を区別してください。
 
-迷ったら `AtomLGFX.LGFX` で文字の表示から始めてください。
-スプライトやタッチなどが必要になったら、`AtomLGFX` の使用例を参照してください。
+| API | 用途・状態 |
+| --- | --- |
+| `AtomLGFX.LGFX` | 公開中の `0.2.0` で使える従来の直接描画 API。既存アプリとの互換性のため維持します。 |
+| `AtomLGFX` のハンドル付き API | スプライト、タッチ、JPEG、パレット、事前符号化 batch などの既存・環境固有機能。 |
+| トップレベル `AtomLGFX.init/render/close` | LovyanGFX Elixir と描画コードを共有する新しい共通 facade。現在は PR #25 の未リリース変更です。 |
 
-上記のファームウェアと既定配線で動かす例:
+公開版 `0.2.0` の動作を試す場合は、従来の API と対応する `v0.2.0` firmware を使用してください。共通 API を試す場合は、このブランチの Elixir コードと同じリビジョンから構築した firmware が必要です。
 
-```elixir
-:ok = AtomLGFX.LGFX.init()
-:ok = AtomLGFX.LGFX.set_rotation(1)
-:ok = AtomLGFX.LGFX.fill_screen(:black)
-:ok = AtomLGFX.LGFX.set_text_color(:white)
-:ok = AtomLGFX.LGFX.draw_string("Hello AtomLGFX", 16, 16)
-:ok = AtomLGFX.LGFX.display()
-```
+共通 API の最初の描画例:
+
+~~~elixir
+alias AtomLGFX, as: LGFX
+
+:ok = LGFX.init(opts) # opts は基板・パネルに合わせる
+:ok = LGFX.render([
+  {:fill_screen, :black},
+  {:set_font, :ascii},
+  {:set_text_color, :white},
+  {:draw_string, "Hello AtomLGFX", 16, 16}
+])
+:ok = LGFX.close()
+~~~
+
+新 API の概念と描画命令は [共通 API ガイド](docs/common-api-guide.md)、既存 API からの変更点は [移行ガイド](docs/migration-guide.md) を参照してください。
 
 ## 文書
 
 - [Getting Started](docs/getting-started.md): ツール、配線、構築、書き込み、成功ログ
-- [Elixir パッケージ](docs/elixir-package.md): 自分のアプリへの組み込みと API の使い分け
+- [Elixir パッケージ](docs/elixir-package.md): 自分のアプリへの組み込みと既存 API の使い分け
+- [共通 API ガイド](docs/common-api-guide.md): 未リリースの共通 facade を使った最初の描画
 - [構成](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/architecture.md): 実行時の各層とビルドの関係
 - [ファームウェアの構築](docs/firmware-build.md): AtomVM とネイティブコンポーネントの構築工程
 - [ESP-IDF 部品](docs/esp-idf-component.md): ファームウェアの設定と再構築
