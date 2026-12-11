@@ -26,7 +26,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      ATOMVM_DIR: ${{ runner.temp }}/AtomVM
       ATOMLGFX_TARGET: esp32s3
       EIM_DO_NOT_TRACK: "1"
     steps:
@@ -46,6 +45,9 @@ jobs:
         uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b # v3
         with:
           just-version: "1.59.0"
+
+      - name: Set isolated AtomVM checkout path
+        run: echo "ATOMVM_DIR=$RUNNER_TEMP/AtomVM" >> "$GITHUB_ENV"
 
       - name: Install ESP-IDF and AtomVM host prerequisites
         run: |
