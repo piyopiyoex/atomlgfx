@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: 2026 piyopiyo.ex contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+name: Firmware build
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/firmware.yml'
+      - 'native/**'
+      - 'tools/atomvm_esp32.exs'
+      - '.gitmodules'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firmware:
+    name: ESP32-S3 firmware
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ATOMVM_DIR: ${{ runner.temp }}/AtomVM
+      ATOMLGFX_TARGET: esp32s3
+      EIM_DO_NOT_TRACK: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Set up Erlang/OTP and Elixir
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
+        with:
+          otp-version: "28"
+          elixir-version: "1.19.5"
+
+      - name: Set up just
+        uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b # v3
+        with:
+          just-version: "1.59.0"
+
+      - name: Install ESP-IDF and AtomVM host prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build gperf zlib1g-dev libmbedtls-dev python3-pip python3-venv flex bison libffi-dev libssl-dev dfu-util libusb-1.0-0
+          curl --fail --location --retry 3 https://github.com/espressif/idf-im-ui/releases/download/v0.23.3/eim-cli-linux-x64.deb -o "$RUNNER_TEMP/eim.deb"
+          echo "f6ba4c4938cfb0294c535a47996f2ae46581f2cc818dda8f09e9820c4de8232e  $RUNNER_TEMP/eim.deb" | sha256sum --check
+          sudo apt-get install -y "$RUNNER_TEMP/eim.deb"
+          eim --version
+
+      - name: Install and select ESP-IDF
+        run: |
+          eim install -i v5.5.4 -t esp32s3
+          eim select v5.5.4
+          just info
+
+      - name: Build and check custom firmware
+        run: |
+          just build-firmware
+          build="$ATOMVM_DIR/src/platforms/esp32/build"
+          test -s "$build/atomvm-esp32.bin"
+          test -s "$build/flasher_args.json"
+          ls -lh "$build/atomvm-esp32.bin"
+          git -C "$ATOMVM_DIR" rev-parse HEAD
+
+      - name: Upload build output
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: atomlgfx-esp32s3-firmware
+          path: |
+            ${{ env.ATOMVM_DIR }}/src/platforms/esp32/build/atomvm-esp32.bin
+            ${{ env.ATOMVM_DIR }}/src/platforms/esp32/build/flasher_args.json
+            ${{ env.ATOMVM_DIR }}/src/platforms/esp32/build/bootloader/bootloader.bin
+            ${{ env.ATOMVM_DIR }}/src/platforms/esp32/build/partition_table/partition-table.bin
+          if-no-files-found: error
+          retention-days: 7
