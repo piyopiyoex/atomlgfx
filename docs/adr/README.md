@@ -17,3 +17,6 @@ ADR は、実装手順ではなく、将来の変更時にも参照する設計�
 | --- | --- |
 | [Elixir-first repository structure](0001-elixir-first-repository-structure.md) | Elixir package と ESP-IDF native component の配置・責務 |
 
+## 開発・保守
+
+- [CI と品質検査の統一](2026-12-11-ci-alignment.md)

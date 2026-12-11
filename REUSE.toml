@@ -12,6 +12,7 @@ path = [
   ".gitignore",
   ".gitmodules",
   ".tool-versions",
+  "mix.lock",
   "REUSE.toml",
   "NOTICE",
   "native/sdkconfig.defaults",

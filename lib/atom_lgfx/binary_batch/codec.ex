@@ -708,7 +708,7 @@ defmodule AtomLGFX.BinaryBatch.Codec do
     size = w * h * 2
 
     case rest do
-      <<pixels::binary-size(size), tail::binary>> ->
+      <<pixels::binary-size(^size), tail::binary>> ->
         {:ok, %{op: :push_rgb565, x: x, y: y, width: w, height: h, pixels: pixels}, tail}
 
       _ ->
@@ -1197,7 +1197,7 @@ defmodule AtomLGFX.BinaryBatch.Codec do
 
     with :ok <- validate_push_rotate_zoom_list_header(flags, options, transparent, count) do
       case rest do
-        <<records::binary-size(records_len), remaining::binary>> ->
+        <<records::binary-size(^records_len), remaining::binary>> ->
           case decode_push_rotate_zoom_records(records, []) do
             {:ok, instances} ->
               {:ok,
@@ -1235,7 +1235,7 @@ defmodule AtomLGFX.BinaryBatch.Codec do
          <<x::little-signed-16, y::little-signed-16, text_len::little-16, rest::binary>>
        ) do
     case rest do
-      <<text::binary-size(text_len), remaining::binary>> ->
+      <<text::binary-size(^text_len), remaining::binary>> ->
         cond do
           text_len == 0 ->
             {:error, :empty_text}
@@ -1322,7 +1322,7 @@ defmodule AtomLGFX.BinaryBatch.Codec do
 
   defp decode_print_text(op, text_len, rest) do
     case rest do
-      <<text::binary-size(text_len), remaining::binary>> ->
+      <<text::binary-size(^text_len), remaining::binary>> ->
         if contains_nul?(text) do
           {:error, :text_contains_nul}
         else
