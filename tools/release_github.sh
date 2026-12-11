@@ -38,17 +38,26 @@ tag="v$version"
 mix_version=$(sed -n 's/^[[:space:]]*@version[[:space:]]*"\([^"]*\)".*/\1/p' mix.exs | head -n 1)
 [ "$mix_version" = "$version" ] || fail "mix.exs のバージョンは '$mix_version' です（指定: '$version'）"
 
-grep -Fqx "## $version" CHANGELOG.md || grep -Eq "^## $tag - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md || fail "CHANGELOG.md に '## $version' または '## $tag - YYYY-MM-DD' の見出しがありません"
-
-render_notes() {
+extract_notes() {
     awk -v version="$version" '
+        BEGIN { tag = "v" version }
         /^## / {
             if (found) exit
-            if ($0 == "## " version || $2 == ("v" version)) found = 1
-            next
+            if ($0 == "## " version || $2 == tag) {
+                found = 1
+                next
+            }
         }
         found { print }
-    ' CHANGELOG.md | sed "s@](docs/@](https://github.com/$repo/blob/$tag/docs/@g"
+        END {
+            if (!found) exit 1
+        }
+    ' CHANGELOG.md
+}
+
+render_notes() {
+    notes=$(extract_notes) || fail "CHANGELOG.md から $tag のリリースノートを抽出できません"
+    printf '%s\\n' "$notes" | sed "s@](docs/@](https://github.com/$repo/blob/$tag/docs/@g"
     printf '\n## リンク\n\n'
     printf -- '- [Hex パッケージ](https://hex.pm/packages/atomlgfx/%s)\n' "$version"
     printf -- '- [HexDocs](https://hexdocs.pm/atomlgfx/%s/)\n' "$version"
