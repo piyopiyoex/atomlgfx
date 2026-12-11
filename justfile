@@ -19,9 +19,22 @@ hello := "examples/hello_world"
 @setup:
     git submodule sync --recursive
     git submodule update --init --recursive
-    mix deps.get
-    cd {{ example }} && mix deps.get
-    cd {{ hello }} && mix deps.get
+    just setup-library
+    just setup-docs
+    just setup-examples
+
+# テスト用依存関係を取得する。
+@setup-library:
+    MIX_ENV=test mix deps.get --check-locked
+
+# ドキュメント用依存関係を取得する。
+@setup-docs:
+    MIX_ENV=dev mix deps.get --check-locked
+
+# 例示アプリの依存関係を取得する。
+@setup-examples:
+    cd {{ example }} && mix deps.get --check-locked
+    cd {{ hello }} && mix deps.get --check-locked
 
 # ライブラリと例示アプリのコードを整形する。
 @format:
@@ -33,12 +46,20 @@ hello := "examples/hello_world"
 @test:
     mix test
 
-# ライブラリの依存関係・整形・コンパイル・テストを確認する。
-@check-library:
-    mix deps.get
+# ライブラリの整形・コンパイル・テストを確認する。
+@check-library: check-format check-test
+
+@check-format:
     mix format --check-formatted
-    mix compile --warnings-as-errors
-    mix test
+
+@check-test:
+    MIX_ENV=test mix compile --warnings-as-errors
+    MIX_ENV=test mix test
+    just check-atomvm-imports
+
+# 代表バージョンで一度だけ実行する静的検査。
+@check-quality: check-format check-protocol check-fonts
+    sh -n tools/release_github.sh
 
 # 生成されたプロトコル定義と文書が最新か確認する。
 @check-protocol:
@@ -48,18 +69,22 @@ hello := "examples/hello_world"
 @sync-protocol:
     elixir tools/sync_lgfx_protocol_doc.exs
 
-# 例示アプリの整形・コンパイルを確認する（書き込みなし）。
+# 例示アプリの整形・コンパイル・AVM 生成を確認する（書き込みなし）。
 @check-examples:
-    cd {{ example }} && mix deps.get && mix format --check-formatted && mix compile --warnings-as-errors
-    cd {{ hello }} && mix deps.get && mix format --check-formatted mix.exs 'lib/*.ex' && mix compile --warnings-as-errors
+    cd {{ example }} && mix format --check-formatted && mix clean && rm -f sample_app.avm && SAMPLE_APP_MODE=nif mix compile --warnings-as-errors && SAMPLE_APP_MODE=nif mix atomvm.packbeam && test -s sample_app.avm
+    cd {{ hello }} && mix format --check-formatted mix.exs 'lib/*.ex' && mix clean && rm -f hello_world.avm && mix compile --warnings-as-errors && mix atomvm.packbeam && test -s hello_world.avm
 
 # 既知の AtomVM 未対応関数への BEAM 外部参照を検査する。
 @check-atomvm-imports:
-    mix run --no-start tools/check_atomvm_imports.exs
+    MIX_ENV=test mix run --no-start tools/check_atomvm_imports.exs
 
 # 警告なしで HexDocs を生成する。
 @docs:
-    mix docs --warnings-as-errors
+    MIX_ENV=dev mix docs --warnings-as-errors
+
+# 一時ディレクトリで Hex パッケージ構築を検証する。
+@check-package:
+    dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT; MIX_ENV=dev mix hex.build --unpack --output "$dir/package"
 
 # 日本語フォントの最小保証文字集合を検証する（実機・追加依存不要）。
 @check-fonts:
@@ -70,7 +95,7 @@ hello := "examples/hello_world"
     elixir tools/check_fonts.exs --nerves-root "$1"
 
 # 一括品質チェックを行う（ESP-IDF・実機不要）。
-@check: check-library check-protocol check-examples check-atomvm-imports check-fonts docs
+@check: check-quality check-test check-examples docs check-package check-license check-native
     git diff --check
     git diff --cached --check
 
@@ -80,6 +105,8 @@ hello := "examples/hello_world"
 
 # native の配置・CMake 構成をホストで確認する（setup と CMake が必要）。
 @check-native:
+    git submodule status --recursive
+    git submodule status --recursive | if grep -q '^[+-U]'; then echo 'submodule の固定コミットが一致しません' >&2; exit 1; fi
     test -f native/third_party/LovyanGFX/src/LovyanGFX.hpp
     elixir tools/atomvm_esp32.exs --help
     sh native/test/component_links.sh
@@ -113,23 +140,23 @@ hello := "examples/hello_world"
 
 # 例示アプリの依存関係を取得する。
 @app-deps:
-    cd {{ example }} && mix deps.get
+    cd {{ example }} && mix deps.get --check-locked
 
 # 例示アプリの AVM を生成する（書き込みなし）。
 @build-app mode="nif":
-    cd {{ example }} && mix deps.get && mix clean && SAMPLE_APP_MODE="$1" mix atomvm.packbeam && test -s sample_app.avm
+    cd {{ example }} && mix deps.get --check-locked && mix clean && SAMPLE_APP_MODE="$1" mix atomvm.packbeam && test -s sample_app.avm
 
 # Hello World の AVM を生成する（書き込みなし）。
 @build-hello:
-    cd {{ hello }} && mix deps.get && mix atomvm.packbeam && test -s hello_world.avm
+    cd {{ hello }} && mix deps.get --check-locked && mix atomvm.packbeam && test -s hello_world.avm
 
 # カスタム firmware が入った ESP32 に Hello World を書き込む。
 @hello:
-    cd {{ hello }} && mix deps.get && mix atomvm.esp32.flash --port "$lgfx_port"
+    cd {{ hello }} && mix deps.get --check-locked && mix atomvm.esp32.flash --port "$lgfx_port"
 
 # 例示アプリだけを書き込む。モードはコンパイル時に選ぶため clean する。
 @flash-app mode="nif":
-    cd {{ example }} && mix deps.get && mix clean && SAMPLE_APP_MODE="$1" mix atomvm.esp32.flash --port "$lgfx_port"
+    cd {{ example }} && mix deps.get --check-locked && mix clean && SAMPLE_APP_MODE="$1" mix atomvm.esp32.flash --port "$lgfx_port"
 
 # ESP32 のシリアルモニターを開く（tio が必要）。
 @monitor:

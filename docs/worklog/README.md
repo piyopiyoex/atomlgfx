@@ -19,3 +19,7 @@ Phase 1〜4 の逐次メモは上の実装記録に統合しました。個々�
 | --- | --- |
 | 2026-11-23 | [ネイティブ MovingIcons の実機検証](20261123-native-moving-icons-validation.md) |
 | 2026-12-08 | [Elixir-first 構成への移行](20261208-elixir-first-layout.md) |
+
+## CI・品質検査
+
+- 2026-12-11: [CI 基盤の整備](2026-12-11-ci-alignment.md)

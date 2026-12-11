@@ -8,13 +8,12 @@
 リポジトリのルートで実行します。
 
 ```bash
+just setup
 just format
 just check
-just check-license
-mix hex.build --unpack --output /tmp/atomlgfx-package
 ```
 
-`just check` は整形、コンパイル、テスト、生成された操作参照、例示アプリ、既知の AtomVM 未対応関数への外部参照、HexDocs、Git 差分を検査します。
+`just check` は整形、コンパイル、テスト、操作参照、AVM 生成、既知の AtomVM 未対応関数への外部参照、HexDocs、Hex パッケージ、ライセンス、ネイティブ構成、Git 差分を検査します。前提条件は [CI と品質検査](ci.md) を参照してください。
 `just check-library`、`just check-protocol`、`just check-examples`、`just check-atomvm-imports`、`just docs` で個別に確認できます。
 外部参照の検査は `e2cacc99` で確認した未対応関数の再混入を防ぐものであり、AtomVM の全機能の互換性を保証するものではありません。
 ホストの BEAM には LCD 用 NIF がないため、実機の描画は次の手順で確認します。

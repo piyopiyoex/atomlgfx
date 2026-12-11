@@ -5,7 +5,7 @@ Thanks for helping improve AtomLGFX.
 ## Development
 
 - Keep pull requests focused and describe the user-visible or maintenance impact.
-- Run the relevant host checks before opening a pull request.
+- Run `just setup` and `just check` before opening a pull request. See [CI and quality checks](docs/ci.md) for prerequisites and target-specific validation.
 - Update documentation and tests when behavior changes.
 - Follow the repository's existing formatting and commit conventions.
 
