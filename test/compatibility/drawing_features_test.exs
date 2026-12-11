@@ -146,7 +146,7 @@ defmodule AtomLGFX.Compatibility.DrawingFeaturesTest do
     assert {:ok, [%{op: :set_text_datum, datum: 4}]} = BinaryBatch.decode(old)
 
     source = [{:set_text_datum, :middle_center}]
-    assert {:ok, regenerated} = AtomLGFX.LGFX.encode_batch(source, display: false)
+    assert {:ok, regenerated} = AtomLGFX.RenderBatch.encode(source, display: false)
     assert {:ok, [%{op: :set_text_datum, datum: 5}]} = BinaryBatch.decode(regenerated)
     assert regenerated != old
     assert Facade.prepare_batch(source, display: false) == {:ok, regenerated}

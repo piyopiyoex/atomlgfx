@@ -48,7 +48,10 @@ defmodule AtomLGFX.Native do
   def draw_fast_hline(_x, _y, _width, _color), do: @nif_not_loaded
   def draw_line(_x0, _y0, _x1, _y1, _color), do: @nif_not_loaded
   def draw_rect(_x, _y, _width, _height, _color), do: @nif_not_loaded
-  def fill_rect(_x, _y, _width, _height, _color), do: @nif_not_loaded
+
+  def fill_rect(_x, _y, _width, _height, _color),
+    do: :erlang.apply(__MODULE__, :nif_not_loaded, [])
+
   def draw_round_rect(_x, _y, _width, _height, _radius, _color), do: @nif_not_loaded
   def fill_round_rect(_x, _y, _width, _height, _radius, _color), do: @nif_not_loaded
   def draw_circle(_x, _y, _radius, _color), do: @nif_not_loaded

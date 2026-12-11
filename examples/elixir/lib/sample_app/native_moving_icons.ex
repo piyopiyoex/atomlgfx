@@ -4,7 +4,7 @@
 defmodule SampleApp.NativeMovingIcons do
   @moduledoc false
 
-  alias AtomLGFX.{Color, LGFX, Native}
+  alias AtomLGFX.{Color, Native}
   alias SampleApp.Assets
 
   # This is a native rendering baseline, not a replacement for the regular
@@ -31,13 +31,13 @@ defmodule SampleApp.NativeMovingIcons do
   def run_handoff(handle) do
     {:ok, w} = AtomLGFX.width(handle)
     {:ok, h} = AtomLGFX.height(handle)
-    check(:start_write, LGFX.start_write())
+    check(:start_write, Native.start_write())
 
     try do
-      check(:reinit_during_write, LGFX.reinit_bus(), {:error, @invalid_state})
+      check(:reinit_during_write, Native.reinit_bus(), {:error, @invalid_state})
       check(:start_during_write, start(6), {:error, @invalid_state})
     after
-      check(:end_write, LGFX.end_write())
+      check(:end_write, Native.end_write())
     end
 
     check(:create_sprite, AtomLGFX.create_sprite(handle, 24, 24, 16, @handoff_sprite))
@@ -52,9 +52,9 @@ defmodule SampleApp.NativeMovingIcons do
       check(:frame_before_close, wait_for_frame(50))
       check(:close_while_running, AtomLGFX.close(handle))
       check(:stats_after_close, Native.moving_icons_stats(), {:error, @invalid_state})
-      check(:reinit_after_close, LGFX.reinit_bus(), {:error, @invalid_state})
+      check(:reinit_after_close, Native.reinit_bus(), {:error, @invalid_state})
       check(:reopen, AtomLGFX.init(handle))
-      check(:reinit_after_reopen, LGFX.reinit_bus())
+      check(:reinit_after_reopen, Native.reinit_bus())
     after
       check(:stop_during_cleanup, Native.moving_icons_stop())
     end

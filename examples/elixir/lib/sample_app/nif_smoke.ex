@@ -5,17 +5,19 @@
 defmodule SampleApp.NifSmoke do
   @moduledoc false
 
+  alias AtomLGFX.{Color, Native, RenderBatch}
+
   @rounds 120
 
   def run do
     IO.puts("nif_smoke start")
 
     try do
-      with :ok <- AtomLGFX.LGFX.init(),
-           :ok <- AtomLGFX.LGFX.set_rotation(1),
-           :ok <- AtomLGFX.LGFX.set_brightness(255),
-           w when is_integer(w) and w > 0 <- AtomLGFX.LGFX.width(),
-           h when is_integer(h) and h > 0 <- AtomLGFX.LGFX.height(),
+      with :ok <- AtomLGFX.init(),
+           :ok <- AtomLGFX.set_rotation(1),
+           :ok <- Native.set_brightness(255),
+           w when is_integer(w) and w > 0 <- AtomLGFX.width(),
+           h when is_integer(h) and h > 0 <- AtomLGFX.height(),
            :ok <- smoke(w, h),
            :ok <- error_path_smoke(),
            :ok <- perf_smoke(w, h) do
@@ -27,7 +29,7 @@ defmodule SampleApp.NifSmoke do
           {:error, {:nif_smoke_failed, other}}
       end
     after
-      IO.puts("nif_smoke close=#{inspect(AtomLGFX.LGFX.close())}")
+      IO.puts("nif_smoke close=#{inspect(AtomLGFX.close())}")
     end
   end
 
@@ -36,10 +38,10 @@ defmodule SampleApp.NifSmoke do
     cy = div(h, 2)
 
     with :ok <- write_session(fn -> draw_direct(w, h, cx, cy) end),
-         :ok <- AtomLGFX.LGFX.display(),
-         :ok <- AtomLGFX.LGFX.push_image(8, h - 16, 8, 8, checker_pixels()),
+         :ok <- Native.display(),
+         :ok <- Native.push_image(8, h - 16, 8, 8, checker_pixels()),
          :ok <-
-           AtomLGFX.LGFX.batch(
+           AtomLGFX.render(
              [
                {:fill_rect, w - 92, 8, 84, 28, 0x000F},
                {:draw_rect, w - 92, 8, 84, 28, :white},
@@ -54,47 +56,47 @@ defmodule SampleApp.NifSmoke do
   end
 
   defp draw_direct(w, h, cx, cy) do
-    with :ok <- AtomLGFX.LGFX.clear(:black),
-         :ok <- AtomLGFX.LGFX.fill_screen(:black),
-         :ok <- AtomLGFX.LGFX.draw_pixel(cx, cy, :white),
-         :ok <- AtomLGFX.LGFX.draw_fast_hline(8, 42, w - 16, :cyan),
-         :ok <- AtomLGFX.LGFX.draw_fast_vline(cx, 48, max(8, h - 96), :cyan),
-         :ok <- AtomLGFX.LGFX.draw_line(8, 48, w - 9, h - 24, :yellow),
-         :ok <- AtomLGFX.LGFX.draw_rect(12, 52, 72, 42, :red),
-         :ok <- AtomLGFX.LGFX.fill_rect(18, 58, 60, 30, 0x7800),
-         :ok <- AtomLGFX.LGFX.draw_round_rect(92, 52, 72, 42, 8, :green),
-         :ok <- AtomLGFX.LGFX.fill_round_rect(98, 58, 60, 30, 6, 0x03E0),
-         :ok <- AtomLGFX.LGFX.draw_circle(cx, cy, 28, :blue),
-         :ok <- AtomLGFX.LGFX.fill_circle(cx, cy, 18, 0x000F),
-         :ok <- AtomLGFX.LGFX.draw_ellipse(w - 64, cy, 32, 20, :magenta),
-         :ok <- AtomLGFX.LGFX.fill_ellipse(w - 64, cy, 20, 12, 0x780F),
-         :ok <- AtomLGFX.LGFX.draw_arc(cx, h - 64, 22, 32, -45, 225, 0xFD20),
-         :ok <- AtomLGFX.LGFX.fill_arc(cx, h - 64, 10, 18, 30, 300, 0x7BE0),
-         :ok <- AtomLGFX.LGFX.draw_triangle(16, h - 56, 48, h - 24, 80, h - 56, :white),
-         :ok <- AtomLGFX.LGFX.fill_triangle(24, h - 52, 48, h - 30, 72, h - 52, 0x03EF),
-         :ok <- AtomLGFX.LGFX.set_cursor(8, 8),
-         :ok <- AtomLGFX.LGFX.set_text_size(1),
-         :ok <- AtomLGFX.LGFX.set_text_datum(:top_left),
-         :ok <- AtomLGFX.LGFX.set_text_color(:white, :black),
-         :ok <- AtomLGFX.LGFX.print("AtomLGFX.LGFX NIF"),
-         :ok <- AtomLGFX.LGFX.println(" direct"),
-         :ok <- AtomLGFX.LGFX.draw_string("simple + fast", 8, 24) do
+    with :ok <- Native.clear(Color.black()),
+         :ok <- Native.fill_screen(Color.black()),
+         :ok <- Native.draw_pixel(cx, cy, Color.white()),
+         :ok <- Native.draw_fast_hline(8, 42, w - 16, Color.cyan()),
+         :ok <- Native.draw_fast_vline(cx, 48, max(8, h - 96), Color.cyan()),
+         :ok <- Native.draw_line(8, 48, w - 9, h - 24, Color.yellow()),
+         :ok <- Native.draw_rect(12, 52, 72, 42, Color.red()),
+         :ok <- Native.fill_rect(18, 58, 60, 30, 0x7800),
+         :ok <- Native.draw_round_rect(92, 52, 72, 42, 8, Color.green()),
+         :ok <- Native.fill_round_rect(98, 58, 60, 30, 6, 0x03E0),
+         :ok <- Native.draw_circle(cx, cy, 28, Color.blue()),
+         :ok <- Native.fill_circle(cx, cy, 18, 0x000F),
+         :ok <- Native.draw_ellipse(w - 64, cy, 32, 20, Color.magenta()),
+         :ok <- Native.fill_ellipse(w - 64, cy, 20, 12, 0x780F),
+         :ok <- Native.draw_arc(cx, h - 64, 22, 32, -45, 225, 0xFD20),
+         :ok <- Native.fill_arc(cx, h - 64, 10, 18, 30, 300, 0x7BE0),
+         :ok <- Native.draw_triangle(16, h - 56, 48, h - 24, 80, h - 56, Color.white()),
+         :ok <- Native.fill_triangle(24, h - 52, 48, h - 30, 72, h - 52, 0x03EF),
+         :ok <- Native.set_cursor(8, 8),
+         :ok <- Native.set_text_size(1),
+         :ok <- Native.set_text_datum(0),
+         :ok <- Native.set_text_color(Color.white(), Color.black()),
+         :ok <- Native.print("AtomLGFX NIF"),
+         :ok <- Native.println(" direct"),
+         :ok <- Native.draw_string("simple + fast", 8, 24) do
       :ok
     end
   end
 
   defp write_session(fun) when is_function(fun, 0) do
-    with :ok <- AtomLGFX.LGFX.start_write() do
+    with :ok <- Native.start_write() do
       try do
         fun.()
       after
-        _ = AtomLGFX.LGFX.end_write()
+        _ = Native.end_write()
       end
     end
   end
 
   defp error_path_smoke do
-    case AtomLGFX.LGFX.fill_rect(0, 0, -1, 1, :white) do
+    case Native.fill_rect(0, 0, -1, 1, Color.white()) do
       {:error, :badarg} ->
         IO.puts("nif_error_path ok")
         :ok
@@ -109,8 +111,8 @@ defmodule SampleApp.NifSmoke do
 
     with {:ok, batch, encode_us} <- encode_timed(commands),
          {:ok, direct_us} <- timed(fn -> draw_direct_rects(commands) end),
-         :ok <- AtomLGFX.LGFX.fill_screen(:black),
-         {:ok, batch_us} <- timed(fn -> AtomLGFX.LGFX.submit_batch(batch) end) do
+         :ok <- Native.fill_screen(Color.black()),
+         {:ok, batch_us} <- timed(fn -> Native.batch(0, batch) end) do
       report_perf("encode_fill_rect_batch", @rounds, encode_us)
       report_perf("direct_fill_rect", @rounds, direct_us)
       report_perf("submit_fill_rect_batch", @rounds, batch_us)
@@ -140,7 +142,8 @@ defmodule SampleApp.NifSmoke do
   defp draw_direct_rects([]), do: :ok
 
   defp draw_direct_rects([{:fill_rect, x, y, w, h, color} | rest]) do
-    with :ok <- AtomLGFX.LGFX.fill_rect(x, y, w, h, color) do
+    with {:ok, rgb565} <- Color.normalize_display(color),
+         :ok <- Native.fill_rect(x, y, w, h, rgb565) do
       draw_direct_rects(rest)
     end
   end
@@ -157,7 +160,7 @@ defmodule SampleApp.NifSmoke do
   defp encode_timed(commands) do
     start_us = :erlang.monotonic_time(:microsecond)
 
-    case AtomLGFX.LGFX.encode_batch(commands) do
+    case RenderBatch.encode(commands) do
       {:ok, batch} ->
         {:ok, batch, max(1, :erlang.monotonic_time(:microsecond) - start_us)}
 

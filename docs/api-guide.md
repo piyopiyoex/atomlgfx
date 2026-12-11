@@ -30,6 +30,12 @@ AtomLGFX は、描画命令を Elixir のリストで渡して LCD に表示し�
 
 パネルや GPIO などを実行時に指定する場合は `AtomLGFX.init/1` にオプションを渡します。利用できる設定は [Elixir パッケージ](elixir-package.md) と [ESP-IDF 部品](esp-idf-component.md) を参照してください。
 
+## 旧 API からの移行
+
+未リリースの開発版では、旧 `AtomLGFX.LGFX` モジュールを削除しました。初期化・回転・終了は `AtomLGFX.init/0,1`、`AtomLGFX.set_rotation/1`、`AtomLGFX.close/0` を使用し、個別の描画呼び出しは `AtomLGFX.render/1,2` の命令リストに置き換えてください。画面反映は既定で行われます。
+
+ハンドル付きの低水準 API とバイナリーバッチは引き続き利用できます。内部 NIF を通常のアプリケーションから直接呼び出す必要はありません。詳細は [Elixir パッケージ](elixir-package.md) を参照してください。
+
 ## 描画命令をまとめる
 
 `render/1` は命令をリストの順番に実行し、既定では最後に画面へ反映します。

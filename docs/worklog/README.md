@@ -10,6 +10,7 @@
 | 2026-12-10 | [共通描画サンプルと AtomVM 実機回帰](2026-12-10-common-drawing-sample.md) |
 | 2026-12-10 | [最終適合性検証と開発環境整備](2026-12-10-api-alignment-final-validation.md) |
 | 2026-12-11 | [日本語フォントの追加適合性検証](2026-12-11-font-coverage.md) |
+| 2026-12-11 | [非推奨 API 削除後の実機回帰検証](2026-12-11-deprecated-api-removal-validation.md) |
 
 Phase 1〜4 の逐次メモは上の実装記録に統合しました。個々の変更履歴は Git commit history に残っています。
 
