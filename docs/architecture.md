@@ -22,8 +22,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  LGFX[AtomLGFX.LGFX] --> Native[AtomLGFX.Native]
-  API[AtomLGFX] --> Native
+  API[AtomLGFX] --> Native[AtomLGFX.Native]
   Native --> NIF[AtomVM NIF]
   NIF --> Direct[直接操作]
   NIF --> Batch[バイナリーバッチ → render_batch]
@@ -44,17 +43,17 @@ flowchart TD
 | `native/src/render_batch.cpp` | バッチの解析と装置操作への振り分け | 別系統の描画実装 |
 | `native/src/device/` | 初期化、対象解決、図形・文字・画像・スプライト・タッチ | AtomVM 項の解析 |
 
-`AtomLGFX.LGFX` の頻出操作は専用 NIF、`AtomLGFX` は主に操作番号・対象・フラグ・引数を渡す共通 NIF を使います。
+`AtomLGFX.render/1,2` はバッチ NIF を使い、ハンドル付き操作は主に操作番号・対象・フラグ・引数を渡す共通 NIF を使います。専用 NIF は内部検証にも使用します。
 操作番号と検証情報の定義元は `native/include/atom_lgfx/ops.def` です。
 
 ## 所有権と生存期間
 
 - ネイティブの LCD 装置は単一実体です。
-- `AtomLGFX.LGFX.init/0` は構築時設定、`AtomLGFX.LGFX.init/1` は実行時設定を使います。
+- `AtomLGFX.init/0` は構築時設定、`AtomLGFX.init/1` は実行時設定を使います。
 - `AtomLGFX.open/1` は設定ハンドルを作ります。機器の初期化は `init/1` が行います。
 - ハンドルの設定と実行時キャッシュはプロセス辞書にあり、作成したプロセスから使います。
   不明または別プロセスのハンドルでの `init/1` は `{:error, :invalid_handle}` を返します。
-- `AtomLGFX.LGFX.close/0` と `AtomLGFX.close/1` は、共有の LCD 装置を終了し、スプライトを解放します。
+- `AtomLGFX.close/0` と `AtomLGFX.close/1` は、共有の LCD 装置を終了し、スプライトを解放します。
   初期化済みの装置でパネルやバスの設定を変えるには、終了してから新しい設定で初期化します。
 - LCD ロックは通常描画、タッチ取得、ネイティブフレーム描画、SPI バス再初期化で共用します。
   LCD を終了してもミューテックスは維持し、待機中のタスクが解放済みのミューテックスを参照するのを防ぎます。
@@ -86,7 +85,7 @@ CMake の LGFX_PORT_* 設定
   → 初期化の既定値
 ```
 
-実行時に変更できる値は `AtomLGFX.LGFX.init/1` または `AtomLGFX.open/1` → `init/1` で上書きします。
+実行時に変更できる値は `AtomLGFX.init/1` または `AtomLGFX.open/1` → `init/1` で上書きします。
 ESP-IDF の PSRAM・フラッシュ設定や組み込む機能はファームウェア構築時に決まります。
 
 ## 関連文書
