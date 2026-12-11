@@ -56,8 +56,8 @@ extract_notes() {
 }
 
 render_notes() {
-    notes=$(extract_notes) || fail "CHANGELOG.md から $tag のリリースノートを抽出できません"
-    printf '%s\n' "$notes" | sed "s@](docs/@](https://github.com/$repo/blob/$tag/docs/@g"
+    release_notes=$(extract_notes) || fail "CHANGELOG.md から $tag のリリースノートを抽出できません"
+    printf '%s\n' "$release_notes" | sed "s@](docs/@](https://github.com/$repo/blob/$tag/docs/@g"
     printf '\n## リンク\n\n'
     printf -- '- [Hex パッケージ](https://hex.pm/packages/atomlgfx/%s)\n' "$version"
     printf -- '- [HexDocs](https://hexdocs.pm/atomlgfx/%s/)\n' "$version"
@@ -132,9 +132,9 @@ if [ "$remote_tag" = false ]; then
     git push origin "refs/tags/$tag"
 fi
 
-notes=$(mktemp)
-trap 'rm -f "$notes"' EXIT HUP INT TERM
-render_notes > "$notes"
+notes_file=$(mktemp)
+trap 'rm -f "$notes_file"' EXIT HUP INT TERM
+render_notes > "$notes_file"
 gh release create "$tag" --repo "$repo" --verify-tag \
-    --title "$tag" --notes-file "$notes"
+    --title "$tag" --notes-file "$notes_file"
 printf '公開しました: https://github.com/%s/releases/tag/%s\n' "$repo" "$tag"
