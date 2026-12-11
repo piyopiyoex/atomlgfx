@@ -92,39 +92,8 @@ alias AtomLGFX, as: LGFX
 - [変更履歴](CHANGELOG.md)
 - [リリース手順](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/RELEASE.md): 公開担当者向けの手順
 
-## 共通 API への移行（未リリース）
+## 共通 API（未リリース）
 
-新規の基本描画では `AtomLGFX.init/0,1` と `AtomLGFX.render/1,2` を使用します。旧 `AtomLGFX.LGFX`・ハンドル付きの共通描画 API は移行期間中に維持します。
+トップレベル facade の `AtomLGFX.init/1`、`render/2`、`close/0` を使う新しい共通 API は、統合 PR #25 に含まれる未リリース変更です。基本の考え方と描画例は [共通 API ガイド](docs/common-api-guide.md)、全命令と契約は [共通 API 仕様](docs/api-compatibility.md)、既存コードからの変更点は [移行ガイド](docs/migration-guide.md) を参照してください。
 
-```elixir
-alias AtomLGFX, as: LGFX
-:ok = LGFX.init(opts)
-:ok = LGFX.render([{:fill_screen, :black}, {:draw_pixel, 10, 10, :red}])
-:ok = LGFX.close()
-```
-
-opts は環境固有の設定です。共通仕様・対応状況は [共通 API 仕様](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-compatibility.md) と [ロードマップ](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-alignment-roadmap.md) を参照してください。旧 API からの変更点は [移行ガイド](docs/migration-guide.md) を参照してください。ESP32-S3 / ILI9488 と Raspberry Pi 3 で主要な共通描画を目視確認済みです。全デバイス・全仕様の適合を保証するものではありません。
-
-### 共通のスプライト・フォント・RGB565 画像（Phase 4）
-
-初期化済みの画面で、同じ render 内の生成・描画・転送・削除が可能です。
-
-```elixir
-alias AtomLGFX, as: LGFX
-
-pixels = AtomLGFX.Color.pixels_le([0xF800, 0x07E0])
-:ok = LGFX.render([
-  {:create_sprite, 1, 2, 1},
-  {:target, 1},
-  {:push_rgb565, 0, 0, 2, 1, pixels},
-  {:target, :screen},
-  {:push_sprite, 1, 10, 10},
-  {:delete_sprite, 1},
-  {:set_text_size, 2, 3},
-  {:set_font, :ascii},
-  {:set_text_color, :white},
-  {:draw_string, "Hello", 0, 20}
-])
-```
-
-詳細は [共通仕様](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/api-compatibility.md) を参照してください。旧 set_text_font_preset とハンドル付きの生成・削除は移行用 API とし、新規コードでは共通命令を使用してください。
+新 API を試すときは、Elixir アプリと同じリビジョンから構築した AtomVM firmware を使用してください。公開中の Hex `0.2.0` は従来 API 用です。
