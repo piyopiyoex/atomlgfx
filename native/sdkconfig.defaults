@@ -1,6 +1,6 @@
-# SPDX-FileCopyrightText: 2026 Masatoshi Nishiguchi
+# SPDX-FileCopyrightText: NONE
 #
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: CC0-1.0
 
 # AtomVM uses CONFIG_ESP_MAIN_TASK_STACK_SIZE for both the main scheduler and
 # scheduler pthreads on SMP targets. ESP-IDF's 3584-byte default is too small

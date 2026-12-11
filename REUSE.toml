@@ -4,13 +4,20 @@
 
 version = 1
 
+# Trivial configuration and generated dependency metadata.
 [[annotations]]
 path = [
+  ".clang-format",
+  ".formatter.exs",
   ".gitignore",
   ".gitmodules",
   ".tool-versions",
   "REUSE.toml",
+  "NOTICE",
+  "native/sdkconfig.defaults",
+  "examples/elixir/.formatter.exs",
   "examples/elixir/.gitignore",
+  "examples/elixir/config/**",
   "examples/elixir/mix.lock",
   "examples/hello_world/mix.lock",
 ]
@@ -18,39 +25,57 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "NONE"
 SPDX-License-Identifier = "CC0-1.0"
 
+# Project documentation and visual material.
 [[annotations]]
 path = [
-  ".github/workflows/*.yml",
   "*.md",
-  "examples/**/*.md",
   "docs/**",
-  "include/**",
+  "docs/font-coverage.txt",
   "native/README.md",
-  "native/CMakeLists.txt",
-  "native/sdkconfig.defaults",
-  "native/cmake/**",
-  "native/include/**",
-  "native/src/**",
-  "native/test/**",
-  "lib/**",
-  "mix.exs",
-  "tools/*.exs",
-  "tools/*.sh",
-  "examples/elixir/.formatter.exs",
-  "examples/elixir/config/**",
-  "examples/elixir/lib/**",
-  "examples/elixir/mix.exs",
+  "native/src/device/README.md",
+  "examples/**/*.md",
+  "examples/**/*.png",
+  "examples/**/*.webp",
 ]
 precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 Masatoshi Nishiguchi"
+SPDX-FileCopyrightText = "2026 piyopiyo.ex contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+
+# First-party source, tests, examples, and build logic.
+[[annotations]]
+path = [
+  ".github/workflows/**",
+  "mix.exs",
+  "justfile",
+  "lib/**",
+  "native/CMakeLists.txt",
+  "native/cmake/**",
+  "native/include/**",
+  "native/src/**/*.c",
+  "native/src/**/*.cpp",
+  "native/src/**/*.h",
+  "native/src/**/*.hpp",
+  "native/src/**/*.inc",
+  "native/test/**",
+  "test/**",
+  "tools/**",
+  "examples/elixir/lib/**",
+  "examples/elixir/mix.exs",
+  "examples/hello_world/lib/**",
+  "examples/hello_world/mix.exs",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 piyopiyo.ex contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
+# Third-party MovingIcons demo source and artwork.
 [[annotations]]
 path = "native/src/device/moving_icons_demo.cpp"
 precedence = "override"
 SPDX-FileCopyrightText = [
   "2020 lovyan03 (https://github.com/lovyan03)",
-  "2026 Masatoshi Nishiguchi",
+  "2026 piyopiyo.ex contributors",
 ]
 SPDX-License-Identifier = "BSD-2-Clause"
 
@@ -70,11 +95,12 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "piyopiyo.ex contributors (https://github.com/piyopiyoex)"
 SPDX-License-Identifier = "Apache-2.0"
 
+# Generated Japanese font subset: preserve all upstream copyright holders.
 [[annotations]]
 path = "native/src/device/fonts/generated/ui_font_ja_16_min.cpp"
 precedence = "override"
 SPDX-FileCopyrightText = [
-  "2026 Masatoshi Nishiguchi",
+  "2026 piyopiyo.ex contributors",
   "2020 lovyan03 (https://github.com/lovyan03)",
   "lgfxFontSubsetGenerator contributors (https://github.com/yamamaya/lgfxFontSubsetGenerator)",
 ]
