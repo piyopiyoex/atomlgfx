@@ -48,7 +48,7 @@ just monitor
 
 | モード | 確認すること |
 | --- | --- |
-| `nif` | `AtomLGFX.LGFX` の基本描画、RGB565、バッチ、不正引数、初期化と終了 |
+| `nif` | 内部 NIF と公開 API の基本描画、RGB565、バッチ、不正引数、初期化と終了 |
 | `all` | `AtomLGFX` の図形・文字、RGB565 画像、JPEG の直接描画と拡大縮小描画、切り抜き、パレット、スプライト、対応時のタッチ取得 |
 | `dma` | PSRAM の転送元を再描画・色深度変更・破棄・再作成し、`dma_smoke ok` と正常終了を確認 |
 | `moving_icons` | Elixir 版の継続描画と `moving_icons stats` の出力 |

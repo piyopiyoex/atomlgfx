@@ -15,7 +15,13 @@
 - open option の形状検査は既存の外側の関数節で行い、到達しない内部関数節を削除。
 - 空リストを先行する関数節で処理しているため、render の重複比較を削除。
 
-警告の抑止や API 仕様の変更は行わない。修正後の全 CI、実 firmware 構築、実機は未確認。必須チェック設定も別途確認する。
+警告の抑止や API 仕様の変更は行わない。
+
+2026-12-12 の確認では、修正後の CI（[48869691241](https://github.com/piyopiyoex/atomlgfx/actions/runs/48869691241)）が 8 / 8 ジョブ成功。非推奨 API 削除後の main を取り込み、両方の作業記録を保持した。同期後の CI は別途確認する。
+
+ブランチ情報では従来の保護設定は無効。有効な [main ruleset](https://github.com/piyopiyoex/atomlgfx/rules/27867214) は削除と非 fast-forward の禁止のみで、必須ステータスチェックは定義されていない。ジョブ名変更に伴う設定変更は不要と判断した（従来の branch protection 詳細 API は権限不足）。
+
+分割した CI ジョブでは各品質検査の成功を確認した。開発者環境での `just setup` / `just check` の連続実行、実 firmware 構築、実機は未確認。
 
 ## 今後
 

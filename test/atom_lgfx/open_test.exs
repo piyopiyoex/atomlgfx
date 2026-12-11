@@ -46,6 +46,6 @@ defmodule AtomLGFX.OpenTest do
   test "bus reinitialization uses the native path for a local handle" do
     assert {:ok, handle} = AtomLGFX.open()
     assert AtomLGFX.reinit_bus(handle) == :nif_not_loaded
-    assert AtomLGFX.LGFX.reinit_bus() == :nif_not_loaded
+    assert AtomLGFX.Native.reinit_bus() == :nif_not_loaded
   end
 end

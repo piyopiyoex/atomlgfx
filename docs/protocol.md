@@ -45,7 +45,7 @@ NIF 境界では次を検証します。
 
 検証後は対応する `lgfx_device_*` 関数を直接呼び出します。
 
-`AtomLGFX.LGFX` の頻出操作は、さらに薄い専用 NIF を利用できます。どちらの経路も同じ
+内部の専用 NIF と共通 NIF は、どちらも同じ
 `native/src/device/` の LovyanGFX 装置層へ到達します。
 
 ## 対象
@@ -95,8 +95,7 @@ render_batch
 lgfx_device_*
 ```
 
-一度だけ使う命令列には `AtomLGFX.LGFX.batch/2` が便利です。同じ命令列を繰り返す場合は
-`AtomLGFX.LGFX.encode_batch/2` で事前符号化し、`AtomLGFX.LGFX.submit_batch/1` をホットループ内で使います。
+通常の描画には `AtomLGFX.render/1,2` を使います。低水準の事前符号化・送信には `AtomLGFX.BinaryBatch` と `AtomLGFX.submit_binary_batch/2,3` を使います。
 
 バッチ命令番号は既存の実機利用との互換性を保つため安定させます。
 
