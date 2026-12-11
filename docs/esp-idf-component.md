@@ -41,7 +41,7 @@ git submodule update --init --recursive
 
 | 変えるもの | 方法 | 必要な作業 |
 | --- | --- | --- |
-| パネル、寸法、GPIO などの実行時設定 | `AtomLGFX.LGFX.init/1` または `AtomLGFX.open/1` → `init/1` | アプリを再構築・書き込み |
+| パネル、寸法、GPIO などの実行時設定 | `AtomLGFX.init/1` または `AtomLGFX.open/1` → `init/1` | アプリを再構築・書き込み |
 | `init/0` が使う既定値、組み込む機能 | CMake の `LGFX_PORT_*` | ファームウェアを再構築・書き込み |
 | PSRAM、フラッシュ容量、ESP-IDF の設定 | 追加の SDK defaults ファイル | ファームウェアを再構築・書き込み |
 
@@ -87,6 +87,6 @@ elixir tools/sync_lgfx_protocol_doc.exs
 elixir tools/sync_lgfx_protocol_doc.exs --check
 ```
 
-詳細は [構成](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/architecture.md)、
-[操作契約](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/protocol.md)、
-[ネイティブ実装](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/native/README.md) を参照してください。
+詳細は [構成](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/docs/architecture.md)、
+[操作契約](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/docs/protocol.md)、
+[ネイティブ実装](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/native/README.md) を参照してください。

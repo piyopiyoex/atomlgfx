@@ -1,20 +1,20 @@
-# 共通 API 整合化ロードマップ
+# API 実装・検証ロードマップ
 
-状態: コア API の実装と主要環境での検証を完了。統合 PR はレビュー待ち。未検証の境界条件・別機種・性能課題は後続 Issue で管理する。
+状態: コア API の実装と主要環境での検証を完了。統合 PR #25 は main にマージ済み。次の公開版は v0.3.0。未検証の境界条件・別機種・性能課題は後続 Issue で管理する。
 
 - 親 Issue: [#17](https://github.com/piyopiyoex/atomlgfx/issues/17)
 - 統合 PR: [#25](https://github.com/piyopiyoex/atomlgfx/pull/25)
 - 共通仕様: [api-compatibility.md](api-compatibility.md)
-- 共通 API の使い方: [common-api-guide.md](common-api-guide.md)
+- API ガイド: [api-guide.md](api-guide.md)
 - 実装・検証の経緯: [worklog/2026-12-10-api-alignment.md](worklog/2026-12-10-api-alignment.md)
 
-## 何を共通化したか
+## 実装した API
 
 - 色、RGB565/RGB888 変換、名前付き色、TextDatum。
 - init / render / display / close と寸法・回転取得。
 - :screen、整数スプライト ID 1..254、ターゲット選択、生成・削除・転送。
-- フォント切替、LE RGB565 画像転送、共通描画サンプル。
-- 両環境で同じ共通仕様・共通命令列・最小保証文字集合を維持する仕組み。
+- フォント切替、LE RGB565 画像転送、描画サンプル。
+- 両環境で同じAPI 仕様・描画命令列・最小保証文字集合を維持する仕組み。
 
 AtomVM と Nerves では初期化設定、native backend、デバイス能力が異なる。内部実装やすべての高度な機能を同一にすることは目的としない。既存 MovingIcons は各環境のデモとして維持する。
 
@@ -43,4 +43,4 @@ AtomVM と Nerves では初期化設定、native backend、デバイス能力が
 | [#30](https://github.com/piyopiyoex/atomlgfx/issues/30) | メモリ、排他、長時間稼働、性能 |
 | [LovyanGFX Elixir #14](https://github.com/piyopiyoex/lovyangfx_elixir/issues/14) | Pi 4、SHARP Brain、別 framebuffer 構成 |
 
-これらは追加機種・追加経路・境界条件の継続検証であり、確認済みの ESP32-S3 / Pi 3 構成に対する共通 API 統合とは分けて追跡する。
+これらは追加機種・追加経路・境界条件の継続検証であり、確認済みの ESP32-S3 / Pi 3 構成に対するAPI 実装とは分けて追跡する。

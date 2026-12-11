@@ -111,7 +111,7 @@ defmodule AtomLGFX.Color do
   def normalize_display(color), do: {:error, {:bad_display_color, color}}
 
   @doc """
-  共通公開 API の表示色を RGB565 へ正規化します。
+  表示色を RGB565 へ正規化します。
   """
   @spec normalize(term()) :: {:ok, rgb565_value()} | {:error, term()}
   def normalize(color) do

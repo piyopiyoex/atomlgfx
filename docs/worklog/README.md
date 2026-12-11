@@ -1,8 +1,8 @@
 # 作業記録
 
-作業記録は「何を決め、何を変更し、どこまで確認したか」を残す開発者向けの資料です。利用者向けの手順は [Getting Started](../getting-started.md)、[共通 API ガイド](../common-api-guide.md)、[検証手順](../testing.md) を参照してください。
+作業記録は「何を決め、何を変更し、どこまで確認したか」を残す開発者向けの資料です。利用者向けの手順は [Getting Started](../getting-started.md)、[API ガイド](../api-guide.md)、[検証手順](../testing.md) を参照してください。
 
-## 共通 API 整合化
+## API の実装と検証
 
 | 日付 | 内容 |
 | --- | --- |

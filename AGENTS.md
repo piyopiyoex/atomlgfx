@@ -13,6 +13,6 @@
 - 確認済みの事実と推測・予定を区別してください。特にホストでのテストと実機検証を混同しないでください。
 - 詳細は適切な `docs/` の文書にまとめ、同じ説明の重複を避けてください。
 
-## 共通 API の整合性
+## API の整合性
 
-公開 API の変更時は `docs/api-compatibility.md` と `docs/api-alignment-roadmap.md` を確認し、共通契約への影響、適合テスト、もう一方のリポジトリへの影響、後方互換性、変更履歴を更新してください。仕様の正本は AtomLGFX とし、LovyanGFX Elixir には同期コピーを配置します。実機固有の最適化は不要に制限しません。
+公開 API の変更時は `docs/api-compatibility.md` と `docs/api-alignment-roadmap.md` を確認し、公開 API の契約への影響、適合テスト、関連する実装への影響、既存機能への影響、変更履歴を更新してください。仕様の正本は AtomLGFX とし、LovyanGFX Elixir には同期コピーを配置します。実機固有の最適化は不要に制限しません。

@@ -2,17 +2,17 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-Code.require_file("../../examples/elixir/lib/sample_app/common_drawing.ex", __DIR__)
+Code.require_file("../../examples/elixir/lib/sample_app/api_demo.ex", __DIR__)
 
-defmodule AtomLGFX.Compatibility.CommonDrawingTest do
+defmodule AtomLGFX.Compatibility.ApiDemoTest do
   use ExUnit.Case, async: true
 
   alias AtomLGFX.Facade
-  alias SampleApp.CommonDrawing
+  alias SampleApp.ApiDemo
 
-  test "共通サンプルの命令列を符号化できる" do
+  test "API デモの命令列を符号化できる" do
     for {width, height} <- [{200, 144}, {320, 240}, {480, 320}, {800, 480}] do
-      assert {:ok, commands} = CommonDrawing.commands(width, height)
+      assert {:ok, commands} = ApiDemo.commands(width, height)
       assert {:ok, binary} = Facade.prepare_batch(commands, [])
       assert byte_size(binary) > 1440
       assert {:ok, _decoded} = AtomLGFX.BinaryBatch.decode(binary)
@@ -23,6 +23,6 @@ defmodule AtomLGFX.Compatibility.CommonDrawingTest do
 
   test "小さい画面を明示的に拒否する" do
     assert {:error, {:unsupported_display_size, {199, 144}}} =
-             CommonDrawing.commands(199, 144)
+             ApiDemo.commands(199, 144)
   end
 end

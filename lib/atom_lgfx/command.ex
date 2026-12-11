@@ -26,7 +26,7 @@ defmodule AtomLGFX.Command do
   @type command :: atom() | tuple()
   @type normalized_command :: atom() | tuple()
 
-  # 旧命令名の互換性を保つ。共通 API では正式名を使用する。
+  # 受け取った文字基準位置を正式な名前へ正規化する。
   @legacy_datums %{
     center: :middle_center,
     tl: :top_left,

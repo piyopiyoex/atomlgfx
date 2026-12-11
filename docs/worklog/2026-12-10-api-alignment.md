@@ -18,7 +18,7 @@ AtomVM / ESP32 向け AtomLGFX と Nerves / Linux 向け LovyanGFX Elixir で、
 6. **フォントと画像:** :ascii / :jp、文字状態を維持する set_font、little-endian RGB565 の push_rgb565 を共通化する。文字集合・出力形式・メモリ上限は環境固有。
 7. **互換性:** 旧 facade、ハンドル付き API、batch、名前付きスプライト、画像・タッチ等の独自機能は移行期間中維持する。新しい NIF opcode を使う場合はアプリと firmware を対応する同じリビジョンにそろえる。
 
-詳細な決定理由は [ADR](../adr/README.md)、公開契約は [共通 API 仕様](../api-compatibility.md)、既存コードからの変更は [移行ガイド](../migration-guide.md) を参照する。
+詳細な決定理由は [ADR](../adr/README.md)、公開契約は [共通 API 仕様](../api-compatibility.md)、既存コードからの変更は [API ガイド](../api-guide.md) を参照する。
 
 ## 実装のまとまり
 

@@ -5,7 +5,7 @@ ESP32-S3 + ILI9488 で、カスタム AtomVM ファームウェアを構築し�
 `mix deps.get` だけでは LCD を動かす NIF は入りません。
 
 LovyanGFX 1.3.1、AtomVM release-0.7 の固定コミット、ESP-IDF v5.5.x を使います。
-**Hex `atomlgfx` 0.2.0 を使う場合、ネイティブ NIF のソースも Git tag `v0.2.0` に合わせてください。**
+**Hex `atomlgfx` 0.3.0 を使う場合、ネイティブ NIF のソースも Git tag `v0.3.0` に合わせてください。**
 この文書のコマンドは新しい `native/` 配置に対応しています。旧配置の Git タグを使う場合は、そのタグに含まれる Getting Started に従ってください。
 依存版の詳細と更新時の再構築方法は [ESP-IDF 部品](esp-idf-component.md) を参照してください。
 
@@ -142,7 +142,20 @@ nif_smoke close=:ok
 NIF の呼び出しと描画処理の完了を示します。LCD 上でも図形や矩形を確認してください。
 `tio` は **Ctrl+T、Q** の順で終了します。次の書き込み前にポートを解放してください。
 
-## 6. 顔のデモを試す
+## 6. API デモを試す
+
+新しい描画 API の基本動作を確認する場合は、`api_demo` モードを書き込みます。
+
+```bash
+cd examples/elixir
+mix clean
+SAMPLE_APP_MODE=api_demo mix atomvm.esp32.flash --port /dev/ttyACM0
+tio -b 115200 /dev/ttyACM0
+```
+
+`api_demo ok` と出力され、画面中央に `API DEMO` と図形・画像・スプライトが表示されることを確認します。モード変更時は `mix clean` が必要です。
+
+## 7. 顔のデモを試す
 
 引き続き `examples/elixir` で実行します。
 
@@ -154,7 +167,7 @@ tio -b 115200 /dev/ttyACM0
 
 `selected rotation=1 viewport=480x320`、`face stats` と顔の描画を確認します。
 `SAMPLE_APP_MODE` はコンパイル時に読むので、**モード変更時には `mix clean` が必要**です。
-他のモードは [例示アプリ](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/examples/elixir/README.md) を参照してください。
+他のモードは [例示アプリ](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/examples/elixir/README.md) を参照してください。
 
 自分のアプリを作る準備ができたら、[Elixir パッケージ](elixir-package.md) へ進んでください。
 
@@ -182,11 +195,10 @@ just flash-app face
 ## 別のパネル・配線を使う場合
 
 - `face` など: `examples/elixir/lib/sample_app.ex` の `@sample_open_options` を変更し、アプリを再構築します。
-- `nif`: `AtomLGFX.LGFX.init/0` がファームウェアの既定値を使います。`@sample_open_options` は反映されません。
-  `nif_smoke.ex` を `AtomLGFX.LGFX.init/1` に変えるか、構築時設定を変えてファームウェアを書き直します。
+- `nif`: NIF スモークテストはファームウェアの既定設定を使います。`@sample_open_options` は反映されません。別のパネルや配線を使う場合は、スモークテストの初期化設定または構築時設定を変更してファームウェアを書き直します。
 
 パネル種別、寸法、GPIO、SPI host を実機に合わせてください。
-詳しくは [ESP-IDF 部品](esp-idf-component.md)、M5Stack は [基板別設定](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/boards/m5stack.md) を参照してください。
+詳しくは [ESP-IDF 部品](esp-idf-component.md)、M5Stack は [基板別設定](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/docs/boards/m5stack.md) を参照してください。
 
 ## PSRAM を使う場合
 
@@ -214,4 +226,4 @@ SDK 設定の変更にはファームウェアの再構築が必要です。
 
 [トラブルシューティング](troubleshooting.md) で、構築、書き込み、起動、LCD 表示を順に確認してください。
 
-実機で確認した範囲と制約は [実機の確認結果](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/validation.md) にあります。
+実機で確認した範囲と制約は [実機の確認結果](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/docs/validation.md) にあります。

@@ -57,7 +57,7 @@ extract_notes() {
 
 render_notes() {
     notes=$(extract_notes) || fail "CHANGELOG.md から $tag のリリースノートを抽出できません"
-    printf '%s\\n' "$notes" | sed "s@](docs/@](https://github.com/$repo/blob/$tag/docs/@g"
+    printf '%s\n' "$notes" | sed "s@](docs/@](https://github.com/$repo/blob/$tag/docs/@g"
     printf '\n## リンク\n\n'
     printf -- '- [Hex パッケージ](https://hex.pm/packages/atomlgfx/%s)\n' "$version"
     printf -- '- [HexDocs](https://hexdocs.pm/atomlgfx/%s/)\n' "$version"

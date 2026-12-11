@@ -11,7 +11,7 @@ LovyanGFX は C/C++ で実装されています。そのため、Elixir の依�
 
 ```text
 Elixir アプリ（.avm）
-  AtomLGFX.LGFX
+  AtomLGFX
         │ NIF 呼び出し
         ▼
 ┌── カスタム AtomVM ファームウェア ──┐
@@ -160,4 +160,4 @@ just flash-firmware
 | `--cmake-define KEY=VALUE` | パネル・GPIO などの構築時設定を変更する |
 | `--fullclean` | ESP-IDF のビルドをクリーンにして再構築する |
 
-設定の詳細は [ESP-IDF 部品](esp-idf-component.md)、NIF の内部構造は [アーキテクチャ](https://github.com/piyopiyoex/atomlgfx/blob/v0.2.0/docs/architecture.md) を参照してください。
+設定の詳細は [ESP-IDF 部品](esp-idf-component.md)、NIF の内部構造は [アーキテクチャ](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/docs/architecture.md) を参照してください。

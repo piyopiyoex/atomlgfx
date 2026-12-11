@@ -62,29 +62,29 @@ defmodule SampleApp.CommonVisual do
   def pages, do: @pages
 
   def run(open_options) do
-    IO.puts("common_visual start")
+    IO.puts("visual_check start")
 
     case LGFX.init(open_options) do
       :ok ->
         try do
           case show_pages(pages()) do
             :ok ->
-              IO.puts("common_visual render_complete (visual check required)")
+              IO.puts("visual_check render_complete (visual check required)")
 
               receive do
                 :stop -> :ok
               end
 
             error ->
-              IO.puts("common_visual failed: #{inspect(error)}")
+              IO.puts("visual_check failed: #{inspect(error)}")
               error
           end
         after
-          IO.puts("common_visual cleanup=#{inspect(LGFX.close())}")
+          IO.puts("visual_check cleanup=#{inspect(LGFX.close())}")
         end
 
       error ->
-        IO.puts("common_visual init failed: #{inspect(error)}")
+        IO.puts("visual_check init failed: #{inspect(error)}")
         error
     end
   end
@@ -92,14 +92,14 @@ defmodule SampleApp.CommonVisual do
   defp show_pages([]), do: :ok
 
   defp show_pages([{page, rotation} | rest]) do
-    IO.puts("common_visual page=#{page} rotation=#{rotation} start")
+    IO.puts("visual_check page=#{page} rotation=#{rotation} start")
 
     with :ok <- LGFX.set_rotation(rotation),
          width when is_integer(width) <- LGFX.width(),
          height when is_integer(height) <- LGFX.height(),
          {:ok, commands} <- commands(page, width, height),
          :ok <- LGFX.render(commands) do
-      IO.puts("common_visual page=#{page} ok viewport=#{width}x#{height}")
+      IO.puts("visual_check page=#{page} ok viewport=#{width}x#{height}")
 
       if rest != [], do: Process.sleep(@hold_ms)
       show_pages(rest)

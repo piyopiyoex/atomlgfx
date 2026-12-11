@@ -3,7 +3,7 @@
 ## 目的と実装
 
 AtomLGFX と LovyanGFX Elixir で同じ描画命令列を使用できることを、独立した静止画サンプルで確認する。
-共通の [`SampleApp.CommonDrawing.commands/2`](../../examples/elixir/lib/sample_app/common_drawing.ex) は画面サイズのみを引数に取り、
+共通の [`SampleApp.ApiDemo.commands/2`](../../examples/elixir/lib/sample_app/api_demo.ex) は画面サイズのみを引数に取り、
 初期化や実際の描画処理には依存しない。200 × 144 の固定領域を中央に配置するため、
 異なる画面サイズでも同じ構図を比較できる。必要な画像データはコンパイル時に生成する。
 
@@ -21,19 +21,19 @@ AtomLGFX と LovyanGFX Elixir で同じ描画命令列を使用できること�
 
 ## 検証
 
-`test/compatibility/common_drawing_test.exs` を追加した。200 × 144、320 × 240、480 × 320、800 × 480 で命令列を検査する。
+`test/compatibility/api_demo_test.exs` を追加した。200 × 144、320 × 240、480 × 320、800 × 480 で命令列を検査する。
 ルートで `mix format`、`cd examples/elixir && mix format`、`just check`。実機用に `just build-app common_drawing`。対応 firmware を用意してから flash する。
 
 初期実装時点では Elixir/Mix がないため、新規テスト、format、ビルド、実機の表示結果は未確認だった。
 既存の Pi 3 実機検証結果とは区別する。共通サンプルの表示品質、AtomVM 実機での動作、
-日本語フォントの最小保証文字集合、移行ガイド、残るエラー契約の適合性は引き続き確認する。
+日本語フォントの最小保証文字集合、API ガイド、残るエラー契約の適合性は引き続き確認する。
 
 ## 追記: 2026-12-10 ホスト・実機検証結果
 
 - ThinkPad / LMDE 7 で `mix format`、`just check`、`git diff --check` 成功。127 tests, 0 failures。文字倍率検証関数の実装漏れと opcode 固定値・Map パターンのテスト修正（`43781e1`）、サンプル追加（`c291c7a`）。
 - `just build-app common_drawing` 成功。AVM 生成のみであり、ESP-IDF firmware・ESP32 実機は未確認。
 - 両リポジトリの `common_drawing.ex` は同一 Git blob（`c79291afd7019cfe06d38e5fdc384fc0359dd1f9`）。
-- [移行ガイド](../migration-guide.md) を追加した。公開 API と共通仕様書は変更しない。
+- [API ガイド](../api-guide.md) を追加した。公開 API と共通仕様書は変更しない。
 
 ## 追記: 2026-12-10 ESP32-S3 実機検証
 

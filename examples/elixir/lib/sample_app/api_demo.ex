@@ -1,4 +1,4 @@
-defmodule SampleApp.CommonDrawing do
+defmodule SampleApp.ApiDemo do
   @moduledoc """
   AtomLGFX と LovyanGFX Elixir で共用する静止画の描画命令です。
 

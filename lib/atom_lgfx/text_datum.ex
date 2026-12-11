@@ -4,9 +4,9 @@
 
 defmodule AtomLGFX.TextDatum do
   @moduledoc """
-  共通 API の文字基準位置を正規化します。
+  API の文字基準位置を正規化します。
 
-  LovyanGFX 1.3.0 の textdatum_t を基準とします。数値は共通公開 API
+  LovyanGFX 1.3.0 の textdatum_t を基準とします。数値は公開 API
   ではなく、旧 API およびネイティブ境界でのみ扱います。
   """
 
@@ -31,7 +31,7 @@ defmodule AtomLGFX.TextDatum do
     baseline_centre: :baseline_center
   }
 
-  @doc "共通の文字基準位置名を正規化します。"
+  @doc "文字基準位置名を正規化します。"
   def normalize(datum) when is_atom(datum) do
     canonical = Map.get(@aliases, datum, datum)
 

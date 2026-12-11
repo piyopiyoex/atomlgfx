@@ -5,7 +5,7 @@
 defmodule AtomLGFX.MixProject do
   use Mix.Project
 
-  @version "0.2.0"
+  @version "0.3.0"
   @source_url "https://github.com/piyopiyoex/atomlgfx"
 
   def project do
@@ -55,9 +55,7 @@ defmodule AtomLGFX.MixProject do
         "docs/esp-idf-component.md",
         "docs/troubleshooting.md",
         "docs/compatibility.md",
-        "docs/migration-guide.md",
-        "docs/common-api-guide.md",
-        "docs/api-compatibility.md",
+        "docs/api-guide.md",
         "docs/font-coverage.md",
         "docs/font-coverage.txt",
         "docs/visual-extended.md",
@@ -83,9 +81,7 @@ defmodule AtomLGFX.MixProject do
         "docs/esp-idf-component.md",
         "docs/troubleshooting.md",
         "docs/compatibility.md",
-        "docs/migration-guide.md",
-        "docs/common-api-guide.md",
-        "docs/api-compatibility.md",
+        "docs/api-guide.md",
         "docs/font-coverage.md",
         "docs/font-coverage.txt",
         "docs/visual-extended.md"
