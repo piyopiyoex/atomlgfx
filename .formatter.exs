@@ -8,6 +8,7 @@
     "{mix,.formatter}.exs",
     "{config,lib,test}/**/*.{ex,exs}",
     "tools/check_atomvm_imports.exs",
-    "tools/check_fonts.exs"
+    "tools/check_fonts.exs",
+    "tools/check_compatibility.exs"
   ]
 ]

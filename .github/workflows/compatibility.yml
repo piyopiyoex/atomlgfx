@@ -1,0 +1,96 @@
+# SPDX-FileCopyrightText: 2026 piyopiyo.ex contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+name: Cross-library compatibility
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/compatibility.yml'
+      - 'tools/check_compatibility.exs'
+      - 'tools/check_fonts.exs'
+      - 'docs/font-coverage.txt'
+  workflow_dispatch:
+    inputs:
+      nerves_ref:
+        description: LovyanGFX Elixir branch, tag or commit
+        required: false
+        default: main
+  schedule:
+    - cron: '17 2 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compatibility:
+    name: Shared API and fonts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out AtomLGFX
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: atomlgfx
+          persist-credentials: false
+
+      - name: Check out LovyanGFX Elixir
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: piyopiyoex/lovyangfx_elixir
+          ref: ${{ inputs.nerves_ref || 'main' }}
+          path: lovyangfx_elixir
+          persist-credentials: false
+
+      - name: Set up Erlang/OTP and Elixir
+        uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
+        with:
+          otp-version: "28"
+          elixir-version: "1.19.5"
+
+      - name: Record compared revisions
+        run: |
+          git -C atomlgfx rev-parse HEAD
+          git -C lovyangfx_elixir rev-parse HEAD
+
+      - name: Compile AtomLGFX
+        working-directory: atomlgfx
+        env:
+          MIX_ENV: test
+        run: |
+          if test -f mix.lock; then
+            mix deps.get --check-locked
+          else
+            mix deps.get
+          fi
+          mix compile --warnings-as-errors
+
+      - name: Compile LovyanGFX Elixir without native code
+        working-directory: lovyangfx_elixir
+        env:
+          MIX_TARGET: host
+          MIX_ENV: test
+          LOVYANGFX_ELIXIR_SKIP_NATIVE: "1"
+        run: |
+          mix deps.get --check-locked
+          mix compile --warnings-as-errors
+
+      - name: Check shared API behavior
+        run: |
+          elixir -pa atomlgfx/_build/test/lib/atomlgfx/ebin \
+            -pa lovyangfx_elixir/_build/test/lib/lovyangfx_elixir/ebin \
+            -pa lovyangfx_elixir/_build/host_test/lib/lovyangfx_elixir/ebin \
+            atomlgfx/tools/check_compatibility.exs
+
+      - name: Fetch pinned LovyanGFX fonts
+        working-directory: lovyangfx_elixir
+        run: make check-lgfx-version
+
+      - name: Compare font coverage
+        working-directory: atomlgfx
+        run: elixir tools/check_fonts.exs --nerves-root ../lovyangfx_elixir
