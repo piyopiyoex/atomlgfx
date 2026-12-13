@@ -38,4 +38,4 @@ ATOMLGFX_TARGET=esp32s3 just build-firmware
 
 EIM / ESP-IDF v5.5.x が必要です。[構築手順](firmware-build.md) と [実機検証](testing.md) を参照してください。CI へのターゲットビルド追加はツールチェーン導入と実行時間を検証してから行います。リリース前は物理デバイスで確認します。
 
-他ライブラリとのフォント比較には任意の `just check-fonts-cross` を使用します。通常の CI は別リポジトリの main に依存しません。
+他ライブラリとのフォント比較には任意の `just check-fonts-cross` を使用します。[ライブラリ間の互換性 CI](compatibility-ci.md) では共通 API とフォントを独立して検査します。通常の CI は別リポジトリの main に依存しません。
