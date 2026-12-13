@@ -22,4 +22,4 @@ AtomLGFX の GitHub Actions で Cross-library compatibility を選択する。�
 
 ## 確認状況
 
-初回の [CI](https://github.com/piyopiyoex/atomlgfx/actions/runs/48871552996) では共通 API の 5 テストが成功し、両ライブラリで必須 464 glyph を確認した。比較対象は AtomLGFX の PR マージ検証用 commit `56897807aaaeb8cd636a2bc036a4b641eff15319` と LovyanGFX Elixir の `7db303b0c53126d2fc4b826a78d79d02dd1b070f`。main への同期後は改めて CI で確認する。
+初回の [CI](https://github.com/piyopiyoex/atomlgfx/actions/runs/48871552996) では共通 API の 5 テストが成功し、両ライブラリで必須 464 glyph を確認した。比較対象は AtomLGFX の PR マージ検証用 commit `56897807aaaeb8cd636a2bc036a4b641eff15319` と LovyanGFX Elixir の `7db303b0c53126d2fc4b826a78d79d02dd1b070f`。main への同期後の [互換性 CI](https://github.com/piyopiyoex/atomlgfx/actions/runs/49110653766) でも 5 テストと必須 464 glyph の検査に成功した。比較対象は AtomLGFX の PR マージ検証用 commit `e46285d00263baaf54fc5afdce05580b7568c1e1` と LovyanGFX Elixir の `1260938646d218e05b7256b58f1218d7c56dec54`。
