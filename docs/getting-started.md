@@ -13,6 +13,7 @@ CoreS3 の最短手順は [`just` を使う Quickstart](quickstart.md) を参照
 - Git、C/C++ コンパイラー、CMake、Make、gperf、zlib と Mbed TLS の開発ライブラリ
 - Erlang/OTP と Elixir（`.tool-versions` は OTP 28 / Elixir 1.19.5）
 - ESP-IDF Installation Manager（EIM）の `eim`、アプリ書き込み用の `esptool.py`、シリアルモニターの `tio`
+- [just](https://just.systems/man/en/installation.html)（リポジトリの submodule と Mix 依存関係の準備に使用）
 
 ホスト側の AtomVM を構築するため、ESP-IDF 以外の開発ライブラリも必要です。[AtomVM の構築要件](https://github.com/atomvm/AtomVM/blob/release-0.7/doc/src/build-instructions.md#generic-unix-build-requirements) を参照してください。Linux x86_64 では EIM の CLI 版を使えます。
 
@@ -25,9 +26,10 @@ mix local.hex --force
 mix local.rebar --force
 eim install -i v5.5.4 -t esp32s3
 eim select v5.5.4
+just setup
 ```
 
-既存の checkout では、先に対象の branch / tag に切り替え、`git submodule sync --recursive` と `git submodule update --init --recursive` を実行します。LovyanGFX は `native/third_party/LovyanGFX/` にあります。
+既存の checkout では、対象の branch / tag に切り替えてから `just setup` を実行します。この recipe は LovyanGFX の submodule を同期・取得し、ライブラリ、ドキュメント、例示アプリの Mix 依存関係を取得します。構築や書き込みは行いません。
 
 AtomVM を専用ディレクトリに置きます。この環境変数は firmware の構築でも使うため、同じターミナルを開いたまま続けてください。
 
