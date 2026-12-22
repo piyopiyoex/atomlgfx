@@ -14,6 +14,7 @@ defmodule SampleApp do
   alias SampleApp.NifSmoke
   alias SampleApp.PerfSmoke
   alias SampleApp.ProtocolSmoke
+  alias SampleApp.ResourceStress
   alias SampleApp.Smoke
   alias SampleApp.Sprites
   alias SampleApp.Text
@@ -32,6 +33,7 @@ defmodule SampleApp do
     :japanese_text,
     :moving_icons,
     :moving_icons_native,
+    :resource_stress,
     :spi_handoff,
     :sprites,
     :sprite_protocol,
@@ -287,6 +289,12 @@ defmodule SampleApp do
   defp run_mode(handle, :moving_icons_native) do
     with_boot_dims(handle, fn w, h ->
       step("moving_icons_native", NativeMovingIcons.run(handle, w, h))
+    end)
+  end
+
+  defp run_mode(handle, :resource_stress) do
+    with_boot(handle, fn ->
+      step("resource_stress", ResourceStress.run(handle))
     end)
   end
 

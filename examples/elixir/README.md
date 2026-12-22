@@ -27,7 +27,8 @@ SAMPLE_APP_MODE=api_demo mix atomvm.esp32.flash --port /dev/ttyACM0
 | `all` | 描画・画像・スプライトなどをまとめて確認。 |
 | `dma` | PSRAM 転送後の再描画・破棄・再作成を確認。 |
 | `moving_icons` | Elixir で6個のアイコンを更新するデモ（5 FPS 上限）。 |
-| `moving_icons_native` | C++ / FreeRTOS で50個のアイコンを描画するデモ。 |
+| `moving_icons_native` | C++ / FreeRTOS で50個のアイコンを描画し、FPS と ESP32 ヒープ統計を出力するデモ。 |
+| `resource_stress` | 96x64 スプライトの確保・解放を100回（10回ごとにバス再初期化）繰り返し、160x120 スプライトの確保上限と解放後の再確保を確認。 |
 | `spi_handoff` | SPI バス再初期化と、ネイティブアニメーション停止後の描画・タッチ取得。 |
 | `basic_shapes` / `text` / `japanese_text` | 図形、文字、日本語の表示。 |
 | `sprites` / `sprite_protocol` | スプライトの描画・操作。 |
