@@ -57,7 +57,8 @@ defmodule SampleApp.ResourceStress do
               error -> {:error, {:reinit_bus, cycle, error}}
             end
 
-          error -> {:error, {:delete_sprite, cycle, error}}
+          error ->
+            {:error, {:delete_sprite, cycle, error}}
         end
 
       error ->
