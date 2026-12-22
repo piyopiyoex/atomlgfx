@@ -7,7 +7,7 @@
 
 ## 2026-12-08: Elixir-first 構成と Hello World
 
-LMDE 7、Elixir 1.19.5 / OTP 28、ESP-IDF v5.5.4 で、AtomVM `e2cacc998f455ad66b1aa9e6391f7b32928cc38d` と LovyanGFX `dd228d15a03900ce658fd62e120dc7cc489915dd` を使用しました。XIAO ESP32S3（8 MB flash / 8 MB octal PSRAM）と ILI9488 の配線は [Getting Started](getting-started.md) の構成です。
+LMDE 7、Elixir 1.19.5 / OTP 28、ESP-IDF v5.5.4 で、AtomVM `e2cacc998f455ad66b1aa9e6391f7b32928cc38d` と LovyanGFX `dd228d15a03900ce658fd62e120dc7cc489915dd` を使用しました。piyopiyo-pcb v1.6（XIAO ESP32S3、8 MB flash / 8 MB octal PSRAM）と ILI9488 の配線は [Getting Started](getting-started.md) の構成です。
 
 カスタムファームウェアと Hello World の AVM を別々に書き込み、両方でフラッシュのハッシュ検証に成功しました。起動ログでファームウェアの ELF SHA256 接頭辞 `8e9b7d95e`、`SPI SRAM memory test OK`、アプリ領域 `0x250000`、ILI9488 の初期化、`hello_world: draw complete` と `Return value: ok` を確認しました。接続先の LCD に「Hello World!」が表示されたことも目視で確認しました。
 
@@ -28,11 +28,11 @@ LMDE 7、Elixir 1.19.5 / OTP 28、ESP-IDF v5.5.4 で、AtomVM `e2cacc998f455ad66
 
 - LovyanGFX 1.3.0、AtomVM `e2cacc998f455ad66b1aa9e6391f7b32928cc38d`、ESP-IDF v5.5
 - ホスト: Elixir 1.19.5 / OTP 28
-- XIAO ESP32S3: 8 MB flash、8 MB octal PSRAM、CPU 160 MHz、PSRAM 80 MHz
+- piyopiyo-pcb v1.6（XIAO ESP32S3）: 8 MB flash、8 MB octal PSRAM、CPU 160 MHz、PSRAM 80 MHz
 - ILI9488: 回転1で480x320、通常60 MHz SPI、`nif` は20 MHz SPI
 - 配線は [Getting Started](getting-started.md)、M5Stack の設定は [基板別ガイド](boards/m5stack.md) と同じ
 
-## XIAO ESP32S3 + ILI9488
+## piyopiyo-pcb v1.6（XIAO ESP32S3）+ ILI9488
 
 ファームウェアを全再構築して書き込み、PSRAM の検出とメモリーテストの成功を確認しました。
 
@@ -50,7 +50,7 @@ LMDE 7、Elixir 1.19.5 / OTP 28、ESP-IDF v5.5.4 で、AtomVM `e2cacc998f455ad66
 
 ## 2026-11-23: ネイティブ MovingIcons（開発ブランチ）
 
-XIAO ESP32-S3 + ILI9488（回転1、480x320、SPI 60 MHz）で `moving_icons_native` を実行しました。
+piyopiyo-pcb v1.6（XIAO ESP32-S3）+ ILI9488（回転1、480x320、SPI 60 MHz）で `moving_icons_native` を実行しました。
 50個のアイコンを対象に、30秒の自動終了を撤廃した後も描画統計が継続して出力され、
 31.3秒時点で259フレーム、平均約8 FPS を確認しました。`just check` は109テスト成功です。
 観測範囲でクラッシュや再起動はありませんでした。
