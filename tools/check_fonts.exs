@@ -8,6 +8,22 @@ defmodule LGFXFontCheck do
   @atom_font "native/src/device/fonts/generated/ui_font_ja_16_min.cpp"
   @nerves_vendor "c_src/vendor/lovyangfx"
   @ipa_font "src/lgfx/Fonts/IPA/lgfx_font_japan.c"
+  @supplement [
+    0x00B0,
+    0x00D7,
+    0x2013,
+    0x2026,
+    0x3000,
+    0x3010,
+    0x3011,
+    0x301C,
+    0x5929,
+    0x8272,
+    0x901F,
+    0x9593,
+    0x97F3,
+    0xFFE5
+  ]
   @escapes %{
     ?a => 7,
     ?b => 8,
@@ -35,6 +51,9 @@ defmodule LGFXFontCheck do
       root = Path.expand("..", __DIR__)
       required = baseline!(root)
       points = check!(root, required)
+      supplemental = MapSet.new(@supplement)
+      require_glyphs!(points, supplemental)
+      IO.puts("Supplemental glyphs: #{MapSet.size(supplemental)}; PASS")
 
       if other = opts[:nerves_root] do
         unless File.regular?(Path.join(root, @atom_font)),

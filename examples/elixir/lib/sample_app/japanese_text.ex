@@ -21,12 +21,18 @@ defmodule SampleApp.JapaneseText do
                {:set_text_color, :white},
                {:draw_string, "こんにちは", 8, 36},
                {:draw_string, "日本語テキスト", 8, 58},
-               {:draw_rect, 4, 28, max(8, width - 8), min(84, max(8, height - 36)), :cyan},
+               {:set_text_color, :yellow},
+               {:draw_string, "IoT: 時間 音量 速度 天気 色", 8, 88},
+               {:draw_string, "Open JTalk: 2003–2012", 8, 112},
+               {:draw_string, "Outside: 國 龍 髙 🙂", 8, 136},
+               {:draw_string, "20°×30　〜　50…【￥】", 8, 160},
+               {:draw_rect, 4, 28, max(8, width - 8), min(150, max(8, height - 36)), :cyan},
                :display
              ],
              validate: true
            ) do
-      IO.puts("japanese_text ok")
+      IO.puts("japanese_text ok; holding screen for 30 seconds")
+      Process.sleep(30_000)
       :ok
     else
       {:error, reason} = err ->
