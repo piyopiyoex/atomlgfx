@@ -120,4 +120,4 @@ CoreS3 の Quickstart は PSRAM を使いません。`dma` や `moving_icons` �
 
 ## 困ったとき
 
-[トラブルシューティング](troubleshooting.md) でビルド、書き込み、起動、画面表示を確認してください。対応機能と実機で確認した範囲は[実機の確認結果](validation.md)を参照してください。
+[トラブルシューティング](troubleshooting.md) でビルド、書き込み、起動、画面表示を確認してください。対応機能と実機で確認した範囲は[実機の確認結果](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/validation.md)を参照してください。
