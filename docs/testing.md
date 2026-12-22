@@ -52,7 +52,8 @@ just monitor
 | `all` | `AtomLGFX` の図形・文字、RGB565 画像、JPEG の直接描画と拡大縮小描画、切り抜き、パレット、スプライト、対応時のタッチ取得 |
 | `dma` | PSRAM の転送元を再描画・色深度変更・破棄・再作成し、`dma_smoke ok` と正常終了を確認 |
 | `moving_icons` | Elixir 版の継続描画と `moving_icons stats` の出力 |
-| `moving_icons_native` | 50個のアイコンの継続描画と `moving_icons_native stats` の出力 |
+| `moving_icons_native` | 50個のアイコンの継続描画、FPS・経過時間・ESP32 ヒープ統計の出力 |
+| `resource_stress` | 96x64 スプライトの確保・解放を100回（10回ごとにバス再初期化）、160x120 スプライトの確保上限と解放後の再確保を確認 |
 | `spi_handoff` | SPI バス再初期化、通常描画とネイティブアニメーションの切り替え |
 | `face` | 顔の描画と `face stats` の出力 |
 
@@ -84,6 +85,12 @@ XPT2046 を同じ SPI ホストに接続した構成では、画面に触れた�
 外部 SPI 機器を共有する構成では、[共有 SPI の利用条件](elixir-package.md#共有-spi-バスを使う) に従って、
 外部機器の転送完了、LCD バスの再初期化、通常描画の順で切り替えを繰り返します。
 LCD の表示とタッチ応答に加え、LCD 使用後に外部機器の送受信を再開できることも確認します。
+
+### 描画リソースと長時間稼働を確認する
+
+CoreS3 などで `just flash-app resource_stress` を実行します。96x64 スプライトの確保・解放を100回、10回ごとにバスを再初期化した後、160x120 スプライトの確保上限、解放後の小スプライト再確保を確認します。`resource_stress ok` と `recovery=ok` が出ることを確認します。メモリー不足での停止は正常な結果です。
+
+続けて `just flash-app moving_icons_native` を実行し、シリアルモニターで5分以上の継続描画を記録します。FPS、frame、経過時間、空きヒープ、最大連続ブロック、最小空きヒープを確認します。実機の計測例は [実機の確認結果](validation.md) に記録しています。
 
 ## 性能と結果を記録する
 
