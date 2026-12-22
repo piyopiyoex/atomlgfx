@@ -82,7 +82,7 @@ XIAO ESP32-S3 + ILI9488（回転1、480x320、SPI 60 MHz）で `moving_icons_nat
 | --- | ---: | ---: |
 | ESP32-S3 + PSRAM | 1,803,520 bytes | 31,488 bytes |
 | ESP32 / Core2（4 MB flash 設定） | 1,795,760 bytes | 39,248 bytes |
-| CoreS3（16 MB flash 設定） | 1,792,608 bytes | 42,400 bytes |
+| CoreS3（16 MB flash 設定） | 1,792,176 bytes | 42,832 bytes |
 
 XIAO の ELF SHA256 は `b29794fe6dbae18b44763eac8274acb447bd4ea1d1d8837bad3a8159460adb19` で、起動ログと一致しました。
 領域の空きが少ないため、機能やフォントを追加する際はサイズを再確認してください。
@@ -128,3 +128,13 @@ LCD の CS を GPIO43、書き込み周波数を 10 MHz に設定した追試で
 表示を確認した構成で、再初期化前に画面座標 `(214, 161)`、再初期化後に `(193, 164)` を取得しました。
 XPT2046 以外の SPI 機器との切り替えは未確認です。
 再現方法は [共有 SPI バスと描画タスクの検証手順](testing.md#共有-spi-バスと描画タスクを確認する) を参照してください。
+
+## 2026-12-22: CoreS3 Quickstart
+
+ESP-IDF v5.5.4、AtomVM `e2cacc998f455ad66b1aa9e6391f7b32928cc38d`、LovyanGFX 1.3.1 で CoreS3（ESP32-S3 rev. 0.2、16 MB flash、PSRAM 無効）向け firmware を構築・書き込みしました。ILI9342C、`m5stack_cores3`、320x240、LCD SPI 20 MHz の設定で、`atomvm-esp32.bin` は 1,792,176 bytes、アプリ領域の空きは 42,832 bytes でした。
+
+`examples/hello_world` の AVM を `0x250000` に書き込み、flash のハッシュ検証に成功しました。起動ログで `m5stack_cores3`、ILI9342C、FT6336U（I2C port 1）の初期化、`hello_world: draw complete`、`Return value: ok` を確認しました。利用者が LCD 上の「Hello World!」を目視確認しました。
+
+`SAMPLE_APP_BOARD=cores3` と `SAMPLE_APP_BOARD=piyopiyo-pcb` の両方で、Hello World と `examples/elixir` のコンパイルおよび AVM 生成に成功しました。この記録で実機確認したのは CoreS3 です。piyopiyo-pcb の実機動作は既存記録を参照してください。
+
+`SAMPLE_APP_BOARD=cores3 SAMPLE_APP_MODE=face` のアプリも CoreS3 に書き込みました。468,988 bytes の AVM を `0x250000` に書き込み、flash のハッシュ検証に成功しました。シリアルログで frame 180–360 の継続描画と `Angry` / `Sad` の表情切り替えを確認し、利用者が LCD 上の顔の動作を目視確認しました。ログ採取中は `touched=false` で、タッチ操作への反応は未確認です。この例は LCD とタッチを使い、サーボは制御しません。

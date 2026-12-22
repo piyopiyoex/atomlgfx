@@ -23,7 +23,7 @@ SAMPLE_APP_MODE=api_demo mix atomvm.esp32.flash --port /dev/ttyACM0
 | `visual_check` | 色、文字基準位置、フォント、画像転送、スプライト変形の表示確認。 |
 | `visual_extended` | 全8回転方向、全6色深度、座標変換と透過キーの表示確認。 |
 | `nif` | NIF の基本描画、エラー経路、バッチ処理のスモークテスト。 |
-| `face` | 顔のデモ（既定モード）。 |
+| `face` | CoreS3 の画面でまばたきとタッチ反応を試す Stack-chan 風の顔（既定モード、サーボ操作なし）。 |
 | `all` | 描画・画像・スプライトなどをまとめて確認。 |
 | `dma` | PSRAM 転送後の再描画・破棄・再作成を確認。 |
 | `moving_icons` | Elixir で6個のアイコンを更新するデモ（5 FPS 上限）。 |
@@ -63,9 +63,9 @@ just monitor
 
 ## 配線と設定
 
-既定は ESP32-S3 + ILI9488、回転1で480x320です。`lib/sample_app.ex` の `@sample_open_options` が `face` などの実行時 GPIO 設定を持ちます。`nif` と `api_demo` はファームウェアの既定設定を使用します。
+既定は M5Stack CoreS3 + ILI9342C です。`SAMPLE_APP_BOARD=piyopiyo-pcb` を付けて再構築すると、ILI9488 と XPT2046 の設定に切り替わります。ボード設定はコンパイル時に選ぶため、切り替え時は `mix clean` が必要です。`nif` と `api_demo` も選択した実行時設定を使います。
 
-変更方法と PSRAM の有効化は [Getting Started](../../docs/getting-started.md)、M5Stack の例は [基板別設定](../../docs/boards/m5stack.md) を参照してください。
+別のパネルや配線を使う場合は [Getting Started](../../docs/getting-started.md) と [基板別設定](../../docs/boards/m5stack.md) を参照してください。
 
 描画内容やモードの変更はアプリの再書き込みだけで試せます。`native/`、`native/CMakeLists.txt`、LovyanGFX、SDK 設定の変更には firmware の再構築・書き込みも必要です。
 

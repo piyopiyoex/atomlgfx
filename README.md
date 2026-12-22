@@ -18,7 +18,7 @@ flowchart LR
   VM --> LGFX[LovyanGFX] --> LCD[LCD / タッチ]
 ```
 
-動作確認の主な構成は **XIAO ESP32-S3 + ILI9488** です。その他の基板と確認済み機能は [対応環境](docs/compatibility.md) を参照してください。
+Quickstart の基準機は **M5Stack CoreS3** です。`SAMPLE_APP_BOARD=piyopiyo-pcb` で piyopiyo-pcb + ILI9488 に切り替えられます。確認済みの基板と機能は [対応環境](docs/compatibility.md) を参照してください。
 
 ## インストール
 

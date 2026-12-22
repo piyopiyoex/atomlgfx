@@ -53,23 +53,68 @@ defmodule SampleApp do
   @bg 0x0000
   @fg 0xFFFF
 
-  @sample_open_options [
-    rgb_order: false,
-    lcd_freq_write_hz: 60_000_000,
-    lcd_dma_channel: :spi_dma_ch_auto,
-    lcd_spi_host: :spi2_host,
-    touch_spi_host: :spi2_host,
-    lcd_bus_shared: true,
-    touch_bus_shared: true,
-    spi_sclk_gpio: 7,
-    spi_mosi_gpio: 9,
-    spi_miso_gpio: 8,
-    lcd_cs_gpio: 43,
-    lcd_dc_gpio: 3,
-    lcd_rst_gpio: 2,
-    touch_cs_gpio: 44,
-    touch_irq_gpio: -1
-  ]
+  @sample_board System.get_env("SAMPLE_APP_BOARD", "cores3")
+  @sample_open_options (case @sample_board do
+                          "cores3" ->
+                            [
+                              board_preset: :m5stack_cores3,
+                              panel_driver: :ili9342c,
+                              width: 320,
+                              height: 240,
+                              offset_rotation: 3,
+                              invert: true,
+                              readable: false,
+                              rgb_order: false,
+                              dlen_16bit: false,
+                              lcd_freq_write_hz: 20_000_000,
+                              lcd_dma_channel: :spi_dma_ch_auto,
+                              lcd_spi_host: :spi2_host,
+                              spi_sclk_gpio: 36,
+                              spi_mosi_gpio: 37,
+                              spi_miso_gpio: -1,
+                              lcd_cs_gpio: 3,
+                              lcd_dc_gpio: 35,
+                              lcd_rst_gpio: -1,
+                              touch_driver: :ft6336u,
+                              touch_i2c_port: 1,
+                              touch_i2c_addr: 0x38,
+                              touch_sda_gpio: 12,
+                              touch_scl_gpio: 11,
+                              touch_bus_shared: false
+                            ]
+
+                          "piyopiyo-pcb" ->
+                            [
+                              panel_driver: :ili9488,
+                              width: 320,
+                              height: 480,
+                              offset_rotation: 0,
+                              invert: false,
+                              readable: false,
+                              rgb_order: false,
+                              dlen_16bit: false,
+                              lcd_freq_write_hz: 60_000_000,
+                              lcd_dma_channel: :spi_dma_ch_auto,
+                              lcd_spi_host: :spi2_host,
+                              touch_spi_host: :spi2_host,
+                              lcd_bus_shared: true,
+                              touch_bus_shared: true,
+                              spi_sclk_gpio: 7,
+                              spi_mosi_gpio: 9,
+                              spi_miso_gpio: 8,
+                              lcd_cs_gpio: 43,
+                              lcd_dc_gpio: 3,
+                              lcd_rst_gpio: 2,
+                              touch_driver: :xpt2046,
+                              touch_cs_gpio: 44,
+                              touch_irq_gpio: -1,
+                              touch_spi_freq_hz: 1_000_000
+                            ]
+
+                          other ->
+                            raise ArgumentError,
+                                  "SAMPLE_APP_BOARD must be cores3 or piyopiyo-pcb (got #{inspect(other)})"
+                        end)
 
   @rotation_preference :auto_landscape
 
@@ -81,19 +126,19 @@ defmodule SampleApp do
     start(mode, [])
   end
 
-  def start(:nif, []) do
-    NifSmoke.run()
+  def start(:nif, open_options) when is_list(open_options) do
+    NifSmoke.run(default_open_options(:nif) ++ open_options)
   end
 
   def start(:common_contract, open_options) when is_list(open_options) do
-    SampleApp.CommonContract.run(open_options)
+    SampleApp.CommonContract.run(default_open_options(:common_contract) ++ open_options)
   end
 
   # Dedicated regression for a firmware built with Japanese fonts disabled.
   def start(:common_font_off, open_options) when is_list(open_options) do
     alias AtomLGFX, as: LGFX
 
-    :ok = LGFX.init(open_options)
+    :ok = LGFX.init(default_open_options(:common_font_off) ++ open_options)
 
     try do
       :ok = LGFX.render([{:set_font, :ascii}, {:fill_screen, :black}])
@@ -121,11 +166,11 @@ defmodule SampleApp do
   end
 
   def start(:visual_check, open_options) when is_list(open_options) do
-    SampleApp.CommonVisual.run(open_options)
+    SampleApp.CommonVisual.run(default_open_options(:visual_check) ++ open_options)
   end
 
   def start(:visual_extended, open_options) when is_list(open_options) do
-    SampleApp.ExtendedRunner.run(open_options)
+    SampleApp.ExtendedRunner.run(default_open_options(:visual_extended) ++ open_options)
   end
 
   # API デモは専用の画面を初期化して静止画を描画する。
@@ -133,7 +178,7 @@ defmodule SampleApp do
     IO.puts("api_demo start")
     IO.puts("api_demo initializing")
 
-    case AtomLGFX.init(open_options) do
+    case AtomLGFX.init(default_open_options(:api_demo) ++ open_options) do
       :ok ->
         IO.puts("api_demo initialized")
 
@@ -185,11 +230,8 @@ defmodule SampleApp do
     end
   end
 
-  # Use the ESP32-S3 + ILI9488 sample wiring by default for every mode.
-  #
-  # The face example is the primary v3 smoke target, but it should not force an
-  # M5Stack Core2 preset. Board-specific options can still be passed by the
-  # caller when testing a different display.
+  # CoreS3 を基準機にし、SAMPLE_APP_BOARD で piyopiyo-pcb の検証済み
+  # プロファイルへ切り替えられるようにします。呼び出し側からも上書きできます。
   defp default_open_options(_mode), do: @sample_open_options
 
   defp run_mode(handle, :protocol) do
