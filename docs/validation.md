@@ -140,3 +140,12 @@ ThinkPad の Linux 環境で `just setup`、`just install-cores3-firmware`、`ju
 `SAMPLE_APP_BOARD=cores3` と `SAMPLE_APP_BOARD=piyopiyo-pcb` の両方で、Hello World と `examples/elixir` のコンパイルおよび AVM 生成に成功しました。この記録で実機確認したのは CoreS3 です。piyopiyo-pcb の実機動作は既存記録を参照してください。
 
 `SAMPLE_APP_BOARD=cores3 SAMPLE_APP_MODE=face` のアプリも CoreS3 に書き込みました。468,988 bytes の AVM を `0x250000` に書き込み、flash のハッシュ検証に成功しました。シリアルログで frame 180–360 の継続描画と `Angry` / `Sad` の表情切り替えを確認し、利用者が LCD 上の顔の動作を目視確認しました。ログ採取中は `touched=false` で、タッチ操作への反応は未確認です。この例は LCD とタッチを使い、サーボは制御しません。
+
+
+### 2026-12-22: piyopiyo-pcb での共有 SPI とタッチの確認
+
+piyopiyo-pcb の ESP32-S3 + ILI9488 + XPT2046 で `spi_handoff` を実行しました。デバイスは `/dev/ttyACM1`、CoreS3 は `/dev/ttyACM0` でした。ILI9488、LCD CS GPIO43、XPT2046 CS GPIO44、同じ SPI バスの設定で、共有 SPI バスの再初期化前後にタッチを読み取りました。
+
+画面座標は再初期化をまたいで `{213, 145, 13}`、`{214, 144, 13}`、`{214, 144, 14}`、`{214, 144, 14}` と安定して取得できました。ログで `spi_handoff draw=blue`、`draw=green`、`spi_handoff ok`、`AtomLGFX closed`、`Return value: ok` を確認しました。利用者も実行中の青・緑の表示を確認しました。終了後に画面が空になるのは、サンプル終了時の `close` によるバックライト消灯です。これにより Issue #29 の共有 SPI・タッチ・再初期化・表示確認を満たしました。
+
+再現コマンドは [共有 SPI バスと描画タスクの検証手順](testing.md#共有-spi-バスと描画タスクを確認する) を参照してください。piyopiyo-pcb 用ファームウェアは ILI9488 ドライバーと 8 MB flash 設定で構築します。
