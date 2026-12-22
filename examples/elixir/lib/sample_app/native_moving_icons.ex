@@ -133,12 +133,15 @@ defmodule SampleApp.NativeMovingIcons do
         interval_ms = max(elapsed_ms - previous_elapsed_ms, 1)
         fps = div(max(frames - previous_frames, 0) * 1000, interval_ms)
         average_fps = if elapsed_ms > 0, do: div(frames * 1000, elapsed_ms), else: 0
+        heap = heap_snapshot()
 
         IO.puts(
           "moving_icons_native stats " <>
             "obj_count=#{@object_count} fps=#{fps} average_fps=#{average_fps} " <>
             "frames=#{frames} elapsed_ms=#{elapsed_ms} " <>
-            "last_frame_us=#{last_frame_us}"
+            "last_frame_us=#{last_frame_us} " <>
+            "free_heap=#{heap.free} largest_free_block=#{heap.largest} " <>
+            "minimum_free_heap=#{heap.low_watermark}"
         )
 
         poll_stats(frames, elapsed_ms)
@@ -146,5 +149,13 @@ defmodule SampleApp.NativeMovingIcons do
       error ->
         error
     end
+  end
+
+  defp heap_snapshot do
+    %{
+      free: :erlang.system_info(:esp32_free_heap_size),
+      largest: :erlang.system_info(:esp32_largest_free_block),
+      low_watermark: :erlang.system_info(:esp32_minimum_free_size)
+    }
   end
 end
