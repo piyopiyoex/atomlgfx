@@ -141,7 +141,6 @@ ThinkPad の Linux 環境で `just setup`、`just install-cores3-firmware`、`ju
 
 `SAMPLE_APP_BOARD=cores3 SAMPLE_APP_MODE=face` のアプリも CoreS3 に書き込みました。468,988 bytes の AVM を `0x250000` に書き込み、flash のハッシュ検証に成功しました。シリアルログで frame 180–360 の継続描画と `Angry` / `Sad` の表情切り替えを確認し、利用者が LCD 上の顔の動作を目視確認しました。ログ採取中は `touched=false` で、タッチ操作への反応は未確認です。この例は LCD とタッチを使い、サーボは制御しません。
 
-
 ### 2026-12-22: piyopiyo-pcb での共有 SPI とタッチの確認
 
 piyopiyo-pcb の ESP32-S3 + ILI9488 + XPT2046 で `spi_handoff` を実行しました。デバイスは `/dev/ttyACM1`、CoreS3 は `/dev/ttyACM0` でした。ILI9488、LCD CS GPIO43、XPT2046 CS GPIO44、同じ SPI バスの設定で、共有 SPI バスの再初期化前後にタッチを読み取りました。
