@@ -21,6 +21,7 @@
 | --- | --- |
 | カスタムファームウェアの構築処理を知る | [ファームウェアの構築](firmware-build.md) |
 | パネル・GPIO・PSRAM の設定を変える | [ESP-IDF 部品](esp-idf-component.md) |
+| ESP32-S3 のファームウェア容量を確認する | [ファームウェアサイズ](firmware-size.md) |
 | Core2 / CoreS3 を使う | [M5Stack 基板](boards/m5stack.md) |
 | 構築や画面表示の問題を調べる | [トラブルシューティング](troubleshooting.md) |
 
