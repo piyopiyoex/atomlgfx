@@ -67,15 +67,19 @@ just monitor
 
 ### 共有 SPI バスと描画タスクを確認する
 
-更新したファームウェアで `just flash-app spi_handoff` を実行します。
-piyopiyo-pcb は配線に合わせて、例示アプリの `@sample_open_options` に LCD の CS と書き込み周波数を指定します。
-今回目視で確認した基板は `lcd_cs_gpio: 43`、`lcd_freq_write_hz: 10_000_000`、`touch_cs_gpio: 44` です。
-`rmenu_link` の piyopiyo-pcb v1.6 の配線では LCD の CS に GPIO4 を使用します。
+更新したファームウェアで `just flash-app spi_handoff` を実行します。piyopiyo-pcb では基板設定を選び、接続ポートを指定します。
+
+```bash
+SAMPLE_APP_BOARD=piyopiyo-pcb ATOMLGFX_PORT=/dev/ttyACM1 just flash-app spi_handoff
+```
+
+piyopiyo-pcb v1.6 の資料にある GPIO4 は今回の実機では LCD に表示されず、GPIO43 で表示できました。例示アプリの piyopiyo-pcb 設定は LCD CS に GPIO43、タッチ CS に GPIO44 を使います。
 XPT2046 を同じ SPI ホストに接続した構成では、画面に触れたまま再起動し、
 各切り替えの再初期化前後で `spi_handoff touch={:ok, {x, y, size}}` が出ることを確認します。
 青・緑の通常描画に切り替わるたびに左上の白いスプライトが表示され、アニメーションのフレームが後から重ならないことを確認します。
 最後に実行中のアニメーションを `close` で止め、LCD の初期化とバス再初期化をもう一度行います。
 `spi_handoff ok` が出ればモードの検査は完了です。
+サンプルは終了時に `close` するため、`Return value: ok` の後に画面が空になるのは正常です。青・緑の表示は実行中に確認してください。
 
 外部 SPI 機器を共有する構成では、[共有 SPI の利用条件](elixir-package.md#共有-spi-バスを使う) に従って、
 外部機器の転送完了、LCD バスの再初期化、通常描画の順で切り替えを繰り返します。
