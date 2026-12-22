@@ -19,8 +19,8 @@ Hex `atomlgfx 0.3.0` と、Git タグ `v0.3.0` の NIF を組み込んだ AtomVM
 
 | 基板 | LCD / タッチ | 確認した範囲 |
 | --- | --- | --- |
-| XIAO ESP32S3（8 MB flash / 8 MB octal PSRAM） | ILI9488 320x480、XPT2046 | API、図形、RGB565、JPEG、バッチ、スプライト、PSRAM/DMA、回転・色深度・変形デモ、高速リスト透過キー、MovingIcons |
-| piyopiyo-pcb v1.6（ESP32-S3） | ILI9488 320x480、XPT2046 | 図形・文字・画像・スプライト、バッチ、DMA、タッチ取得、SPI 再初期化 |
+| [piyopiyo-pcb](https://github.com/piyopiyoex/piyopiyo-pcb)（XIAO ESP32S3 構成、8 MB flash / 8 MB octal PSRAM） | ILI9488 320x480、XPT2046 | API、図形、RGB565、JPEG、バッチ、スプライト、PSRAM/DMA、回転・色深度・変形デモ、高速リスト透過キー、MovingIcons |
+| [piyopiyo-pcb](https://github.com/piyopiyoex/piyopiyo-pcb) v1.6（ESP32-S3） | ILI9488 320x480、XPT2046 | 図形・文字・画像・スプライト、バッチ、DMA、タッチ取得、SPI 再初期化 |
 | M5Stack Core2 | ILI9342C 320x240、FT6336U | 基板初期化、描画、スプライト、タッチ取得、顔デモ |
 | M5Stack CoreS3 | ILI9342C 320x240、FT6336U | 基板初期化、描画、スプライト、タッチ取得、顔デモ |
 
