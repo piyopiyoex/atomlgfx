@@ -42,7 +42,7 @@ just monitor
 ```
 
 ポートを変える場合は `ATOMLGFX_PORT=/dev/ttyUSB0` を各コマンドの前に付けます。
-必要なら接続後にリセットし、`nif_smoke ok viewport=480x320`、`nif_smoke close=:ok`、
+必要なら接続後にリセットし、`nif_smoke ok viewport=...`、`nif_smoke close=:ok`、
 正常終了と画面の描画を確認します。寸法は基板・回転により変わります。
 モニターは Ctrl+T、Q で終了し、ポートを解放してから次のアプリを書き込んでください。
 
@@ -57,7 +57,7 @@ just monitor
 | `face` | 顔の描画と `face stats` の出力 |
 
 `dma` / `moving_icons` は PSRAM 有効構成で実行します。
-`nif` はファームウェアの構築時設定、他のモードは主に `SampleApp` の実行時設定を使います。
+各モードは `SampleApp` の実行時設定を使います。既定は CoreS3 で、piyopiyo-pcb では `SAMPLE_APP_BOARD=piyopiyo-pcb just flash-app api_demo` のように指定します。ボードを切り替えるときは、先に [Getting Started](getting-started.md) に従って対応する firmware を書き込んでください。
 タッチ較正を確認する場合は `just flash-app touch_calibrate` を使い、画面の指示に従って操作します。
 追加モードは [例示アプリ](../examples/elixir/README.md) を参照してください。
 ログの成功に加えて、画面の欠け・ちらつきと物理タッチの応答も確認します。

@@ -8,6 +8,7 @@ set positional-arguments
 
 export lgfx_target := env_var_or_default("ATOMLGFX_TARGET", "esp32s3")
 export lgfx_port := env_var_or_default("ATOMLGFX_PORT", "/dev/ttyACM0")
+export ATOMVM_DIR := env_var_or_default("ATOMVM_DIR", env_var("HOME") + "/atomvm/AtomVM-atomlgfx")
 example := "examples/elixir"
 hello := "examples/hello_world"
 
@@ -15,8 +16,12 @@ hello := "examples/hello_world"
 @default:
     just --list
 
-# LovyanGFX の固定 submodule と Mix の依存関係を取得する（構築・書き込みなし）。
+# Elixir / ESP-IDF、submodule、Mix 依存関係を準備する（構築・書き込みなし）。
 @setup:
+    mix local.hex --if-missing --force
+    mix local.rebar --if-missing --force
+    eim install -i v5.5.4 -t esp32s3
+    eim select v5.5.4
     git submodule sync --recursive
     git submodule update --init --recursive
     just setup-library
@@ -125,6 +130,11 @@ hello := "examples/hello_world"
 # カスタム firmware を構築して書き込む（既存 firmware を上書き）。
 @install-firmware *args:
     elixir tools/atomvm_esp32.exs install --target "$lgfx_target" --component ./native --port "$lgfx_port" "$@"
+
+# CoreS3 用の firmware を構築して書き込む。
+@install-cores3-firmware:
+    printf '%s\n' 'CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y' > /tmp/atomlgfx-cores3.defaults
+    elixir tools/atomvm_esp32.exs install --target esp32s3 --component ./native --port "$lgfx_port" --cmake-define LGFX_PORT_PANEL_DRIVER=ILI9342C --sdkconfig /tmp/atomlgfx-cores3.defaults
 
 # 構築済み firmware を書き込む（再構築なし）。
 @flash-firmware *args:

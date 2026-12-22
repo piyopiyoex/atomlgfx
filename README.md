@@ -8,7 +8,7 @@ ESP32 上の AtomVM から [LovyanGFX](https://github.com/lovyan03/LovyanGFX) �
 
 ## はじめる
 
-初回は [Getting Started](docs/getting-started.md) に沿って、カスタム AtomVM ファームウェアを書き込み、Elixir アプリを実行してください。
+最短手順は [Quickstart](docs/quickstart.md) を参照してください。ツールの導入や基板の切り替えは [Getting Started](docs/getting-started.md) にまとめています。
 
 AtomVM と NIF は ESP32 のファームウェアに入り、Elixir アプリは `.avm` として別に書き込みます。Hex パッケージを追加するだけでは NIF は入りません。
 
@@ -18,7 +18,7 @@ flowchart LR
   VM --> LGFX[LovyanGFX] --> LCD[LCD / タッチ]
 ```
 
-動作確認の主な構成は **XIAO ESP32-S3 + ILI9488** です。その他の基板と確認済み機能は [対応環境](docs/compatibility.md) を参照してください。
+Quickstart の基準機は **M5Stack CoreS3** です。`SAMPLE_APP_BOARD=piyopiyo-pcb` で piyopiyo-pcb + ILI9488 に切り替えられます。確認済みの基板と機能は [対応環境](docs/compatibility.md) を参照してください。
 
 ## インストール
 
@@ -69,6 +69,7 @@ Hex は Elixir API を配布します。カスタム AtomVM ファームウェ�
 
 ## ドキュメント
 
+- [Quickstart](docs/quickstart.md) — `just` を使って CoreS3 で Hello World! を表示
 - [Getting Started](docs/getting-started.md) — ツール、配線、ファームウェア構築、書き込み
 - [API ガイド](docs/api-guide.md) — 初期化から基本描画・スプライトまで
 - [Elixir パッケージ](docs/elixir-package.md) — 自分のアプリへの組み込みと応用例

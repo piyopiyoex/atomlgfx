@@ -1,6 +1,6 @@
 # CI と品質検査
 
-Linux、Git、Elixir / OTP、Hex、Rebar、just、CMake、C/C++ コンパイラー、Python と REUSE 6.2.0 を準備します。
+Linux、Git、Elixir / OTP、EIM CLI、just、CMake、C/C++ コンパイラー、Python と REUSE 6.2.0 を準備します。
 
 ```sh
 just setup
@@ -8,6 +8,7 @@ just check
 ```
 
 書き込みや公開は行いません。依存を更新するときは lockfile を意図的に更新してレビューします。
+`just setup` は Mix の Hex / Rebar、ESP-IDF v5.5.4、submodule と Mix 依存関係を準備します。
 
 | ジョブ | 検査内容 |
 | --- | --- |

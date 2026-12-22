@@ -9,11 +9,11 @@ defmodule SampleApp.NifSmoke do
 
   @rounds 120
 
-  def run do
+  def run(open_options) when is_list(open_options) do
     IO.puts("nif_smoke start")
 
     try do
-      with :ok <- AtomLGFX.init(),
+      with :ok <- AtomLGFX.init(open_options),
            :ok <- AtomLGFX.set_rotation(1),
            :ok <- Native.set_brightness(255),
            w when is_integer(w) and w > 0 <- AtomLGFX.width(),

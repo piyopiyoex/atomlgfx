@@ -49,6 +49,7 @@ defmodule AtomLGFX.MixProject do
         "mix.exs",
         "README.md",
         "CHANGELOG.md",
+        "docs/quickstart.md",
         "docs/getting-started.md",
         "docs/firmware-build.md",
         "docs/elixir-package.md",
@@ -77,6 +78,7 @@ defmodule AtomLGFX.MixProject do
       extras: [
         "README.md",
         "CHANGELOG.md",
+        "docs/quickstart.md",
         "docs/getting-started.md",
         "docs/firmware-build.md",
         "docs/elixir-package.md",

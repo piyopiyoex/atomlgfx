@@ -7,7 +7,7 @@
 
 ## 2026-12-08: Elixir-first 構成と Hello World
 
-LMDE 7、Elixir 1.19.5 / OTP 28、ESP-IDF v5.5.4 で、AtomVM `e2cacc998f455ad66b1aa9e6391f7b32928cc38d` と LovyanGFX `dd228d15a03900ce658fd62e120dc7cc489915dd` を使用しました。XIAO ESP32S3（8 MB flash / 8 MB octal PSRAM）と ILI9488 の配線は [Getting Started](getting-started.md) の構成です。
+LMDE 7、Elixir 1.19.5 / OTP 28、ESP-IDF v5.5.4 で、AtomVM `e2cacc998f455ad66b1aa9e6391f7b32928cc38d` と LovyanGFX `dd228d15a03900ce658fd62e120dc7cc489915dd` を使用しました。piyopiyo-pcb v1.6（XIAO ESP32S3、8 MB flash / 8 MB octal PSRAM）と ILI9488 の配線は [Getting Started](getting-started.md) の構成です。
 
 カスタムファームウェアと Hello World の AVM を別々に書き込み、両方でフラッシュのハッシュ検証に成功しました。起動ログでファームウェアの ELF SHA256 接頭辞 `8e9b7d95e`、`SPI SRAM memory test OK`、アプリ領域 `0x250000`、ILI9488 の初期化、`hello_world: draw complete` と `Return value: ok` を確認しました。接続先の LCD に「Hello World!」が表示されたことも目視で確認しました。
 
@@ -28,11 +28,11 @@ LMDE 7、Elixir 1.19.5 / OTP 28、ESP-IDF v5.5.4 で、AtomVM `e2cacc998f455ad66
 
 - LovyanGFX 1.3.0、AtomVM `e2cacc998f455ad66b1aa9e6391f7b32928cc38d`、ESP-IDF v5.5
 - ホスト: Elixir 1.19.5 / OTP 28
-- XIAO ESP32S3: 8 MB flash、8 MB octal PSRAM、CPU 160 MHz、PSRAM 80 MHz
+- piyopiyo-pcb v1.6（XIAO ESP32S3）: 8 MB flash、8 MB octal PSRAM、CPU 160 MHz、PSRAM 80 MHz
 - ILI9488: 回転1で480x320、通常60 MHz SPI、`nif` は20 MHz SPI
 - 配線は [Getting Started](getting-started.md)、M5Stack の設定は [基板別ガイド](boards/m5stack.md) と同じ
 
-## XIAO ESP32S3 + ILI9488
+## piyopiyo-pcb v1.6（XIAO ESP32S3）+ ILI9488
 
 ファームウェアを全再構築して書き込み、PSRAM の検出とメモリーテストの成功を確認しました。
 
@@ -50,7 +50,7 @@ LMDE 7、Elixir 1.19.5 / OTP 28、ESP-IDF v5.5.4 で、AtomVM `e2cacc998f455ad66
 
 ## 2026-11-23: ネイティブ MovingIcons（開発ブランチ）
 
-XIAO ESP32-S3 + ILI9488（回転1、480x320、SPI 60 MHz）で `moving_icons_native` を実行しました。
+piyopiyo-pcb v1.6（XIAO ESP32-S3）+ ILI9488（回転1、480x320、SPI 60 MHz）で `moving_icons_native` を実行しました。
 50個のアイコンを対象に、30秒の自動終了を撤廃した後も描画統計が継続して出力され、
 31.3秒時点で259フレーム、平均約8 FPS を確認しました。`just check` は109テスト成功です。
 観測範囲でクラッシュや再起動はありませんでした。
@@ -82,7 +82,7 @@ XIAO ESP32-S3 + ILI9488（回転1、480x320、SPI 60 MHz）で `moving_icons_nat
 | --- | ---: | ---: |
 | ESP32-S3 + PSRAM | 1,803,520 bytes | 31,488 bytes |
 | ESP32 / Core2（4 MB flash 設定） | 1,795,760 bytes | 39,248 bytes |
-| CoreS3（16 MB flash 設定） | 1,792,608 bytes | 42,400 bytes |
+| CoreS3（16 MB flash 設定） | 1,792,176 bytes | 42,832 bytes |
 
 XIAO の ELF SHA256 は `b29794fe6dbae18b44763eac8274acb447bd4ea1d1d8837bad3a8159460adb19` で、起動ログと一致しました。
 領域の空きが少ないため、機能やフォントを追加する際はサイズを再確認してください。
@@ -128,3 +128,15 @@ LCD の CS を GPIO43、書き込み周波数を 10 MHz に設定した追試で
 表示を確認した構成で、再初期化前に画面座標 `(214, 161)`、再初期化後に `(193, 164)` を取得しました。
 XPT2046 以外の SPI 機器との切り替えは未確認です。
 再現方法は [共有 SPI バスと描画タスクの検証手順](testing.md#共有-spi-バスと描画タスクを確認する) を参照してください。
+
+## 2026-12-22: CoreS3 Quickstart
+
+ESP-IDF v5.5.4、AtomVM `e2cacc998f455ad66b1aa9e6391f7b32928cc38d`、LovyanGFX 1.3.1 で CoreS3（ESP32-S3 rev. 0.2、16 MB flash、PSRAM 無効）向け firmware を構築・書き込みしました。ILI9342C、`m5stack_cores3`、320x240、LCD SPI 20 MHz の設定で、`atomvm-esp32.bin` は 1,792,176 bytes、アプリ領域の空きは 42,832 bytes でした。
+
+`examples/hello_world` の AVM を `0x250000` に書き込み、flash のハッシュ検証に成功しました。起動ログで `m5stack_cores3`、ILI9342C、FT6336U（I2C port 1）の初期化、`hello_world: draw complete`、`Return value: ok` を確認しました。利用者が LCD 上の「Hello World!」を目視確認しました。
+
+ThinkPad の Linux 環境で `just setup`、`just install-cores3-firmware`、`just hello`、`just monitor` を続けて実行しました。初回の EIM / ESP-IDF セットアップを含めて `just setup` が完了し、firmware と AVM の書き込みに成功しました。シリアルログで `m5stack_cores3`、ILI9342C、FT6336U の初期化、`hello_world: draw complete`、`Return value: ok` を確認しました。
+
+`SAMPLE_APP_BOARD=cores3` と `SAMPLE_APP_BOARD=piyopiyo-pcb` の両方で、Hello World と `examples/elixir` のコンパイルおよび AVM 生成に成功しました。この記録で実機確認したのは CoreS3 です。piyopiyo-pcb の実機動作は既存記録を参照してください。
+
+`SAMPLE_APP_BOARD=cores3 SAMPLE_APP_MODE=face` のアプリも CoreS3 に書き込みました。468,988 bytes の AVM を `0x250000` に書き込み、flash のハッシュ検証に成功しました。シリアルログで frame 180–360 の継続描画と `Angry` / `Sad` の表情切り替えを確認し、利用者が LCD 上の顔の動作を目視確認しました。ログ採取中は `touched=false` で、タッチ操作への反応は未確認です。この例は LCD とタッチを使い、サーボは制御しません。
