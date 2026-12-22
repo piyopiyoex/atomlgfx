@@ -2,10 +2,11 @@
 
 初めて使う場合は、次の順に進めてください。
 
-1. [Getting Started](getting-started.md): ツールと配線を準備し、ファームウェアとサンプルを書き込む。
-2. [API ガイド](api-guide.md): 初期化、描画命令、色、文字、スプライトを学ぶ。
-3. [Elixir パッケージ](elixir-package.md): 自分のアプリへ組み込み、タッチや画像などを使う。
-4. [対応環境](compatibility.md): 使用する基板と確認済みの機能を調べる。
+1. [Quickstart](quickstart.md): `just` を使い、CoreS3 で Hello World! を表示する。
+2. [Getting Started](getting-started.md): ツールと配線を準備し、基板を切り替える。
+3. [API ガイド](api-guide.md): 初期化、描画命令、色、文字、スプライトを学ぶ。
+4. [Elixir パッケージ](elixir-package.md): 自分のアプリへ組み込み、タッチや画像などを使う。
+5. [対応環境](compatibility.md): 使用する基板と確認済みの機能を調べる。
 
 ## 利用ガイド
 

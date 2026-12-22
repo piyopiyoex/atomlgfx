@@ -1,5 +1,7 @@
 # Getting Started
 
+CoreS3 の最短手順は [`just` を使う Quickstart](quickstart.md) を参照してください。このページではツールの準備と piyopiyo-pcb への切り替えも説明します。
+
 この手順では、M5Stack CoreS3 に **Hello World!** を表示します。ファームウェアには AtomVM と AtomLGFX のネイティブ LCD ドライバーが入り、Elixir アプリは `.avm` ファイルとして別に書き込みます。描画を変えるときは、アプリだけを書き直せます。
 
 `mix deps.get` だけではネイティブドライバーは入りません。先にファームウェアを書き込み、その後にアプリを書き込みます。
@@ -85,6 +87,8 @@ EOF
   --cmake-define LGFX_PORT_PANEL_DRIVER=ILI9488 \
   --sdkconfig /tmp/atomlgfx-piyopiyo.defaults --port /dev/ttyACM0
 ```
+
+piyopiyo-pcb v1.6 の資料では LCD CS に GPIO4 を使いますが、実機では GPIO4 だと表示されず、GPIO43 で表示できました。サンプルのプロファイルは LCD CS に GPIO43、タッチ CS に GPIO44 を使います。詳しい記録は[実機の確認結果](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/validation.md)を参照してください。
 
 アプリ側も同じ基板を選びます。`SAMPLE_APP_BOARD` はコンパイル時に読むため、切り替え時は `mix clean` してから書き込みます。
 
