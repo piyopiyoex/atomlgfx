@@ -2,12 +2,28 @@
 
 Hex パッケージには Elixir API が含まれます。LCD を動かす NIF は、同じバージョンの Git タグからカスタム AtomVM ファームウェアへ組み込みます。
 
-## 未リリース
+## v0.4.0 - 2026-12-22
 
 ### 破壊的変更
 
 - 旧 `AtomLGFX.LGFX` モジュールを削除。通常の描画は `AtomLGFX.init/0,1` と `render/1,2` を使用する。
 - ハンドル付きの低水準操作、バイナリーバッチおよびネイティブ操作契約は維持する。
+
+### Quickstart とサンプル
+
+- M5Stack CoreS3 を主な実機例とする Quickstart と、`just` を使ったセットアップ・書き込み手順を追加。
+- CoreS3 と piyopiyo-pcb を環境変数で切り替えられるようにし、Stack-chan の顔表示サンプルを追加。
+- ネイティブ MovingIcons の FPS・ヒープ統計と、スプライトの確保・解放を確認する `resource_stress` サンプルを追加。
+
+### 描画とフォント
+
+- IoT 表示で使う日本語・記号を日本語フォントに追加し、フォント検査を拡張。
+- ESP32-S3 のファームウェアサイズと残容量を記録。
+
+### 実機検証
+
+- CoreS3 と piyopiyo-pcb でサンプルを実行し、piyopiyo-pcb の共有 SPI バス再初期化前後で LCD 描画と XPT2046 タッチ取得を確認。
+- CoreS3 でスプライトの確保・解放とネイティブ MovingIcons の継続描画を確認。
 
 ### ライセンス管理
 
