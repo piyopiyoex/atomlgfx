@@ -135,6 +135,8 @@ ESP-IDF v5.5.4、AtomVM `e2cacc998f455ad66b1aa9e6391f7b32928cc38d`、LovyanGFX 1
 
 `examples/hello_world` の AVM を `0x250000` に書き込み、flash のハッシュ検証に成功しました。起動ログで `m5stack_cores3`、ILI9342C、FT6336U（I2C port 1）の初期化、`hello_world: draw complete`、`Return value: ok` を確認しました。利用者が LCD 上の「Hello World!」を目視確認しました。
 
+ThinkPad の Linux 環境で `just setup`、`just install-cores3-firmware`、`just hello`、`just monitor` を続けて実行しました。初回の EIM / ESP-IDF セットアップを含めて `just setup` が完了し、firmware と AVM の書き込みに成功しました。シリアルログで `m5stack_cores3`、ILI9342C、FT6336U の初期化、`hello_world: draw complete`、`Return value: ok` を確認しました。
+
 `SAMPLE_APP_BOARD=cores3` と `SAMPLE_APP_BOARD=piyopiyo-pcb` の両方で、Hello World と `examples/elixir` のコンパイルおよび AVM 生成に成功しました。この記録で実機確認したのは CoreS3 です。piyopiyo-pcb の実機動作は既存記録を参照してください。
 
 `SAMPLE_APP_BOARD=cores3 SAMPLE_APP_MODE=face` のアプリも CoreS3 に書き込みました。468,988 bytes の AVM を `0x250000` に書き込み、flash のハッシュ検証に成功しました。シリアルログで frame 180–360 の継続描画と `Angry` / `Sad` の表情切り替えを確認し、利用者が LCD 上の顔の動作を目視確認しました。ログ採取中は `touched=false` で、タッチ操作への反応は未確認です。この例は LCD とタッチを使い、サーボは制御しません。
