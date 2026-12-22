@@ -2,29 +2,29 @@
 
 M5Stack CoreS3 で **Hello World!** を表示し、Stack-chan 風の顔デモを試す最短手順です。ここでは `just` のレシピを使います。ツールの導入や詳しい説明は [Getting Started](getting-started.md) を参照してください。
 
-## 1. ソースと依存関係
+## 1. ソースとセットアップ
 
-Git、Elixir / OTP、ESP-IDF v5.5.4（EIM）、AtomVM の構築要件と `just` を用意します。未設定の場合は [Getting Started](getting-started.md) に沿って導入してください。`just` の[インストール手順](https://just.systems/man/en/installation.html)も参照できます。
+Git、Elixir / OTP、EIM CLI、AtomVM のホスト構築要件、`just` を用意します。未設定の場合は [Getting Started](getting-started.md) に沿って導入してください。`just` の[インストール手順](https://just.systems/man/en/installation.html)も参照できます。ESP-IDF v5.5.4 と Mix の準備、依存関係の取得は `just setup` が行います。
 
 ```bash
 git clone --recursive https://github.com/piyopiyoex/atomlgfx.git
 cd atomlgfx
-mix local.hex --force
-mix local.rebar --force
-eim install -i v5.5.4 -t esp32s3
-eim select v5.5.4
-export ATOMVM_DIR="$HOME/atomvm/AtomVM-atomlgfx"
 just setup
-export ATOMLGFX_PORT=/dev/ttyACM0
 ```
 
-接続先が macOS の場合は `ATOMLGFX_PORT` を `/dev/cu.*` の実際のポートに置き換えます。
+`just` のレシピは既定で `/dev/ttyACM0` を使います。macOS など別のポートを使う場合は、以降のコマンドを実行する前に設定します。
 
-## 2. CoreS3 firmware を書き込む
+```bash
+export ATOMLGFX_PORT=/dev/cu.usbmodemXXXX
+```
+
+## 2. CoreS3 用 AtomVM firmware を構築・書き込みする
 
 ```bash
 just install-cores3-firmware
 ```
+
+このコマンドが AtomVM と AtomLGFX ドライバーを含む CoreS3 用 firmware を構築し、接続した基板へ書き込みます。
 
 ## 3. Hello World を表示する
 

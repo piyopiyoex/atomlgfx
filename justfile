@@ -8,6 +8,7 @@ set positional-arguments
 
 export lgfx_target := env_var_or_default("ATOMLGFX_TARGET", "esp32s3")
 export lgfx_port := env_var_or_default("ATOMLGFX_PORT", "/dev/ttyACM0")
+export ATOMVM_DIR := env_var_or_default("ATOMVM_DIR", env_var("HOME") + "/atomvm/AtomVM-atomlgfx")
 example := "examples/elixir"
 hello := "examples/hello_world"
 
@@ -15,8 +16,12 @@ hello := "examples/hello_world"
 @default:
     just --list
 
-# LovyanGFX の固定 submodule と Mix の依存関係を取得する（構築・書き込みなし）。
+# Elixir / ESP-IDF、submodule、Mix 依存関係を準備する（構築・書き込みなし）。
 @setup:
+    mix local.hex --if-missing --force
+    mix local.rebar --if-missing --force
+    eim install -i v5.5.4 -t esp32s3
+    eim select v5.5.4
     git submodule sync --recursive
     git submodule update --init --recursive
     just setup-library

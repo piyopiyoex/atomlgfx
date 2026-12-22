@@ -22,16 +22,14 @@ CoreS3 の最短手順は [`just` を使う Quickstart](quickstart.md) を参照
 ```bash
 git clone --recursive https://github.com/piyopiyoex/atomlgfx.git
 cd atomlgfx
-mix local.hex --force
-mix local.rebar --force
-eim install -i v5.5.4 -t esp32s3
-eim select v5.5.4
 just setup
 ```
 
-既存の checkout では、対象の branch / tag に切り替えてから `just setup` を実行します。この recipe は LovyanGFX の submodule を同期・取得し、ライブラリ、ドキュメント、例示アプリの Mix 依存関係を取得します。構築や書き込みは行いません。
+`just setup` は Mix の Hex / Rebar、ESP-IDF v5.5.4、LovyanGFX の submodule、ライブラリ・ドキュメント・例示アプリの依存関係を準備します。AtomVM の checkout 先は、既定で `~/atomvm/AtomVM-atomlgfx` です。構築や書き込みは行いません。
 
-AtomVM を専用ディレクトリに置きます。この環境変数は firmware の構築でも使うため、同じターミナルを開いたまま続けてください。
+既存の checkout では、対象の branch / tag に切り替えてから `just setup` を実行します。
+
+`just` のレシピは AtomVM の checkout 先を自動で設定します。直接 `tools/atomvm_esp32.exs` を実行するときは、同じディレクトリを環境変数に設定します。
 
 ```bash
 export ATOMVM_DIR="$HOME/atomvm/AtomVM-atomlgfx"
