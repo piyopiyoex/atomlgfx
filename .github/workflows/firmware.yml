@@ -11,6 +11,8 @@ on:
       - '.github/workflows/firmware.yml'
       - 'native/**'
       - 'tools/atomvm_esp32.exs'
+      - 'tools/setup_esp_idf.sh'
+      - 'tools/esp-idf-version'
       - 'justfile'
       - '.gitmodules'
 
@@ -62,8 +64,7 @@ jobs:
 
       - name: Install and select ESP-IDF
         run: |
-          eim install -i v5.5.4 -t esp32s3
-          eim select v5.5.4
+          just setup-idf
           command -v rebar3
           rebar3 version
           just info

@@ -12,7 +12,9 @@ defmodule Main do
   @component_name "atomlgfx"
 
   @default_target "esp32s3"
-  @recommended_idf_version "v5.5"
+  @external_resource Path.join(@repo_root, "tools/esp-idf-version")
+  @pinned_idf_version File.read!(@external_resource) |> String.trim()
+  @recommended_idf_version @pinned_idf_version |> String.split(".") |> Enum.take(2) |> Enum.join(".")
   @default_atomvm_rel_path "atomvm/AtomVM"
 
   @atomvm_esp32_rel_path "src/platforms/esp32"
@@ -273,8 +275,8 @@ defmodule Main do
       - This script assumes ESP-IDF is managed by EIM.
       - It is currently tuned for AtomVM ESP32 builds with #{@recommended_idf_version}.x.
       - Install/select the recommended version first:
-          eim install -i #{@recommended_idf_version}
-          eim select #{@recommended_idf_version}
+          eim install -i #{@pinned_idf_version}
+          eim select #{@pinned_idf_version}
       - The script runs idf.py through EIM automatically.
       - No activation script sourcing is required.
 
@@ -290,8 +292,8 @@ defmodule Main do
       - --component ./native registers this checkout as atomlgfx.
 
     Examples:
-      eim install -i #{@recommended_idf_version}
-      eim select #{@recommended_idf_version}
+      eim install -i #{@pinned_idf_version}
+      eim select #{@pinned_idf_version}
       #{@script_name} info
       #{@script_name} fetch
       #{@script_name} build --target esp32s3
@@ -788,7 +790,7 @@ defmodule Main do
 
     case System.cmd(
            "eim",
-           ["run", ~s|printf '%s\n%s\n' "$ESP_IDF_VERSION" "$IDF_PATH"|],
+           ["run", ~s|printf '%s\n%s\n' "${IDF_VERSION:-$ESP_IDF_VERSION}" "$IDF_PATH"|],
            stderr_to_stdout: true
          ) do
       {output, 0} ->
@@ -840,8 +842,8 @@ defmodule Main do
         EIM is not ready.
 
         Make sure EIM is installed and an ESP-IDF version is selected first, for example:
-          eim install -i #{@recommended_idf_version}
-          eim select #{@recommended_idf_version}
+          eim install -i #{@pinned_idf_version}
+          eim select #{@pinned_idf_version}
 
         Output:
         #{String.trim(output)}
@@ -873,7 +875,8 @@ defmodule Main do
     normalized_version = version |> String.trim() |> String.trim_leading("v")
     normalized_expected = expected |> String.trim() |> String.trim_leading("v")
 
-    String.starts_with?(normalized_version, normalized_expected)
+    normalized_version == normalized_expected or
+      String.starts_with?(normalized_version, normalized_expected <> ".")
   end
 
   defp supported_idf_version?(_version, _expected), do: false

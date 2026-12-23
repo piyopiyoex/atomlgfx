@@ -20,13 +20,16 @@ hello := "examples/hello_world"
 @setup:
     mix local.hex --if-missing --force
     mix local.rebar --if-missing --force
-    eim install -i v5.5.4 -t esp32s3
-    eim select v5.5.4
+    just setup-idf
     git submodule sync --recursive
     git submodule update --init --recursive
     just setup-library
     just setup-docs
     just setup-examples
+
+# ESP-IDF の固定版を準備する（既存環境を再利用）。
+@setup-idf:
+    sh tools/setup_esp_idf.sh
 
 # テスト用依存関係を取得する。
 @setup-library:
@@ -65,6 +68,7 @@ hello := "examples/hello_world"
 # 代表バージョンで一度だけ実行する静的検査。
 @check-quality: check-format check-protocol check-fonts
     sh -n tools/release_github.sh
+    sh tools/test/setup_esp_idf.sh
 
 # 生成されたプロトコル定義と文書が最新か確認する。
 @check-protocol:

@@ -8,7 +8,7 @@
 | LovyanGFX のソースがない | ルートで `git submodule update --init --recursive` |
 | EIM / ESP-IDF エラー | `eim list` と `eim select v5.5.4`。構築エラーは最初のエラー行を確認 |
 | CMake がホストライブラリを見つけない | [開発ライブラリと AtomVM の構築要件](getting-started.md#1-用意するもの)を確認 |
-| 書き込めない | ポート、OS のアクセス権、`esptool.py` が PATH にあるか、モニターを終了したか |
+| 書き込めない | ポート、OS のアクセス権、`esptool` が PATH にあるか、モニターを終了したか |
 | ログがない | ポートと115200 baudを確認し、モニター接続後にリセット |
 | 画面が黒い | 成功ログの有無、LCD 電源・バックライト・パネル種別・GPIO を確認 |
 | モード変更が反映されない | `mix clean` 後、同じコマンドに `SAMPLE_APP_MODE` を付けて再書き込み |
