@@ -6,14 +6,14 @@ AtomLGFX は Nerves の release PR / branch / tag の命名に合わせます。
 
 バージョンを `X.Y.Z` とした場合、次の名前をそろえます。
 
-| 対象 | 形式 | 例 |
-| --- | --- | --- |
-| release branch | `rel-vX.Y.Z` | `rel-v0.3.0` |
-| PR title | `vX.Y.Z release` | `v0.3.0 release` |
-| release commit | `vX.Y.Z release` | `v0.3.0 release` |
-| Git tag | `vX.Y.Z` | `v0.3.0` |
-| GitHub Release title | `vX.Y.Z` | `v0.3.0` |
-| CHANGELOG heading | `## vX.Y.Z - YYYY-MM-DD` | `## v0.3.0 - 2026-12-11` |
+| 対象 | 形式 |
+| --- | --- |
+| release branch | `rel-vX.Y.Z` |
+| PR title | `vX.Y.Z release` |
+| release commit | `vX.Y.Z release` |
+| Git tag | `vX.Y.Z` |
+| GitHub Release title | `vX.Y.Z` |
+| CHANGELOG heading | `## vX.Y.Z - YYYY-MM-DD` |
 
 ## Release PR の準備
 
@@ -52,9 +52,10 @@ mix hex.publish
 Hex と HexDocs の公開を確認したら、Git tag と GitHub Release を作成します。
 
 ```sh
-just release-notes 0.3.0
-just release-check 0.3.0
-just release-github 0.3.0
+VERSION=X.Y.Z  # 実際のリリースバージョンに置き換える
+just release-notes "$VERSION"
+just release-check "$VERSION"
+just release-github "$VERSION"
 ```
 
 - `release-notes`: `CHANGELOG.md` からリリースノートを表示。
