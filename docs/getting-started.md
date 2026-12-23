@@ -12,7 +12,7 @@ CoreS3 の最短手順は [`just` を使う Quickstart](quickstart.md) を参照
 - Linux または macOS の開発 PC
 - Git、C/C++ コンパイラー、CMake、Make、gperf、zlib と Mbed TLS の開発ライブラリ
 - Erlang/OTP と Elixir（`.tool-versions` は OTP 28 / Elixir 1.19.5）
-- ESP-IDF Installation Manager（EIM）の `eim`、アプリ書き込み用の `esptool.py`、シリアルモニターの `tio`
+- ESP-IDF Installation Manager（EIM）の `eim`、アプリ書き込み用の `esptool`、シリアルモニターの `tio`
 - [just](https://just.systems/man/en/installation.html)（リポジトリの submodule と Mix 依存関係の準備に使用）
 
 ホスト側の AtomVM を構築するため、ESP-IDF 以外の開発ライブラリも必要です。[AtomVM の構築要件](https://github.com/atomvm/AtomVM/blob/release-0.7/doc/src/build-instructions.md#generic-unix-build-requirements) を参照してください。Linux x86_64 では EIM の CLI 版を使えます。
@@ -24,6 +24,8 @@ git clone --recursive https://github.com/piyopiyoex/atomlgfx.git
 cd atomlgfx
 just setup
 ```
+
+`tools/esp-idf-version` に推奨する ESP-IDF の固定版を記載しています。`just setup-idf` は既存環境で `idf.py` と ESP32-S3 用コンパイラーを確認し、利用できない場合のみ導入を試みます。最後に EIM の選択版を切り替えます。
 
 `just setup` は Mix の Hex / Rebar、ESP-IDF v5.5.4、LovyanGFX の submodule、ライブラリ・ドキュメント・例示アプリの依存関係を準備します。AtomVM の checkout 先は、既定で `~/atomvm/AtomVM-atomlgfx` です。構築や書き込みは行いません。
 
