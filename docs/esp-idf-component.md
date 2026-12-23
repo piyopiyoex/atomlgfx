@@ -87,6 +87,6 @@ elixir tools/sync_lgfx_protocol_doc.exs
 elixir tools/sync_lgfx_protocol_doc.exs --check
 ```
 
-詳細は [構成](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/docs/architecture.md)、
-[操作契約](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/docs/protocol.md)、
-[ネイティブ実装](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/native/README.md) を参照してください。
+詳細は [構成](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/architecture.md)、
+[操作契約](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/protocol.md)、
+[ネイティブ実装](https://github.com/piyopiyoex/atomlgfx/blob/main/native/README.md) を参照してください。

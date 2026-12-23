@@ -22,18 +22,11 @@ Quickstart の基準機は **M5Stack CoreS3** です。`SAMPLE_APP_BOARD=piyopiy
 
 ## インストール
 
-アプリケーションの `mix.exs` に依存関係を追加します。
+[Hex](https://hex.pm/packages/atomlgfx) で公開されているバージョンを確認し、アプリケーションの依存関係に追加してください。
 
-```elixir
-defp deps do
-  [
-    {:atomlgfx, "~> 0.3.0"},
-    {:exatomvm, github: "atomvm/ExAtomVM"}
-  ]
-end
-```
+カスタム AtomVM ファームウェアは、使用する Hex パッケージと同じバージョンの [Git タグ](https://github.com/piyopiyoex/atomlgfx/tags) から構築してください。
 
-Hex は Elixir API を配布します。カスタム AtomVM ファームウェアには NIF と LovyanGFX が必要です。ファームウェアは、パッケージと同じ Git タグ [`v0.3.0`](https://github.com/piyopiyoex/atomlgfx/tree/v0.3.0) から構築してください。
+詳しくは [Elixir パッケージ](docs/elixir-package.md) を参照してください。
 
 ## 最初の描画
 

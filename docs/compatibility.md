@@ -1,6 +1,6 @@
 # 対応環境
 
-Hex `atomlgfx 0.3.0` と、Git タグ `v0.3.0` の NIF を組み込んだ AtomVM を使用してください。Elixir パッケージと firmware は同じ tag から構築します。
+Hex パッケージとカスタム AtomVM ファームウェアは、同じリリースのバージョンにそろえてください。
 
 以下は実機で確認した構成です。すべての基板・機能の動作を保証するものではありません。
 
@@ -25,4 +25,4 @@ Hex `atomlgfx 0.3.0` と、Git タグ `v0.3.0` の NIF を組み込んだ AtomVM
 
 piyopiyo-pcb は回転1で480x320です。M5Stack の確認時は PSRAM を無効にしています。物理タッチの精度、PSRAM のピーク使用量、長時間動作は未検証です。
 
-配線は [Getting Started](getting-started.md)、M5Stack の設定は [基板別ガイド](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/docs/boards/m5stack.md) を参照してください。構築サイズ・設定・測定結果・制約の詳細は [実機の確認結果](https://github.com/piyopiyoex/atomlgfx/blob/v0.3.0/docs/validation.md) にあります。
+配線は [Getting Started](getting-started.md)、M5Stack の設定は [基板別ガイド](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/boards/m5stack.md) を参照してください。構築サイズ・設定・測定結果・制約の詳細は [実機の確認結果](https://github.com/piyopiyoex/atomlgfx/blob/main/docs/validation.md) にあります。

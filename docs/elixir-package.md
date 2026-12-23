@@ -9,7 +9,7 @@ mix new my_lcd
 cd my_lcd
 ```
 
-`mix.exs` に AtomVM の開始モジュールと書き込み先、依存関係を追加します。
+`mix.exs` に AtomVM の開始モジュールと書き込み先、依存関係を追加します。[Hex](https://hex.pm/packages/atomlgfx) で使用するバージョンを確認し、`X.Y.Z` を実際のバージョンに置き換えてください。
 
 ```elixir
 def project do
@@ -26,13 +26,13 @@ def application, do: [extra_applications: []]
 
 defp deps do
   [
-    {:atomlgfx, "~> 0.3.0"},
+    {:atomlgfx, "~> X.Y.Z"},
     {:exatomvm, github: "atomvm/ExAtomVM"}
   ]
 end
 ```
 
-Hex `0.3.0` に対応する firmware は、Git tag `v0.3.0` を checkout して構築します。Elixir パッケージと NIF / firmware は同じ tag にそろえてください。開発中に Git 依存を使用する場合は、両方を同じフルコミット SHA に固定します。
+`mix deps.get` で解決された AtomLGFX のバージョンを `mix.lock` で確認し、対応する [Git タグ](https://github.com/piyopiyoex/atomlgfx/tags) から firmware を構築します。開発中に Git 依存を使用する場合は、両方を同じフルコミット SHA に固定します。
 
 `0x250000` はこのガイドの AtomVM パーティション構成でのアプリ領域です。使用する firmware のパーティション設定に合わせてください。
 
