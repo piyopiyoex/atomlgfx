@@ -33,9 +33,11 @@ just hello
 just monitor
 ```
 
+`just monitor` は `tio`、`picocom`、`screen`、`minicom` の順に利用可能なツールを選びます（いずれか一つをインストールしてください）。終了操作は起動時に表示されます。
+
 シリアルモニターを開いたら CoreS3 をリセットします。画面に白い **Hello World!** が表示されれば成功です。
 
-文字や表示位置を変えるには `examples/hello_world/lib/sample_app.ex` の `draw_string` を編集します。モニターを Ctrl+T、Q で終了してから `just hello` をもう一度実行します。
+文字や表示位置を変えるには `examples/hello_world/lib/sample_app.ex` の `draw_string` を編集します。モニターを終了してから `just hello` をもう一度実行します。
 
 ## 4. Stack-chan 風の顔を試す
 
@@ -46,7 +48,7 @@ just flash-app face
 just monitor
 ```
 
-書き込み前にモニターを Ctrl+T、Q で終了してください。再接続したら CoreS3 をリセットします。
+書き込み前にモニターを終了してください。再接続したら CoreS3 をリセットします。
 
 ## 別の基板に切り替える
 

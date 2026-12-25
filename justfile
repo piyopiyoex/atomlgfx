@@ -172,9 +172,9 @@ hello := "examples/hello_world"
 @flash-app mode="nif":
     cd {{ example }} && mix deps.get --check-locked && mix clean && SAMPLE_APP_MODE="$1" mix atomvm.esp32.flash --port "$lgfx_port"
 
-# ESP32 のシリアルモニターを開く（tio が必要）。
+# ESP32 のシリアルモニターを開く（利用可能なツールを自動選択）。
 @monitor:
-    tio -b 115200 "$lgfx_port"
+    sh tools/monitor.sh "$lgfx_port"
 
 # CHANGELOG.md からリリースノートを表示する（タグや Release は変更しない）。
 @release-notes version:
