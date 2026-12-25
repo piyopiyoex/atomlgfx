@@ -12,7 +12,7 @@ CoreS3 の最短手順は [`just` を使う Quickstart](quickstart.md) を参照
 - Linux または macOS の開発 PC
 - Git、C/C++ コンパイラー、CMake、Make、gperf、zlib と Mbed TLS の開発ライブラリ
 - Erlang/OTP と Elixir（`.tool-versions` は OTP 28 / Elixir 1.19.5）
-- ESP-IDF Installation Manager（EIM）の `eim`、アプリ書き込み用の `esptool`、シリアルモニターの `tio`
+- ESP-IDF Installation Manager（EIM）の `eim`、アプリ書き込み用の `esptool`、シリアルモニター（`tio`、`picocom`、`screen`、`minicom` のいずれか）
 - [just](https://just.systems/man/en/installation.html)（リポジトリの submodule と Mix 依存関係の準備に使用）
 
 ホスト側の AtomVM を構築するため、ESP-IDF 以外の開発ライブラリも必要です。[AtomVM の構築要件](https://github.com/atomvm/AtomVM/blob/release-0.7/doc/src/build-instructions.md#generic-unix-build-requirements) を参照してください。Linux x86_64 では EIM の CLI 版を使えます。
@@ -66,12 +66,12 @@ EOF
 cd examples/hello_world
 mix deps.get
 mix atomvm.esp32.flash --port /dev/ttyACM0
-tio -b 115200 /dev/ttyACM0
+ATOMLGFX_PORT=/dev/ttyACM0 just monitor
 ```
 
-`mix atomvm.esp32.flash` が Elixir アプリを `.avm` にし、CoreS3 のアプリ領域 `0x250000` に書き込みます。`tio` に接続したら CoreS3 をリセットしてください。`hello_world: draw complete`、`Return value: ok` と、画面の白い **Hello World!** が確認できれば成功です。
+`mix atomvm.esp32.flash` が Elixir アプリを `.avm` にし、CoreS3 のアプリ領域 `0x250000` に書き込みます。シリアルモニターに接続したら CoreS3 をリセットしてください。`hello_world: draw complete`、`Return value: ok` と、画面の白い **Hello World!** が確認できれば成功です。
 
-**試してみる:** `examples/hello_world/lib/sample_app.ex` の `{:draw_string, "Hello World!", 16, 16}` を編集してみましょう。文字を変えるとメッセージが、最後の 2 つの数字を変えると表示位置が変わります。書き直す前に `tio` を Ctrl+T、Q で終了し、`mix atomvm.esp32.flash --port /dev/ttyACM0` を実行します。`tio` に再接続して CoreS3 をリセットすると結果を確認できます。アプリの変更だけならファームウェアはそのままで大丈夫です。
+**試してみる:** `examples/hello_world/lib/sample_app.ex` の `{:draw_string, "Hello World!", 16, 16}` を編集してみましょう。文字を変えるとメッセージが、最後の 2 つの数字を変えると表示位置が変わります。書き直す前に シリアルモニターを終了し、`mix atomvm.esp32.flash --port /dev/ttyACM0` を実行します。シリアルモニターに再接続して CoreS3 をリセットすると結果を確認できます。アプリの変更だけならファームウェアはそのままで大丈夫です。
 
 ## piyopiyo-pcb に切り替える
 
@@ -108,14 +108,14 @@ SAMPLE_APP_BOARD=piyopiyo-pcb mix atomvm.esp32.flash --port /dev/ttyACM0
 
 `examples/elixir` には、CoreS3 の画面でまばたきし、タッチに反応する `face` モードがあります。Stack-chan のような表情を楽しめる例です。画面とタッチを使い、サーボは動かしません。
 
-リポジトリのルートで実行します。書き込み前にシリアルモニターを Ctrl+T、Q で終了してください。
+リポジトリのルートで実行します。書き込み前にシリアルモニターを終了してください。
 
 ```bash
 cd examples/elixir
 mix deps.get
 mix clean
 SAMPLE_APP_MODE=face mix atomvm.esp32.flash --port /dev/ttyACM0
-tio -b 115200 /dev/ttyACM0
+ATOMLGFX_PORT=/dev/ttyACM0 just monitor
 ```
 
 CoreS3 をリセットすると顔が動き始めます。ほかのモードは [Elixir 例示アプリ](../examples/elixir/README.md) を参照してください。`api_demo` では図形、画像、スプライトを、`touch_calibrate` ではタッチ入力を試せます。

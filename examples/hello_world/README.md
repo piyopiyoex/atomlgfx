@@ -12,8 +12,8 @@ mix atomvm.esp32.flash --port /dev/ttyACM0
 
 最後のコマンドがアプリを `.avm` にして、このガイドの AtomVM 構成のアプリ領域（`0x250000`）に書き込みます。ポートは実機に合わせて変更してください。
 
-`tio -b 115200 /dev/ttyACM0` でログを開き、基板をリセットします。
+`ATOMLGFX_PORT=/dev/ttyACM0 just monitor` でログを開き、基板をリセットします。
 `hello_world: draw complete` が出て、黒い背景に白い「Hello World!」が表示されれば成功です。
-文字を変更した場合は、モニターを Ctrl+T、Q で終了してから、アプリの書き込みだけをやり直します。
+文字を変更した場合は、モニターを終了してから、アプリの書き込みだけをやり直します。
 
 次は [既存デモ](../elixir/README.md) でスプライトや画像、タッチ入力を試せます。

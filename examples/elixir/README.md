@@ -70,4 +70,4 @@ just monitor
 
 描画内容やモードの変更はアプリの再書き込みだけで試せます。`native/`、`native/CMakeLists.txt`、LovyanGFX、SDK 設定の変更には firmware の再構築・書き込みも必要です。
 
-書き込み後は `tio -b 115200 /dev/ttyACM0`（ルートからは `just monitor`）でログを確認します。モニターを終了してから次の書き込みを行ってください。
+書き込み後は `just monitor`でログを確認します。モニターを終了してから次の書き込みを行ってください。
